@@ -1,4 +1,7 @@
 
+using Microsoft.EntityFrameworkCore;
+using project.Models;
+
 namespace project
 {
     public class Program
@@ -8,6 +11,8 @@ namespace project
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
+            builder.Services.AddDbContext<AmazonCloneDBContext>(options =>
+                options.UseLazyLoadingProxies().UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -20,7 +25,9 @@ namespace project
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
-                app.UseSwaggerUI();
+                app.UseSwaggerUI(options=>
+                options.SwaggerEndpoint("/openapi/v1.json","v1")
+                );
             }
 
             app.UseHttpsRedirection();
