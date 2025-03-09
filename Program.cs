@@ -1,6 +1,10 @@
 
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Identity.Client;
+using project.MapperConfiguration;
 using project.Models;
+using project.Repository;
+using project.UnitOfWorks;
 
 namespace project
 {
@@ -13,11 +17,14 @@ namespace project
             // Add services to the container.
             builder.Services.AddDbContext<AmazonCloneDBContext>(options =>
                 options.UseLazyLoadingProxies().UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+            builder.Services.AddAutoMapper(typeof(CategoryMapConfig));
 
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
+            builder.Services.AddScoped<UnitOfWork>();
+            builder.Services.AddScoped<CategoryRepository>();
 
             var app = builder.Build();
 
@@ -25,9 +32,11 @@ namespace project
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
-                app.UseSwaggerUI(options=>
-                options.SwaggerEndpoint("/openapi/v1.json","v1")
-                );
+                app.UseSwaggerUI(options =>
+                {
+                    options.SwaggerEndpoint("/swagger/v1/swagger.json", "v1");
+                });
+
             }
 
             app.UseHttpsRedirection();
