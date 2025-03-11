@@ -23,7 +23,7 @@ public partial class CartItem
 
     public int? CartID { get; set; }
 
-    [StringLength(50)]
+    [StringLength(500)]
     public string ImgCover { get; set; }
 
     [ForeignKey("CartID")]
