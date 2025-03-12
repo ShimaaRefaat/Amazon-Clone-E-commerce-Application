@@ -25,6 +25,9 @@ namespace project
             builder.Services.AddSwaggerGen();
             builder.Services.AddScoped<UnitOfWork>();
             builder.Services.AddScoped<CategoryRepository>();
+            builder.Services.AddScoped<CartRepository>();
+            builder.Services.AddScoped<ReviewRepository>();
+
 
             var app = builder.Build();
 

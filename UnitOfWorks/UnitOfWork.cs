@@ -7,6 +7,8 @@ namespace project.UnitOfWorks
     {
         AmazonCloneDBContext amazon;
         GenericRepository<Category> categoryRepo;
+         CartRepository cartRepo;
+        ReviewRepository reviewRepo;
 
         public UnitOfWork(AmazonCloneDBContext _amazon)
         {
@@ -19,6 +21,23 @@ namespace project.UnitOfWorks
                 if (categoryRepo == null)
                     categoryRepo = new GenericRepository<Category>(amazon);
                 return categoryRepo;
+            }
+        }
+        public CartRepository CartRepo
+        {
+            get
+            {
+                if (cartRepo == null)
+                    cartRepo = new CartRepository(amazon);
+                return cartRepo;
+            }
+        }
+
+        public ReviewRepository ReviewRepo
+        {
+            get
+            {
+                return reviewRepo ??= new ReviewRepository(amazon);
             }
         }
         public void Save()

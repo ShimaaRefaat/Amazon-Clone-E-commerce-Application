@@ -63,44 +63,28 @@ public partial class AmazonCloneDBContext : DbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer("Data Source=.;Initial Catalog=AmazonCloneDB;Integrated Security=True;Trust Server Certificate=True");
+        => optionsBuilder.UseSqlServer("Data Source=LAPTOP-2SL9KU4H\\SQLEXPRESS;Initial Catalog=Amazon;Integrated Security=True;Trust Server Certificate=True");
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.UseCollation("SQL_Latin1_General_CP1_CI_AS");
 
-        modelBuilder.Entity<Admin>(entity =>
-        {
-            entity.Property(e => e.AdminId).ValueGeneratedNever();
-        });
-
         modelBuilder.Entity<AdminLog>(entity =>
         {
-            entity.Property(e => e.AdminLogsID).ValueGeneratedNever();
-
             entity.HasOne(d => d.Admin).WithMany(p => p.AdminLogs).HasConstraintName("FK_AdminLogs_Admin");
 
             entity.HasOne(d => d.Login).WithMany(p => p.AdminLogs).HasConstraintName("FK_AdminLogs_LoginsLogs");
-        });
-
-        modelBuilder.Entity<Attribute>(entity =>
-        {
-            entity.Property(e => e.AttributeID).ValueGeneratedNever();
         });
 
         modelBuilder.Entity<Cart>(entity =>
         {
             entity.HasKey(e => e.CartID).HasName("PK_cart");
 
-            entity.Property(e => e.CartID).ValueGeneratedNever();
-
             entity.HasOne(d => d.Customer).WithMany(p => p.Carts).HasConstraintName("FK_Cart_Customer");
         });
 
         modelBuilder.Entity<CartItem>(entity =>
         {
-            entity.Property(e => e.CartItemID).ValueGeneratedNever();
-
             entity.HasOne(d => d.Cart).WithMany(p => p.CartItems).HasConstraintName("FK_CartItem_Cart");
 
             entity.HasOne(d => d.Product).WithMany(p => p.CartItems).HasConstraintName("FK_CartItem_Product");
@@ -110,26 +94,22 @@ public partial class AmazonCloneDBContext : DbContext
         {
             entity.HasKey(e => e.CategoryID).HasName("PK_Catogery");
 
-            entity.Property(e => e.CategoryID).ValueGeneratedNever();
-
             entity.HasOne(d => d.ManageBYNavigation).WithMany(p => p.Categories).HasConstraintName("FK_Category_Admin");
         });
 
         modelBuilder.Entity<Customer>(entity =>
         {
-            entity.Property(e => e.CustomerId).ValueGeneratedNever();
+            entity.ToTable("Customer", tb =>
+                {
+                    tb.HasTrigger("CreateCartForNewCustomer");
+                    tb.HasTrigger("CreateWishlistForNewCustomer");
+                });
 
             entity.HasOne(d => d.ManagByNavigation).WithMany(p => p.Customers).HasConstraintName("FK_Customer_Admin");
         });
 
-        modelBuilder.Entity<Deal>(entity =>
-        {
-            entity.Property(e => e.DealID).ValueGeneratedNever();
-        });
-
         modelBuilder.Entity<LoginsLog>(entity =>
         {
-            entity.Property(e => e.LoginID).ValueGeneratedNever();
             entity.Property(e => e.Status).IsFixedLength();
 
             entity.HasOne(d => d.Admin).WithMany(p => p.LoginsLogs).HasConstraintName("FK_LoginsLogs_Admin");
@@ -143,23 +123,17 @@ public partial class AmazonCloneDBContext : DbContext
         {
             entity.HasKey(e => e.NotificationID).HasName("PK_Notfications");
 
-            entity.Property(e => e.NotificationID).ValueGeneratedNever();
-
             entity.HasOne(d => d.Customer).WithMany(p => p.Notifications).HasConstraintName("FK_Notifications_Customer");
         });
 
         modelBuilder.Entity<Order>(entity =>
         {
-            entity.Property(e => e.OrderID).ValueGeneratedNever();
-
             entity.HasOne(d => d.Customer).WithMany(p => p.Orders).HasConstraintName("FK_Orders_Customer");
         });
 
         modelBuilder.Entity<OrderItem>(entity =>
         {
             entity.HasKey(e => e.OrderitemId).HasName("PK_Orderitem");
-
-            entity.Property(e => e.OrderitemId).ValueGeneratedNever();
 
             entity.HasOne(d => d.Order).WithMany(p => p.OrderItems).HasConstraintName("FK_Orderitem_Orders");
 
@@ -170,8 +144,6 @@ public partial class AmazonCloneDBContext : DbContext
         {
             entity.HasKey(e => e.PaymentId).HasName("PK_PaymentDate");
 
-            entity.Property(e => e.PaymentId).ValueGeneratedNever();
-
             entity.HasOne(d => d.Customer).WithMany(p => p.Payments).HasConstraintName("FK_Payments_Customer");
 
             entity.HasOne(d => d.Order).WithMany(p => p.Payments).HasConstraintName("FK_Payments_Orders");
@@ -181,8 +153,6 @@ public partial class AmazonCloneDBContext : DbContext
 
         modelBuilder.Entity<Product>(entity =>
         {
-            entity.Property(e => e.ProductID).ValueGeneratedNever();
-
             entity.HasOne(d => d.Category).WithMany(p => p.Products).HasConstraintName("FK_Product_Category");
 
             entity.HasOne(d => d.Deal).WithMany(p => p.Products).HasConstraintName("FK_Product_Deals");
@@ -192,15 +162,11 @@ public partial class AmazonCloneDBContext : DbContext
 
         modelBuilder.Entity<ProductImage>(entity =>
         {
-            entity.Property(e => e.ImageID).ValueGeneratedNever();
-
             entity.HasOne(d => d.Product).WithMany(p => p.ProductImages).HasConstraintName("FK_ProductImages_Product");
         });
 
         modelBuilder.Entity<Review>(entity =>
         {
-            entity.Property(e => e.ReviewID).ValueGeneratedNever();
-
             entity.HasOne(d => d.Customer).WithMany(p => p.Reviews).HasConstraintName("FK_Review_Customer");
 
             entity.HasOne(d => d.Product).WithMany(p => p.Reviews).HasConstraintName("FK_Review_Product");
@@ -208,21 +174,16 @@ public partial class AmazonCloneDBContext : DbContext
 
         modelBuilder.Entity<Seller>(entity =>
         {
-            entity.Property(e => e.SellerId).ValueGeneratedNever();
-
             entity.HasOne(d => d.ManageByNavigation).WithMany(p => p.Sellers).HasConstraintName("FK_Seller_Admin");
         });
 
         modelBuilder.Entity<Shipping>(entity =>
         {
-            entity.Property(e => e.ShippingID).ValueGeneratedNever();
-
             entity.HasOne(d => d.Order).WithMany(p => p.Shippings).HasConstraintName("FK_Shipping_Orders");
         });
 
         modelBuilder.Entity<Transaction>(entity =>
         {
-            entity.Property(e => e.TransactionId).ValueGeneratedNever();
             entity.Property(e => e.TransactionDate).IsFixedLength();
 
             entity.HasOne(d => d.Order).WithMany(p => p.Transactions).HasConstraintName("FK_Transaction_Orders");
@@ -230,8 +191,6 @@ public partial class AmazonCloneDBContext : DbContext
 
         modelBuilder.Entity<Wishlisttem>(entity =>
         {
-            entity.Property(e => e.WishlistItemID).ValueGeneratedNever();
-
             entity.HasOne(d => d.Product).WithMany(p => p.Wishlisttems).HasConstraintName("FK_Wishlisttem_Product");
 
             entity.HasOne(d => d.Wishlist).WithMany(p => p.Wishlisttems).HasConstraintName("FK_Wishlisttem_wishlist");
@@ -239,6 +198,8 @@ public partial class AmazonCloneDBContext : DbContext
 
         modelBuilder.Entity<product_Attribute>(entity =>
         {
+            entity.Property(e => e.ProductID).ValueGeneratedOnAdd();
+
             entity.HasOne(d => d.Attribute).WithMany(p => p.product_Attributes)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_product_Attributes_Attributes");
@@ -250,8 +211,6 @@ public partial class AmazonCloneDBContext : DbContext
 
         modelBuilder.Entity<wishlist>(entity =>
         {
-            entity.Property(e => e.wishlistID).ValueGeneratedNever();
-
             entity.HasOne(d => d.customer).WithMany(p => p.wishlists).HasConstraintName("FK_wishlist_Customer");
         });
 
