@@ -17,7 +17,7 @@ namespace project
             // Add services to the container.
             builder.Services.AddDbContext<AmazonCloneDBContext>(options =>
                 options.UseLazyLoadingProxies().UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-            builder.Services.AddAutoMapper(typeof(CategoryMapConfig));
+            builder.Services.AddAutoMapper(typeof(CategoryMapConfig),typeof(PaymentMapConfig));
 
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -25,6 +25,8 @@ namespace project
             builder.Services.AddSwaggerGen();
             builder.Services.AddScoped<UnitOfWork>();
             builder.Services.AddScoped<CategoryRepository>();
+            builder.Services.AddScoped<PaymentRepository>();
+
 
             var app = builder.Build();
 

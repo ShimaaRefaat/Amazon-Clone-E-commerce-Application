@@ -7,6 +7,8 @@ namespace project.UnitOfWorks
     {
         AmazonCloneDBContext amazon;
         GenericRepository<Category> categoryRepo;
+        GenericRepository<Payment> paymentRepo;
+
 
         public UnitOfWork(AmazonCloneDBContext _amazon)
         {
@@ -21,6 +23,17 @@ namespace project.UnitOfWorks
                 return categoryRepo;
             }
         }
+
+        public GenericRepository<Payment> PaymentRepo
+        {
+            get
+            {
+                if (paymentRepo == null)
+                    paymentRepo = new GenericRepository<Payment>(amazon);
+                return paymentRepo;
+            }
+        }
+
         public void Save()
         {
             amazon.SaveChanges();

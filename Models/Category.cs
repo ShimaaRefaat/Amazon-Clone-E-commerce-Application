@@ -30,4 +30,7 @@ public partial class Category
 
     [InverseProperty("Category")]
     public virtual ICollection<Product> Products { get; set; } = new List<Product>();
+
+    [InverseProperty("Category")]
+    public virtual ICollection<SubCategory> SubCategories { get; set; } = new List<SubCategory>();
 }
