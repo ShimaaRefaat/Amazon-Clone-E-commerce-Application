@@ -17,7 +17,7 @@ namespace project.MapperConfiguration
                 .ForMember(dest => dest.OrderID, opt => opt.Ignore()) // Ignore OrderID
                 .ForMember(dest => dest.OrderItems, opt => opt.MapFrom(src => src.Items));
 
-            // Mapping from OrderItem to OrderItemDto
+            // Mapping from OrderItem to OrderItemDto (exclude ImgCover)
             CreateMap<OrderItem, OrderItemDto>();
 
             // Reverse mapping from OrderItemDto to OrderItem (ignore OrderItemID)

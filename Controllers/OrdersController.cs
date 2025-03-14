@@ -47,29 +47,13 @@ namespace project.Controllers
         {
             try
             {
-                // Log the incoming DTO
-                Console.WriteLine("Incoming OrderDto:");
-                Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(orderDto));
-
-                // Map OrderDto to Order
                 var order = _mapper.Map<Order>(orderDto);
-
-                // Log the mapped Order entity
-                Console.WriteLine("Mapped Order:");
-                Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(order));
-
-                // Add the order to the database
                 await _repository.CreateOrderAsync(order);
-
                 return Ok(new { message = "Order created successfully" });
             }
             catch (Exception ex)
             {
-                // Log the inner exception
-                var innerException = ex.InnerException?.Message ?? ex.Message;
-                Console.WriteLine("Error occurred:");
-                Console.WriteLine(innerException);
-                return StatusCode(500, new { message = "An error occurred while creating the order.", error = innerException });
+                return StatusCode(500, new { message = "An error occurred while creating the order.", error = ex.Message });
             }
         }
 
@@ -83,8 +67,39 @@ namespace project.Controllers
         [HttpDelete("{orderId}")]
         public async Task<IActionResult> DeleteOrder(int orderId)
         {
-            await _repository.DeleteOrderAsync(orderId);
-            return Ok(new { message = "Order deleted successfully" });
+            try
+            {
+                await _repository.DeleteOrderAsync(orderId);
+                return Ok(new { message = "Order deleted successfully" });
+            }
+            catch (ArgumentException ex)
+            {
+                return NotFound(new { message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "An error occurred while deleting the order." });
+            }
+        }
+
+        [HttpPost("place-order/{customerId}")]
+        public async Task<IActionResult> PlaceOrderFromCart(int customerId)
+        {
+            try
+            {
+                // Convert the cart to an order
+                await _repository.CreateOrderFromCartAsync(customerId);
+
+                return Ok(new { message = "Order placed successfully" });
+            }
+            catch (ArgumentException ex)
+            {
+                return NotFound(new { message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "An error occurred while placing the order.", error = ex.Message });
+            }
         }
     }
 }

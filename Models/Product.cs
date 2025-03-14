@@ -39,6 +39,8 @@ public partial class Product
 
     public int? CategoryID { get; set; }
 
+    public int? sub_categoryID { get; set; }
+
     [InverseProperty("Product")]
     public virtual ICollection<CartItem> CartItems { get; set; } = new List<CartItem>();
 

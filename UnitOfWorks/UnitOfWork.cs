@@ -10,6 +10,8 @@ namespace project.UnitOfWorks
         GenericRepository<Category> categoryRepo;
         WishlistRepository wishlistRepo;
         OrderRepository orderRepo;
+        CartRepository cartRepo;
+        ReviewRepository reviewRepo;
         private GenericRepository<Wishlisttem> wishlistItemRepo;
         private GenericRepository<OrderItem> orderItemRepo;
         public UnitOfWork(AmazonCloneDBContext _amazon, WishlistRepository _wishlistRepo, OrderRepository _orderRepo)
@@ -54,6 +56,23 @@ namespace project.UnitOfWorks
                 if (orderItemRepo == null)
                     orderItemRepo = new GenericRepository<OrderItem>(amazon);
                 return orderItemRepo;
+            }
+        }
+        public CartRepository CartRepo
+        {
+            get
+            {
+                if (cartRepo == null)
+                    cartRepo = new CartRepository(amazon);
+                return cartRepo;
+            }
+        }
+
+        public ReviewRepository ReviewRepo
+        {
+            get
+            {
+                return reviewRepo ??= new ReviewRepository(amazon);
             }
         }
         public void Save()

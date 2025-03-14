@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using project.Models;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -29,14 +30,6 @@ namespace project.Repository
 
         public async Task CreateOrderAsync(Order order)
         {
-            // Ensure OrderID and OrderItemID are not set manually
-            order.OrderID = 0; // Reset OrderID (if it was set)
-            foreach (var item in order.OrderItems)
-            {
-                item.OrderitemId = 0; // Reset OrderItemID (if it was set)
-            }
-
-            // Add the order to the database
             Add(order);
             await amazon.SaveChangesAsync();
         }
@@ -89,6 +82,45 @@ namespace project.Repository
             {
                 throw new ArgumentException("Order not found.", nameof(orderId));
             }
+        }
+
+        public async Task CreateOrderFromCartAsync(int customerId)
+        {
+            // Get the customer's cart
+            var cart = await amazon.Carts
+                .Include(c => c.CartItems)
+                .ThenInclude(ci => ci.Product)
+                .FirstOrDefaultAsync(c => c.CustomerId == customerId);
+
+            if (cart == null)
+            {
+                throw new ArgumentException("Cart not found for the customer.", nameof(customerId));
+            }
+
+            // Create a new order
+            var order = new Order
+            {
+                CustomerID = customerId,
+                OrderDate = DateTime.UtcNow,
+                OrderStatus = "Pending", // Default status
+                TotalAmount = cart.CartItems.Sum(ci => ci.Quantity * ci.Price), // Calculate total amount
+                OrderItems = cart.CartItems.Select(ci => new OrderItem
+                {
+                    ProductID = ci.ProductID,
+                    Quantity = ci.Quantity,
+                    SubTotal = ci.Quantity * ci.Price,
+                    // Exclude ImgCover from the mapping
+                }).ToList()
+            };
+
+            // Add the order to the database
+            Add(order);
+
+            // Clear the cart
+            amazon.CartItems.RemoveRange(cart.CartItems);
+
+            // Save changes
+            await amazon.SaveChangesAsync();
         }
     }
 }

@@ -15,7 +15,6 @@ public partial class ProductImage
 
     public bool? IsPrimary { get; set; }
 
-    [StringLength(50)]
     public string ImageURL { get; set; }
 
     public int? ProductID { get; set; }
