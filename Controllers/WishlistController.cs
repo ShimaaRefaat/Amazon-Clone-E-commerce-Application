@@ -31,26 +31,41 @@ namespace project.Controllers
             var wishlistDto = _mapper.Map<WishlistDto>(wishlist);
             return Ok(wishlistDto);
         }
-
         [HttpPost("add")]
         public async Task<IActionResult> AddToWishlist(int customerId, int productId)
         {
-            await _repository.AddToWishlistAsync(customerId, productId);
-            return Ok(new { message = "Product added to wishlist" });
+            try
+            {
+                await _repository.AddToWishlistAsync(customerId, productId);
+                return Ok(new { message = "Product added to wishlist" });
+            }
+            catch (Exception ex)
+            {
+                // Log the error
+                Console.WriteLine("Error in AddToWishlist:");
+                Console.WriteLine(ex.Message);
+                return BadRequest(new { message = ex.Message });
+            }
         }
 
-        [HttpPost("remove")]
+        [HttpDelete("remove")]
         public async Task<IActionResult> RemoveFromWishlist(int customerId, int productId)
         {
-            await _repository.RemoveFromWishlistAsync(customerId, productId);
-            return Ok(new { message = "Product removed from wishlist" });
-        }
-
-        [HttpDelete("item/{wishlistItemId}")]
-        public async Task<IActionResult> DeleteWishlistItem(int wishlistItemId)
-        {
-            await _repository.DeleteWishlistItemAsync(wishlistItemId);
-            return Ok(new { message = "Wishlist item deleted successfully" });
+            try
+            {
+                await _repository.RemoveFromWishlistAsync(customerId, productId);
+                return Ok(new { message = "Product removed from wishlist" });
+            }
+            catch (Exception ex)
+            {
+                // Log the error
+                Console.WriteLine("Error in RemoveFromWishlist:");
+                Console.WriteLine(ex.Message);
+                return BadRequest(new { message = ex.Message });
+            }
         }
     }
 }
+    
+       
+   
