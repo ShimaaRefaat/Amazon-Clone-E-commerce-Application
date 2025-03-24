@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace project.Models;
 
+[Index("CategoryID", Name = "IX_SubCategories_CategoryID")]
 public partial class SubCategory
 {
     [Key]

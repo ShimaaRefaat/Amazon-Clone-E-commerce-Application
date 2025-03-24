@@ -9,6 +9,10 @@ using Microsoft.EntityFrameworkCore;
 namespace project.Models;
 
 [Table("Product")]
+[Index("ApplicationUserId", Name = "IX_Product_ApplicationUserId")]
+[Index("CategoryID", Name = "IX_Product_CategoryID")]
+[Index("DealID", Name = "IX_Product_DealID")]
+[Index("sub_categoryID", Name = "IX_Product_sub_categoryID")]
 public partial class Product
 {
     [Key]
@@ -30,16 +34,20 @@ public partial class Product
     [Column(TypeName = "decimal(10, 2)")]
     public decimal? Rating { get; set; }
 
-    [StringLength(255)]
+    [StringLength(500)]
     public string ImgCover { get; set; }
 
-    public int? SellerId { get; set; }
+    public string ApplicationUserId { get; set; }
 
     public int? DealID { get; set; }
 
     public int? CategoryID { get; set; }
 
     public int? sub_categoryID { get; set; }
+
+    [ForeignKey("ApplicationUserId")]
+    [InverseProperty("Products")]
+    public virtual ApplicationUser ApplicationUser { get; set; }
 
     [InverseProperty("Product")]
     public virtual ICollection<CartItem> CartItems { get; set; } = new List<CartItem>();
@@ -60,10 +68,6 @@ public partial class Product
 
     [InverseProperty("Product")]
     public virtual ICollection<Review> Reviews { get; set; } = new List<Review>();
-
-    [ForeignKey("SellerId")]
-    [InverseProperty("Products")]
-    public virtual Seller Seller { get; set; }
 
     [InverseProperty("Product")]
     public virtual ICollection<Wishlisttem> Wishlisttems { get; set; } = new List<Wishlisttem>();

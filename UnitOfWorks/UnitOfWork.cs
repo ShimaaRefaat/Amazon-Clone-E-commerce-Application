@@ -5,15 +5,17 @@ namespace project.UnitOfWorks
 {
     public class UnitOfWork
     {
-        AmazonCloneDBContext amazon;
-        GenericRepository<Category> categoryRepo;
-        GenericRepository<Payment> paymentRepo;
-
+        private readonly AmazonCloneDBContext amazon;
+        private GenericRepository<Category> categoryRepo;
+        private GenericRepository<Payment> paymentRepo;
+        private GenericRepository<Transaction> transactionRepo;
+        private GenericRepository<Order> orderRepo; // ✅ تم إضافة OrderRepo
 
         public UnitOfWork(AmazonCloneDBContext _amazon)
         {
             amazon = _amazon;
         }
+
         public GenericRepository<Category> CategoryRepo
         {
             get
@@ -31,6 +33,26 @@ namespace project.UnitOfWorks
                 if (paymentRepo == null)
                     paymentRepo = new GenericRepository<Payment>(amazon);
                 return paymentRepo;
+            }
+        }
+
+        public GenericRepository<Transaction> TransactionRepo
+        {
+            get
+            {
+                if (transactionRepo == null)
+                    transactionRepo = new GenericRepository<Transaction>(amazon);
+                return transactionRepo;
+            }
+        }
+
+        public GenericRepository<Order> OrderRepo // ✅ تم إضافة OrderRepo
+        {
+            get
+            {
+                if (orderRepo == null)
+                    orderRepo = new GenericRepository<Order>(amazon);
+                return orderRepo;
             }
         }
 

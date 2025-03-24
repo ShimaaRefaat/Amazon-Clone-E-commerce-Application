@@ -1,16 +1,36 @@
-﻿using project.Models;
+﻿using Microsoft.EntityFrameworkCore;
+using project.Models;
+using project.Repository;
 
-namespace project.Repository
+public class PaymentRepository : IPaymentRepository
 {
-    public class PaymentRepository : GenericRepository<Payment>
-    {
-        public PaymentRepository(AmazonCloneDBContext _amazon) : base(_amazon)
-        {
-        }
+    private readonly AmazonCloneDBContext _context;
 
-        public Payment GetById(int id)
-        {
-            return amazon.Payments.FirstOrDefault(n => n.PaymentId == id);
-        }
+    public PaymentRepository(AmazonCloneDBContext context)
+    {
+        _context = context;
+    }
+
+    public async Task<Payment> CreatePaymentAsync(Payment payment)
+    {
+        await _context.Payments.AddAsync(payment);
+        await _context.SaveChangesAsync();
+        return payment;
+    }
+
+    public async Task<IEnumerable<Payment>> GetPaymentsAsync()
+    {
+        return await _context.Payments.ToListAsync();
+    }
+
+    public async Task<Payment> GetPaymentByIdAsync(int id)
+    {
+        return await _context.Payments.FindAsync(id);
+    }
+
+    public async Task<bool> ProcessPaymentAsync(Payment payment)
+    {
+        _context.Payments.Update(payment);
+        return await _context.SaveChangesAsync() > 0;
     }
 }

@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
-using project.DTO.PaymentDTO;
+using project.DTO.PaymentDto;
+using project.DTO.TransactionDTO;
 using project.Models;
 
 namespace project.MapperConfiguration
@@ -8,9 +9,9 @@ namespace project.MapperConfiguration
     {
         public PaymentMapConfig()
         {
-            CreateMap<Payment, AddPaymentDTO>().ReverseMap();
-            CreateMap<Payment, UpdatePaymentDTO>().ReverseMap();
-            CreateMap<Payment, GetPaymentDTO>().ReverseMap();
+            CreateMap<Payment, PaymentDto>().ReverseMap();
+            CreateMap<CreatePaymentDto, Payment>();
+            CreateMap<Transaction, TransactionDto>().ReverseMap();
         }
     }
 }

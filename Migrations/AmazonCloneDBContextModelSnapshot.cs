@@ -17,7 +17,6 @@ namespace project.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .UseCollation("SQL_Latin1_General_CP1_CI_AS")
                 .HasAnnotation("ProductVersion", "9.0.2")
                 .HasAnnotation("Proxies:ChangeTracking", false)
                 .HasAnnotation("Proxies:CheckEquality", false)
@@ -29,7 +28,10 @@ namespace project.Migrations
             modelBuilder.Entity("project.Models.Admin", b =>
                 {
                     b.Property<int>("AdminId")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AdminId"));
 
                     b.Property<string>("Email")
                         .HasMaxLength(50)
@@ -56,7 +58,10 @@ namespace project.Migrations
             modelBuilder.Entity("project.Models.AdminLog", b =>
                 {
                     b.Property<int>("AdminLogsID")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AdminLogsID"));
 
                     b.Property<int?>("AdminId")
                         .HasColumnType("int");
@@ -76,7 +81,10 @@ namespace project.Migrations
             modelBuilder.Entity("project.Models.Attribute", b =>
                 {
                     b.Property<int>("AttributeID")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AttributeID"));
 
                     b.Property<string>("AttributeName")
                         .HasMaxLength(20)
@@ -90,7 +98,10 @@ namespace project.Migrations
             modelBuilder.Entity("project.Models.Cart", b =>
                 {
                     b.Property<int>("CartID")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CartID"));
 
                     b.Property<int?>("CustomerId")
                         .HasColumnType("int");
@@ -106,14 +117,17 @@ namespace project.Migrations
             modelBuilder.Entity("project.Models.CartItem", b =>
                 {
                     b.Property<int>("CartItemID")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CartItemID"));
 
                     b.Property<int?>("CartID")
                         .HasColumnType("int");
 
                     b.Property<string>("ImgCover")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<decimal?>("Price")
                         .HasColumnType("decimal(10, 2)");
@@ -136,7 +150,10 @@ namespace project.Migrations
             modelBuilder.Entity("project.Models.Category", b =>
                 {
                     b.Property<int>("CategoryID")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CategoryID"));
 
                     b.Property<string>("CategoryImg")
                         .HasMaxLength(255)
@@ -163,7 +180,10 @@ namespace project.Migrations
             modelBuilder.Entity("project.Models.Customer", b =>
                 {
                     b.Property<int>("CustomerId")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CustomerId"));
 
                     b.Property<string>("City")
                         .HasMaxLength(50)
@@ -201,13 +221,23 @@ namespace project.Migrations
 
                     b.HasIndex("ManagBy");
 
-                    b.ToTable("Customer");
+                    b.ToTable("Customer", null, t =>
+                        {
+                            t.HasTrigger("CreateCartForNewCustomer");
+
+                            t.HasTrigger("CreateWishlistForNewCustomer");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
             modelBuilder.Entity("project.Models.Deal", b =>
                 {
                     b.Property<int>("DealID")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DealID"));
 
                     b.Property<decimal?>("DiscountPercentage")
                         .HasColumnType("decimal(3, 2)");
@@ -226,7 +256,10 @@ namespace project.Migrations
             modelBuilder.Entity("project.Models.LoginsLog", b =>
                 {
                     b.Property<int>("LoginID")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LoginID"));
 
                     b.Property<int?>("AdminID")
                         .HasColumnType("int");
@@ -267,7 +300,10 @@ namespace project.Migrations
             modelBuilder.Entity("project.Models.Notification", b =>
                 {
                     b.Property<int>("NotificationID")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("NotificationID"));
 
                     b.Property<DateTime?>("CreatedAt")
                         .HasColumnType("datetime");
@@ -297,7 +333,10 @@ namespace project.Migrations
             modelBuilder.Entity("project.Models.Order", b =>
                 {
                     b.Property<int>("OrderID")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OrderID"));
 
                     b.Property<int?>("CustomerID")
                         .HasColumnType("int");
@@ -309,7 +348,7 @@ namespace project.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.Property<decimal?>("TotalAmount")
+                    b.Property<decimal>("TotalAmount")
                         .HasColumnType("decimal(10, 2)");
 
                     b.HasKey("OrderID");
@@ -322,7 +361,10 @@ namespace project.Migrations
             modelBuilder.Entity("project.Models.OrderItem", b =>
                 {
                     b.Property<int>("OrderitemId")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OrderitemId"));
 
                     b.Property<int?>("OrderID")
                         .HasColumnType("int");
@@ -349,7 +391,10 @@ namespace project.Migrations
             modelBuilder.Entity("project.Models.Payment", b =>
                 {
                     b.Property<int>("PaymentId")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PaymentId"));
 
                     b.Property<int?>("CustomerID")
                         .HasColumnType("int");
@@ -386,7 +431,10 @@ namespace project.Migrations
             modelBuilder.Entity("project.Models.Product", b =>
                 {
                     b.Property<int>("ProductID")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ProductID"));
 
                     b.Property<int?>("CategoryID")
                         .HasColumnType("int");
@@ -420,6 +468,9 @@ namespace project.Migrations
                     b.Property<int?>("StockQuantity")
                         .HasColumnType("int");
 
+                    b.Property<int?>("sub_categoryID")
+                        .HasColumnType("int");
+
                     b.HasKey("ProductID");
 
                     b.HasIndex("CategoryID");
@@ -428,17 +479,21 @@ namespace project.Migrations
 
                     b.HasIndex("SellerId");
 
+                    b.HasIndex("sub_categoryID");
+
                     b.ToTable("Product");
                 });
 
             modelBuilder.Entity("project.Models.ProductImage", b =>
                 {
                     b.Property<int>("ImageID")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ImageID"));
+
                     b.Property<string>("ImageURL")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool?>("IsPrimary")
                         .HasColumnType("bit");
@@ -456,7 +511,10 @@ namespace project.Migrations
             modelBuilder.Entity("project.Models.Review", b =>
                 {
                     b.Property<int>("ReviewID")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ReviewID"));
 
                     b.Property<int?>("CustomerID")
                         .HasColumnType("int");
@@ -486,7 +544,10 @@ namespace project.Migrations
             modelBuilder.Entity("project.Models.Seller", b =>
                 {
                     b.Property<int>("SellerId")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SellerId"));
 
                     b.Property<string>("Email")
                         .HasMaxLength(50)
@@ -529,7 +590,10 @@ namespace project.Migrations
             modelBuilder.Entity("project.Models.Shipping", b =>
                 {
                     b.Property<int>("ShippingID")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ShippingID"));
 
                     b.Property<int?>("OrderID")
                         .HasColumnType("int");
@@ -555,10 +619,36 @@ namespace project.Migrations
                     b.ToTable("Shipping");
                 });
 
+            modelBuilder.Entity("project.Models.SubCategory", b =>
+                {
+                    b.Property<int>("sub_categoryID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("sub_categoryID"));
+
+                    b.Property<int>("CategoryID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("title")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("sub_categoryID");
+
+                    b.HasIndex("CategoryID");
+
+                    b.ToTable("SubCategories");
+                });
+
             modelBuilder.Entity("project.Models.Transaction", b =>
                 {
                     b.Property<int>("TransactionId")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TransactionId"));
 
                     b.Property<decimal?>("Amount")
                         .HasColumnType("decimal(10, 2)");
@@ -567,9 +657,7 @@ namespace project.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("TransactionDate")
-                        .HasMaxLength(10)
-                        .HasColumnType("nchar(10)")
-                        .IsFixedLength();
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("TransactionId");
 
@@ -581,7 +669,10 @@ namespace project.Migrations
             modelBuilder.Entity("project.Models.Wishlisttem", b =>
                 {
                     b.Property<int>("WishlistItemID")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("WishlistItemID"));
 
                     b.Property<string>("ImgCover")
                         .HasMaxLength(50)
@@ -605,6 +696,7 @@ namespace project.Migrations
             modelBuilder.Entity("project.Models.product_Attribute", b =>
                 {
                     b.Property<int>("ProductID")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
                     b.Property<int>("AttributeID")
@@ -624,7 +716,10 @@ namespace project.Migrations
             modelBuilder.Entity("project.Models.wishlist", b =>
                 {
                     b.Property<int>("wishlistID")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("wishlistID"));
 
                     b.Property<int?>("customerId")
                         .HasColumnType("int");
@@ -802,11 +897,18 @@ namespace project.Migrations
                         .HasForeignKey("SellerId")
                         .HasConstraintName("FK_Product_Seller");
 
+                    b.HasOne("project.Models.SubCategory", "sub_category")
+                        .WithMany("Products")
+                        .HasForeignKey("sub_categoryID")
+                        .HasConstraintName("FK_Product_subcategory");
+
                     b.Navigation("Category");
 
                     b.Navigation("Deal");
 
                     b.Navigation("Seller");
+
+                    b.Navigation("sub_category");
                 });
 
             modelBuilder.Entity("project.Models.ProductImage", b =>
@@ -854,6 +956,17 @@ namespace project.Migrations
                         .HasConstraintName("FK_Shipping_Orders");
 
                     b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("project.Models.SubCategory", b =>
+                {
+                    b.HasOne("project.Models.Category", "Category")
+                        .WithMany("SubCategories")
+                        .HasForeignKey("CategoryID")
+                        .IsRequired()
+                        .HasConstraintName("FK_SubCategories_category");
+
+                    b.Navigation("Category");
                 });
 
             modelBuilder.Entity("project.Models.Transaction", b =>
@@ -938,6 +1051,8 @@ namespace project.Migrations
             modelBuilder.Entity("project.Models.Category", b =>
                 {
                     b.Navigation("Products");
+
+                    b.Navigation("SubCategories");
                 });
 
             modelBuilder.Entity("project.Models.Customer", b =>
@@ -997,6 +1112,11 @@ namespace project.Migrations
                 {
                     b.Navigation("LoginsLogs");
 
+                    b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("project.Models.SubCategory", b =>
+                {
                     b.Navigation("Products");
                 });
 

@@ -1,9 +1,11 @@
-
+﻿
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Client;
 using project.MapperConfiguration;
 using project.Models;
+using project.Repositories;
 using project.Repository;
+using project.Services;
 using project.UnitOfWorks;
 
 namespace project
@@ -26,6 +28,12 @@ namespace project
             builder.Services.AddScoped<UnitOfWork>();
             builder.Services.AddScoped<CategoryRepository>();
             builder.Services.AddScoped<PaymentRepository>();
+            builder.Services.AddScoped<PayPalService>();
+            builder.Services.AddHttpClient(); // تسجيل HttpClient في DI
+            builder.Services.AddScoped<PayPalService>(); // تسجيل خدمة PayPalService
+
+
+            builder.Services.AddScoped<IShippingRepository, ShippingRepository>();
 
 
             var app = builder.Build();

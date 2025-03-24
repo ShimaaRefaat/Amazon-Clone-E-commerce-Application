@@ -8,6 +8,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace project.Models;
 
+[Index("ApplicationUserId", Name = "IX_Payments_ApplicationUserId")]
+[Index("OrderID", Name = "IX_Payments_OrderID")]
 public partial class Payment
 {
     [Key]
@@ -22,21 +24,19 @@ public partial class Payment
     [Column(TypeName = "datetime")]
     public DateTime? PaymentDate { get; set; }
 
-    public int? CustomerID { get; set; }
+    [Required]
+    public string ApplicationUserId { get; set; }
 
-    public int? TransactionID { get; set; }
+    public int OrderID { get; set; }
 
-    public int? OrderID { get; set; }
-
-    [ForeignKey("CustomerID")]
+    [ForeignKey("ApplicationUserId")]
     [InverseProperty("Payments")]
-    public virtual Customer Customer { get; set; }
+    public virtual ApplicationUser ApplicationUser { get; set; }
 
     [ForeignKey("OrderID")]
     [InverseProperty("Payments")]
     public virtual Order Order { get; set; }
 
-    [ForeignKey("TransactionID")]
-    [InverseProperty("Payments")]
-    public virtual Transaction Transaction { get; set; }
+    [InverseProperty("Payment")]
+    public virtual ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
 }

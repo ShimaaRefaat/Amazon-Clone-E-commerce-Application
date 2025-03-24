@@ -1,79 +1,123 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
-using project.DTO.PaymentDTO;
+using project.DTO.PaymentDto;
 using project.Models;
-using project.Repository;
+using project.Services;
 using project.UnitOfWorks;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
-namespace project.Controllers
+[Route("api/payments")]
+[ApiController]
+public class PaymentController : ControllerBase
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class PaymentController : ControllerBase
+    private readonly UnitOfWork _unitOfWork;
+    private readonly IMapper _mapper;
+    private readonly PayPalService _payPalService;
+
+    public PaymentController(UnitOfWork unitOfWork, IMapper mapper, PayPalService payPalService)
     {
-        UnitOfWork unit;
-        IMapper mapper;
-        PaymentRepository repository;
+        _unitOfWork = unitOfWork;
+        _mapper = mapper;
+        _payPalService = payPalService;
+    }
 
-        public PaymentController(UnitOfWork _unit, IMapper _mapper, PaymentRepository _repository)
+    // إنشاء دفعة جديدة
+    [HttpPost("create")]
+    public async Task<IActionResult> CreatePayment([FromBody] CreatePaymentDto paymentDto)
+    {
+        // جلب الطلب باستخدام OrderID
+        var order = await _unitOfWork.OrderRepo.GetByIdAsync(paymentDto.OrderID);
+        if (order == null)
+            return NotFound("Order not found.");
+
+        // إنشاء دفعة جديدة
+        var payment = _mapper.Map<Payment>(paymentDto);
+        payment.PaymentStatus = "Success"; // تعيين حالة الدفع إلى "Success"
+        payment.PaymentDate = DateTime.UtcNow; // تعيين تاريخ الدفع
+        payment.ApplicationUserId = order.ApplicationUserId; // تعيين CustomerID من الطلب
+
+        await _unitOfWork.PaymentRepo.InsertAsync(payment);
+        _unitOfWork.Save();
+
+        return Ok(_mapper.Map<PaymentDto>(payment));
+    }
+
+    // جلب جميع المدفوعات
+    [HttpGet]
+    public async Task<IActionResult> GetPayments()
+    {
+        var payments = await _unitOfWork.PaymentRepo.GetAllAsync();
+        return Ok(_mapper.Map<IEnumerable<PaymentDto>>(payments));
+    }
+
+    // جلب دفعة حسب الـ ID
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetPaymentById(int id)
+    {
+        var payment = await _unitOfWork.PaymentRepo.GetByIdAsync(id);
+        if (payment == null)
+            return NotFound();
+
+        return Ok(_mapper.Map<PaymentDto>(payment));
+    }
+
+    // معالجة الدفع باستخدام PayPal
+    [HttpPost("process/{id}")]
+    public async Task<IActionResult> ProcessPayment(int id)
+    {
+        var payment = await _unitOfWork.PaymentRepo.GetByIdAsync(id);
+        if (payment == null)
+            return NotFound();
+
+        var order = await _unitOfWork.OrderRepo.GetByIdAsync(payment.OrderID);
+        if (order == null)
+            return NotFound("Order not found.");
+
+        decimal totalAmount = order.TotalAmount;
+
+        try
         {
-            unit = _unit;
-            mapper = _mapper;
-            repository = _repository;
+            // إنشاء معاملة الدفع على PayPal
+            var paymentUrl = await _payPalService.CreatePayPalPayment(totalAmount, "USD", "https://yourapp.com/success", "https://yourapp.com/cancel");
+
+            // تحديث حالة الدفع إلى "Completed"
+            payment.PaymentStatus = "Completed";
+            _unitOfWork.PaymentRepo.Update(payment);
+            _unitOfWork.Save();
+
+            // تسجيل المعاملة في قاعدة البيانات
+            var transaction = new Transaction
+            {
+                Amount = totalAmount,
+                TransactionDate = DateTime.UtcNow,
+                OrderID = order.OrderID,
+                PaymentID = payment.PaymentId,
+                TransactionState = "Success" // تعيين حالة المعاملة
+            };
+
+            await _unitOfWork.TransactionRepo.InsertAsync(transaction);
+            _unitOfWork.Save();
+
+            return Ok(new { RedirectUrl = paymentUrl });
         }
-
-        [HttpGet]
-        public IActionResult GetAll()
+        catch (Exception ex)
         {
-            List<GetPaymentDTO> paymentDto = mapper.Map<List<GetPaymentDTO>>(unit.PaymentRepo.GetAll());
-            if (paymentDto == null) return NotFound();
-            return Ok(paymentDto);
-        }
+            // في حالة فشل الدفع، يتم تسجيل المعاملة كـ "Failed"
+            var failedTransaction = new Transaction
+            {
+                Amount = totalAmount,
+                TransactionDate = DateTime.UtcNow,
+                OrderID = order.OrderID,
+                PaymentID = payment.PaymentId,
+                TransactionState = "Failed" // تعيين حالة المعاملة
+            };
 
-        [HttpPost]
-        public IActionResult Add(AddPaymentDTO paymentDto)
-        {
-            if (paymentDto == null) return BadRequest();
-            if (!ModelState.IsValid) return BadRequest(ModelState);
-            Payment newPayment = mapper.Map<Payment>(paymentDto);
-            unit.PaymentRepo.Add(newPayment);
-            unit.Save();
-            return Ok(newPayment);
-        }
+            await _unitOfWork.TransactionRepo.InsertAsync(failedTransaction);
+            _unitOfWork.Save();
 
-        [HttpPut]
-        public IActionResult Update(UpdatePaymentDTO updatePaymentDTO)
-        {
-            if (updatePaymentDTO == null) return BadRequest();
-            if (!ModelState.IsValid) return BadRequest();
-
-            // جلب الكيان الحالي من قاعدة البيانات
-            Payment existingPayment = repository.GetById(updatePaymentDTO.PaymentId);
-            if (existingPayment == null) return NotFound();
-
-            // تحديث الخصائص المطلوبة فقط
-            existingPayment.PaymentMethod = updatePaymentDTO.PaymentMethod;
-            existingPayment.PaymentStatus = updatePaymentDTO.PaymentStatus;
-            existingPayment.PaymentDate = updatePaymentDTO.PaymentDate;
-
-            // تحديث الكيان في قاعدة البيانات
-            unit.PaymentRepo.Update(existingPayment);
-            unit.Save();
-
-            return Ok();
-        }
-
-
-
-
-        [HttpDelete]
-        public IActionResult Delete(int id)
-        {
-            Payment payment = repository.GetById(id);
-            if (payment == null) return NotFound();
-            unit.PaymentRepo.Delete(id);
-            unit.Save();
-            return Ok();
+            return StatusCode(500, new { message = "Payment processing failed", error = ex.Message });
         }
     }
 }
