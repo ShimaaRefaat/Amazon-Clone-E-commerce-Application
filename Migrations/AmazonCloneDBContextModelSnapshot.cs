@@ -101,15 +101,18 @@ namespace project.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
+
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CartID"));
 
                     b.Property<int?>("CustomerId")
+
                         .HasColumnType("int");
 
                     b.HasKey("CartID")
-                        .HasName("PK_cart");
+                        .HasName("PK_Cart");
 
-                    b.HasIndex("CustomerId");
+                    b.HasIndex("CustomerId")
+                        .IsUnique();
 
                     b.ToTable("Cart");
                 });
@@ -129,13 +132,13 @@ namespace project.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
-                    b.Property<decimal?>("Price")
+                    b.Property<decimal>("Price")
                         .HasColumnType("decimal(10, 2)");
 
-                    b.Property<int?>("ProductID")
+                    b.Property<int>("ProductID")
                         .HasColumnType("int");
 
-                    b.Property<int?>("Quantity")
+                    b.Property<int>("Quantity")
                         .HasColumnType("int");
 
                     b.HasKey("CartItemID");
@@ -479,9 +482,18 @@ namespace project.Migrations
 
                     b.HasIndex("SellerId");
 
+
                     b.HasIndex("sub_categoryID");
 
                     b.ToTable("Product");
+
+                    b.ToTable("Product", null, t =>
+                        {
+                            t.HasTrigger("trg_DeleteCartItem");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+
                 });
 
             modelBuilder.Entity("project.Models.ProductImage", b =>
@@ -751,8 +763,10 @@ namespace project.Migrations
             modelBuilder.Entity("project.Models.Cart", b =>
                 {
                     b.HasOne("project.Models.Customer", "Customer")
-                        .WithMany("Carts")
-                        .HasForeignKey("CustomerId")
+                        .WithOne("Cart")
+                        .HasForeignKey("project.Models.Cart", "CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
                         .HasConstraintName("FK_Cart_Customer");
 
                     b.Navigation("Customer");
@@ -763,12 +777,14 @@ namespace project.Migrations
                     b.HasOne("project.Models.Cart", "Cart")
                         .WithMany("CartItems")
                         .HasForeignKey("CartID")
-                        .HasConstraintName("FK_CartItem_Cart");
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("project.Models.Product", "Product")
-                        .WithMany("CartItems")
+                        .WithMany()
                         .HasForeignKey("ProductID")
-                        .HasConstraintName("FK_CartItem_Product");
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Cart");
 
@@ -1057,7 +1073,7 @@ namespace project.Migrations
 
             modelBuilder.Entity("project.Models.Customer", b =>
                 {
-                    b.Navigation("Carts");
+                    b.Navigation("Cart");
 
                     b.Navigation("LoginsLogs");
 
@@ -1095,8 +1111,6 @@ namespace project.Migrations
 
             modelBuilder.Entity("project.Models.Product", b =>
                 {
-                    b.Navigation("CartItems");
-
                     b.Navigation("OrderItems");
 
                     b.Navigation("ProductImages");

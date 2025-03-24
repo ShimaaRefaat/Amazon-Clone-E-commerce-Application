@@ -44,6 +44,7 @@ namespace project.Repository
         }
         public void Update(Tentity entity)
         {
+            amazon.Set<Tentity>().Attach(entity);
             amazon.Entry(entity).State = Microsoft.EntityFrameworkCore.EntityState.Modified;
         }
 
@@ -53,5 +54,9 @@ namespace project.Repository
             amazon.Set<Tentity>().Remove(entity);
         }
 
+        public Tentity GetById(int id)
+        {
+            return amazon.Set<Tentity>().Find(id);
+        }
     }
 }

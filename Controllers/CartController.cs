@@ -1,134 +1,59 @@
-﻿//using Microsoft.AspNetCore.Mvc;
-//using Microsoft.EntityFrameworkCore;
-//using project.Models;
-//using System.Linq;
-//using System.Threading.Tasks;
+using AutoMapper;
+using Microsoft.AspNetCore.Mvc;
+using project.DTO.CartDTOs;
+using project.Repository;
+using project.UnitOfWorks;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
-//[Route("api/[controller]")]
-//[ApiController]
-//public class CartController : ControllerBase
-//{
-//    private readonly AmazonCloneDBContext _context;
+namespace project.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class CartController : ControllerBase
+    {
+        private readonly UnitOfWork _unit;
+        private readonly IMapper _mapper;
+        private readonly CartRepository _repository;
 
-//    public CartController(AmazonCloneDBContext context)
-//    {
-//        _context = context;
-//    }
+        public CartController(UnitOfWork unit, IMapper mapper, CartRepository repository)
+        {
+            _unit = unit;
+            _mapper = mapper;
+            _repository = repository;
+        }
 
-//    // 1. جلب عربة المستخدم
-//    [HttpGet("{customerId}")]
-//    public async Task<IActionResult> GetCart(int customerId)
-//    {
-//        var cart = await _context.Carts
-//            .Include(c => c.CartItems)
-//            .ThenInclude(ci => ci.Product)
-//            .FirstOrDefaultAsync(c => c.ApplicationUserId == customerId);
+        [HttpGet("{customerId}")]
+        public async Task<IActionResult> GetCart(int customerId)
+        {
+            var cart = await _repository.GetCartByCustomerIdAsync(customerId);
+            if (cart == null) return NotFound();
 
-//        if (cart == null || !cart.CartItems.Any())
-//        {
-//            return Ok(new { message = "السلة فارغة" });
-//        }
+            var cartDto = _mapper.Map<CartDto>(cart);
+            cartDto.Items ??= new List<CartItemDto>();
 
-//        return Ok(cart);
-//    }
+            return Ok(cartDto);
+        }
 
-//    // 2. إضافة منتج إلى العربة
-//    [HttpPost("add")]
-//    public async Task<IActionResult> AddToCart(int customerId, int productId, int quantity)
-//    {
-//        var cart = await _context.Carts
-//            .Include(c => c.CartItems)
-//            .FirstOrDefaultAsync(c => c.CustomerId == customerId);
+        [HttpPost("add")]
+        public async Task<IActionResult> AddToCart(int customerId, int productId)
+        {
+            try
+            {
+                await _repository.AddToCartAsync(customerId, productId);
+                return Ok(new { message = "Product added to cart" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
 
-//        if (cart == null)
-//        {
-//            cart = new Cart { CustomerId = customerId };
-//            _context.Carts.Add(cart);
-//            await _context.SaveChangesAsync();
-//        }
-
-//        var cartItem = cart.CartItems.FirstOrDefault(ci => ci.ProductID == productId);
-
-//        if (cartItem != null)
-//        {
-//            cartItem.Quantity += quantity;
-//        }
-//        else
-//        {
-//            var product = await _context.Products.FindAsync(productId);
-//            if (product == null) return NotFound("المنتج غير موجود");
-
-//            cartItem = new CartItem
-//            {
-//                CartID = cart.CartID,
-//                ProductID = productId,
-//                Quantity = quantity,
-//                Price = product.Price,
-//                ImgCover = product.ImgCover
-//            };
-
-//            cart.CartItems.Add(cartItem);
-//        }
-
-//        await _context.SaveChangesAsync();
-//        return Ok(cart);
-//    }
-
-//    // 3. تحديث كمية المنتج في العربة
-//    [HttpPut("update")]
-//    public async Task<IActionResult> UpdateCartItem(int customerId, int productId, int quantity)
-//    {
-//        var cartItem = await _context.CartItems
-//            .Include(ci => ci.Cart)
-//            .FirstOrDefaultAsync(ci => ci.Cart.CustomerId == customerId && ci.ProductID == productId);
-
-//        if (cartItem == null) return NotFound("العنصر غير موجود في العربة");
-
-//        if (quantity > 0)
-//        {
-//            cartItem.Quantity = quantity;
-//        }
-//        else
-//        {
-//            _context.CartItems.Remove(cartItem);
-//        }
-
-//        await _context.SaveChangesAsync();
-//        return Ok(cartItem);
-//    }
-
-//    // 4. حذف منتج من العربة
-//    [HttpDelete("remove")]
-//    public async Task<IActionResult> RemoveFromCart(int customerId, int productId)
-//    {
-//        var cartItem = await _context.CartItems
-//            .Include(ci => ci.Cart)
-//            .FirstOrDefaultAsync(ci => ci.Cart.CustomerId == customerId && ci.ProductID == productId);
-
-//        if (cartItem == null) return NotFound("العنصر غير موجود في العربة");
-
-//        _context.CartItems.Remove(cartItem);
-//        await _context.SaveChangesAsync();
-
-//        return Ok(new { message = "تم حذف المنتج من العربة" });
-//    }
-
-//    // 5. إفراغ العربة بالكامل
-//    [HttpDelete("clear")]
-//    public async Task<IActionResult> ClearCart(int customerId)
-//    {
-//        var cart = await _context.Carts
-//            .Include(c => c.CartItems)
-//            .FirstOrDefaultAsync(c => c.CustomerId == customerId);
-
-//        if (cart == null || !cart.CartItems.Any())
-//        {
-//            return Ok(new { message = "السلة فارغة بالفعل" });
-//        }
-
-//        _context.CartItems.RemoveRange(cart.CartItems);
-//        await _context.SaveChangesAsync();
-
-//        return Ok(new { message = "تم إفراغ العربة بنجاح" });
-//    }
-//}
+        [HttpPost("remove")]
+        public async Task<IActionResult> RemoveFromCart(int customerId, int productId)
+        {
+            await _repository.RemoveFromCartAsync(customerId, productId);
+            return Ok(new { message = "Product removed from cart" });
+        }
+    }
+}

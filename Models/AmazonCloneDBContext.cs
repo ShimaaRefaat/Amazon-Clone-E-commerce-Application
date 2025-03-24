@@ -69,10 +69,13 @@ public partial class AmazonCloneDBContext : DbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer("Data Source=MOHAMED\\SQLEXPRESS;Initial Catalog=AmazonDB;Integrated Security=True;Encrypt=True;Trust Server Certificate=True");
+
+        => optionsBuilder.UseSqlServer("Data Source=.;Initial Catalog=AmazonDB;Integrated Security=True;Trust Server Certificate=True");
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.UseCollation("SQL_Latin1_General_CP1_CI_AS");
+     
         modelBuilder.Entity<ApplicationUser>(entity =>
         {
             entity.ToTable("ApplicationUser", tb =>
@@ -84,6 +87,7 @@ public partial class AmazonCloneDBContext : DbContext
             entity.HasIndex(e => e.NormalizedUserName, "UserNameIndex")
                 .IsUnique()
                 .HasFilter("([NormalizedUserName] IS NOT NULL)");
+
 
             entity.HasMany(d => d.Roles).WithMany(p => p.Users)
                 .UsingEntity<Dictionary<string, object>>(
@@ -98,6 +102,7 @@ public partial class AmazonCloneDBContext : DbContext
                     });
         });
 
+
         modelBuilder.Entity<AspNetRole>(entity =>
         {
             entity.HasIndex(e => e.NormalizedName, "RoleNameIndex")
@@ -105,11 +110,14 @@ public partial class AmazonCloneDBContext : DbContext
                 .HasFilter("([NormalizedName] IS NOT NULL)");
         });
 
+
         modelBuilder.Entity<Cart>(entity =>
         {
             entity.HasKey(e => e.CartID).HasName("PK_cart");
 
+
             entity.HasOne(d => d.ApplicationUser).WithMany(p => p.Carts).HasConstraintName("FK_Cart_Customer");
+
         });
 
         modelBuilder.Entity<CartItem>(entity =>
@@ -123,7 +131,9 @@ public partial class AmazonCloneDBContext : DbContext
         {
             entity.HasKey(e => e.CategoryID).HasName("PK_Catogery");
 
+
             entity.HasOne(d => d.ApplicationUser).WithMany(p => p.Categories).HasConstraintName("FK_Category_Admin");
+
         });
 
         modelBuilder.Entity<LoginsLog>(entity =>
@@ -137,12 +147,16 @@ public partial class AmazonCloneDBContext : DbContext
         {
             entity.HasKey(e => e.NotificationID).HasName("PK_Notfications");
 
+
             entity.HasOne(d => d.ApplicationUser).WithMany(p => p.Notifications).HasConstraintName("FK_Notifications_Customer");
+
         });
 
         modelBuilder.Entity<Order>(entity =>
         {
+
             entity.HasOne(d => d.ApplicationUser).WithMany(p => p.Orders).HasConstraintName("FK_Orders_Customer");
+
         });
 
         modelBuilder.Entity<OrderItem>(entity =>
@@ -158,9 +172,13 @@ public partial class AmazonCloneDBContext : DbContext
         {
             entity.HasKey(e => e.PaymentId).HasName("PK_PaymentDate");
 
+
             entity.HasOne(d => d.ApplicationUser).WithMany(p => p.Payments)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Payments_Customer");
+
+            entity.HasOne(d => d.Order).WithMany(p => p.Payments).HasConstraintName("FK_Payments_Orders");
+
 
             entity.HasOne(d => d.Order).WithMany(p => p.Payments)
                 .OnDelete(DeleteBehavior.ClientSetNull)
@@ -169,7 +187,9 @@ public partial class AmazonCloneDBContext : DbContext
 
         modelBuilder.Entity<Product>(entity =>
         {
+
             entity.HasOne(d => d.ApplicationUser).WithMany(p => p.Products).HasConstraintName("FK_Product_Seller");
+
 
             entity.HasOne(d => d.Category).WithMany(p => p.Products).HasConstraintName("FK_Product_Category");
 
@@ -185,25 +205,37 @@ public partial class AmazonCloneDBContext : DbContext
 
         modelBuilder.Entity<Review>(entity =>
         {
+
             entity.HasOne(d => d.ApplicationUser).WithMany(p => p.Reviews).HasConstraintName("FK_Review_Customer");
+
 
             entity.HasOne(d => d.Product).WithMany(p => p.Reviews).HasConstraintName("FK_Review_Product");
         });
 
         modelBuilder.Entity<Shipping>(entity =>
         {
+
             entity.HasOne(d => d.Order).WithMany(p => p.Shippings).HasConstraintName("FK_Shipping_Orders");
+
         });
 
         modelBuilder.Entity<SubCategory>(entity =>
         {
+
             entity.HasOne(d => d.Category).WithMany(p => p.SubCategories)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_SubCategories_category");
+
+            entity.HasOne(d => d.Order).WithMany(p => p.Shippings).HasConstraintName("FK_Shipping_Orders");
+
         });
 
         modelBuilder.Entity<Transaction>(entity =>
         {
+
+            entity.Property(e => e.TransactionDate).IsFixedLength();
+
+
             entity.HasOne(d => d.Order).WithMany(p => p.Transactions).HasConstraintName("FK_Transaction_Orders");
 
             entity.HasOne(d => d.Payment).WithMany(p => p.Transactions)
@@ -220,6 +252,8 @@ public partial class AmazonCloneDBContext : DbContext
 
         modelBuilder.Entity<product_Attribute>(entity =>
         {
+            entity.Property(e => e.ProductID).ValueGeneratedOnAdd();
+
             entity.HasOne(d => d.Attribute).WithMany(p => p.product_Attributes)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_product_Attributes_Attributes");
@@ -231,7 +265,9 @@ public partial class AmazonCloneDBContext : DbContext
 
         modelBuilder.Entity<wishlist>(entity =>
         {
+
             entity.HasOne(d => d.ApplicationUser).WithMany(p => p.wishlists).HasConstraintName("FK_wishlist_Customer");
+
         });
 
         OnModelCreatingPartial(modelBuilder);
