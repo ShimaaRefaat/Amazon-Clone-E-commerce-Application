@@ -15,11 +15,31 @@
    "T4TemplatePath": null,
    "Tables": [
       {
-         "Name": "[dbo].[Admin]",
+         "Name": "[dbo].[ApplicationUser]",
          "ObjectType": 0
       },
       {
-         "Name": "[dbo].[AdminLogs]",
+         "Name": "[dbo].[AspNetRoleClaims]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[AspNetRoles]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[AspNetUserClaims]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[AspNetUserLogins]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[AspNetUserRoles]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[AspNetUserTokens]",
          "ObjectType": 0
       },
       {
@@ -36,10 +56,6 @@
       },
       {
          "Name": "[dbo].[Category]",
-         "ObjectType": 0
-      },
-      {
-         "Name": "[dbo].[Customer]",
          "ObjectType": 0
       },
       {
@@ -83,11 +99,11 @@
          "ObjectType": 0
       },
       {
-         "Name": "[dbo].[Seller]",
+         "Name": "[dbo].[Shipping]",
          "ObjectType": 0
       },
       {
-         "Name": "[dbo].[Shipping]",
+         "Name": "[dbo].[SubCategories]",
          "ObjectType": 0
       },
       {

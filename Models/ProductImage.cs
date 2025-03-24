@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace project.Models;
 
+[Index("ProductID", Name = "IX_ProductImages_ProductID")]
 public partial class ProductImage
 {
     [Key]

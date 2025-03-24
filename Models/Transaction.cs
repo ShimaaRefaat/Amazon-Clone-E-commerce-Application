@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace project.Models;
 
 [Table("Transaction")]
+[Index("OrderID", Name = "IX_Transaction_OrderID")]
 public partial class Transaction
 {
     [Key]
@@ -17,15 +18,21 @@ public partial class Transaction
     [Column(TypeName = "decimal(10, 2)")]
     public decimal? Amount { get; set; }
 
-    [StringLength(10)]
-    public string TransactionDate { get; set; }
+    [Column(TypeName = "datetime")]
+    public DateTime? TransactionDate { get; set; }
 
     public int? OrderID { get; set; }
+
+    [Required]
+    public string TransactionState { get; set; }
+
+    public int PaymentID { get; set; }
 
     [ForeignKey("OrderID")]
     [InverseProperty("Transactions")]
     public virtual Order Order { get; set; }
 
-    [InverseProperty("Transaction")]
-    public virtual ICollection<Payment> Payments { get; set; } = new List<Payment>();
+    [ForeignKey("PaymentID")]
+    [InverseProperty("Transactions")]
+    public virtual Payment Payment { get; set; }
 }

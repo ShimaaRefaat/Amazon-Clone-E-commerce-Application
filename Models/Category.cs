@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace project.Models;
 
 [Table("Category")]
+[Index("ApplicationUserId", Name = "IX_Category_ApplicationUserId")]
 public partial class Category
 {
     [Key]
@@ -22,12 +23,15 @@ public partial class Category
 
     public string Description { get; set; }
 
-    public int? ManageBY { get; set; }
+    public string ApplicationUserId { get; set; }
 
-    [ForeignKey("ManageBY")]
+    [ForeignKey("ApplicationUserId")]
     [InverseProperty("Categories")]
-    public virtual Admin ManageBYNavigation { get; set; }
+    public virtual ApplicationUser ApplicationUser { get; set; }
 
     [InverseProperty("Category")]
     public virtual ICollection<Product> Products { get; set; } = new List<Product>();
+
+    [InverseProperty("Category")]
+    public virtual ICollection<SubCategory> SubCategories { get; set; } = new List<SubCategory>();
 }

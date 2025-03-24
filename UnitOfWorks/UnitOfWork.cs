@@ -6,8 +6,16 @@ namespace project.UnitOfWorks
 {
     public class UnitOfWork
     {
-        AmazonCloneDBContext amazon;
-        GenericRepository<Category> categoryRepo;
+
+        private readonly AmazonCloneDBContext amazon;
+        private GenericRepository<Category> categoryRepo;
+        private GenericRepository<Payment> paymentRepo;
+        private GenericRepository<Transaction> transactionRepo;
+        
+
+       
+
+       
         WishlistRepository wishlistRepo;
         OrderRepository orderRepo;
         CartRepository cartRepo;
@@ -15,11 +23,13 @@ namespace project.UnitOfWorks
         private GenericRepository<Wishlisttem> wishlistItemRepo;
         private GenericRepository<OrderItem> orderItemRepo;
         public UnitOfWork(AmazonCloneDBContext _amazon, WishlistRepository _wishlistRepo, OrderRepository _orderRepo)
+
         {
             amazon = _amazon;
             wishlistRepo = _wishlistRepo;
             orderRepo = _orderRepo;
         }
+
         public GenericRepository<Category> CategoryRepo
         {
             get
@@ -29,6 +39,28 @@ namespace project.UnitOfWorks
                 return categoryRepo;
             }
         }
+
+        public GenericRepository<Payment> PaymentRepo
+        {
+            get
+            {
+                if (paymentRepo == null)
+                    paymentRepo = new GenericRepository<Payment>(amazon);
+                return paymentRepo;
+            }
+        }
+
+        public GenericRepository<Transaction> TransactionRepo
+        {
+            get
+            {
+                if (transactionRepo == null)
+                    transactionRepo = new GenericRepository<Transaction>(amazon);
+                return transactionRepo;
+            }
+        }
+
+       
         public WishlistRepository WishlistRepo
         {
             get { return wishlistRepo; }
@@ -75,6 +107,7 @@ namespace project.UnitOfWorks
                 return reviewRepo ??= new ReviewRepository(amazon);
             }
         }
+
         public void Save()
         {
             amazon.SaveChanges();
@@ -82,7 +115,3 @@ namespace project.UnitOfWorks
     }
 }
 
-        
-        
-
-       

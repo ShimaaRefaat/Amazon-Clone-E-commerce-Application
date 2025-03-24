@@ -9,6 +9,8 @@ using Microsoft.EntityFrameworkCore;
 namespace project.Models;
 
 [Table("Review")]
+[Index("ApplicationUserId", Name = "IX_Review_ApplicationUserId")]
+[Index("ProductID", Name = "IX_Review_ProductID")]
 public partial class Review
 {
     [Key]
@@ -25,11 +27,11 @@ public partial class Review
 
     public int? ProductID { get; set; }
 
-    public int? CustomerID { get; set; }
+    public string ApplicationUserId { get; set; }
 
-    [ForeignKey("CustomerID")]
+    [ForeignKey("ApplicationUserId")]
     [InverseProperty("Reviews")]
-    public virtual Customer Customer { get; set; }
+    public virtual ApplicationUser ApplicationUser { get; set; }
 
     [ForeignKey("ProductID")]
     [InverseProperty("Reviews")]
