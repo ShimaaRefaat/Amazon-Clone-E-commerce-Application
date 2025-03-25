@@ -9,17 +9,14 @@ using Microsoft.EntityFrameworkCore;
 namespace project.Models;
 
 [Table("Cart")]
+[Index("ApplicationUserId", Name = "IX_Cart_ApplicationUserId")]
 public partial class Cart
 {
+    public string ApplicationUserId { get; set; }
+
     [Key]
     public int CartID { get; set; }
 
-    public int? CustomerId { get; set; }
-
     [InverseProperty("Cart")]
     public virtual ICollection<CartItem> CartItems { get; set; } = new List<CartItem>();
-
-    [ForeignKey("CustomerId")]
-    [InverseProperty("Carts")]
-    public virtual Customer Customer { get; set; }
 }

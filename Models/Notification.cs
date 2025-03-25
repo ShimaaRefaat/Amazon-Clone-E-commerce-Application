@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace project.Models;
 
+[Index("ApplicationUserId", Name = "IX_Notifications_ApplicationUserId")]
 public partial class Notification
 {
     [Key]
@@ -24,9 +25,5 @@ public partial class Notification
     [Column(TypeName = "datetime")]
     public DateTime? CreatedAt { get; set; }
 
-    public int? CustomerID { get; set; }
-
-    [ForeignKey("CustomerID")]
-    [InverseProperty("Notifications")]
-    public virtual Customer Customer { get; set; }
+    public string ApplicationUserId { get; set; }
 }

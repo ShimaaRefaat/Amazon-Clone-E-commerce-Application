@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace project.Models;
 
+[Index("ApplicationUserId", Name = "IX_Orders_ApplicationUserId")]
 public partial class Order
 {
     [Key]
@@ -20,13 +21,9 @@ public partial class Order
     public string OrderStatus { get; set; }
 
     [Column(TypeName = "decimal(10, 2)")]
-    public decimal? TotalAmount { get; set; }
+    public decimal TotalAmount { get; set; }
 
-    public int? CustomerID { get; set; }
-
-    [ForeignKey("CustomerID")]
-    [InverseProperty("Orders")]
-    public virtual Customer Customer { get; set; }
+    public string ApplicationUserId { get; set; }
 
     [InverseProperty("Order")]
     public virtual ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();

@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace project.Models;
 
 [PrimaryKey("ProductID", "AttributeID")]
+[Index("AttributeID", Name = "IX_product_Attributes_AttributeID")]
 public partial class product_Attribute
 {
     [Key]

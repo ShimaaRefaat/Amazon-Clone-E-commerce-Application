@@ -9,6 +9,8 @@ using Microsoft.EntityFrameworkCore;
 namespace project.Models;
 
 [Table("CartItem")]
+[Index("CartID", Name = "IX_CartItem_CartID")]
+[Index("ProductID", Name = "IX_CartItem_ProductID")]
 public partial class CartItem
 {
     [Key]

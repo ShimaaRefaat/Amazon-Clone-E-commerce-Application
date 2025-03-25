@@ -15,14 +15,6 @@
    "T4TemplatePath": null,
    "Tables": [
       {
-         "Name": "[dbo].[Admin]",
-         "ObjectType": 0
-      },
-      {
-         "Name": "[dbo].[AdminLogs]",
-         "ObjectType": 0
-      },
-      {
          "Name": "[dbo].[Attributes]",
          "ObjectType": 0
       },
@@ -36,10 +28,6 @@
       },
       {
          "Name": "[dbo].[Category]",
-         "ObjectType": 0
-      },
-      {
-         "Name": "[dbo].[Customer]",
          "ObjectType": 0
       },
       {
@@ -80,10 +68,6 @@
       },
       {
          "Name": "[dbo].[Review]",
-         "ObjectType": 0
-      },
-      {
-         "Name": "[dbo].[Seller]",
          "ObjectType": 0
       },
       {

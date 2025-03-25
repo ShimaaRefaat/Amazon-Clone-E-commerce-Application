@@ -9,17 +9,14 @@ using Microsoft.EntityFrameworkCore;
 namespace project.Models;
 
 [Table("wishlist")]
+[Index("ApplicationUserId", Name = "IX_wishlist_ApplicationUserId")]
 public partial class wishlist
 {
     [Key]
     public int wishlistID { get; set; }
 
-    public int? customerId { get; set; }
+    public string ApplicationUserId { get; set; }
 
     [InverseProperty("Wishlist")]
     public virtual ICollection<Wishlisttem> Wishlisttems { get; set; } = new List<Wishlisttem>();
-
-    [ForeignKey("customerId")]
-    [InverseProperty("wishlists")]
-    public virtual Customer customer { get; set; }
 }

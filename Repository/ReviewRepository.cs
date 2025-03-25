@@ -20,27 +20,27 @@ namespace project.Repository
                 ReviewText = reviewDto.ReviewText,
                 ReviewDate = System.DateTime.UtcNow,
                 ProductID = reviewDto.ProductID,
-                CustomerID = reviewDto.CustomerID
+                ApplicationUserId = reviewDto.ApplicationUserId // ✅ استبدال CustomerID بـ ApplicationUserId
             };
 
             await amazon.Reviews.AddAsync(review);
             await amazon.SaveChangesAsync();
         }
 
+        // جلب المراجعات لمنتج معين
         public async Task<List<ReviewDTO>> GetReviewsByProductIdAsync(int productId)
         {
             return await amazon.Reviews
                 .Where(r => r.ProductID == productId)
                 .Select(r => new ReviewDTO
                 {
-                    Rating = r.Rating,
+                    Rating = r.Rating ?? 0, // ✅ التأكد من عدم إرجاع null
                     ReviewText = r.ReviewText,
-                    ReviewDate = r.ReviewDate,
-                    ProductID = r.ProductID ?? 0,  
-                    CustomerID = r.CustomerID ?? 0 
+                    ReviewDate = r.ReviewDate ?? System.DateTime.UtcNow, // ✅ إذا كان null يتم إرجاع الوقت الحالي
+                    ProductID = r.ProductID ?? 0,
+                    ApplicationUserId = r.ApplicationUserId // ✅ تصحيح الحقل
                 })
                 .ToListAsync();
         }
-
     }
 }

@@ -23,10 +23,10 @@ namespace project.Controllers
             _repository = repository;
         }
 
-        [HttpGet("{customerId}")]
-        public async Task<IActionResult> GetCart(int customerId)
+        [HttpGet("{applicationUserId}")]
+        public async Task<IActionResult> GetCart(string applicationUserId)
         {
-            var cart = await _repository.GetCartByCustomerIdAsync(customerId);
+            var cart = await _repository.GetCartByUserIdAsync(applicationUserId);
             if (cart == null) return NotFound();
 
             var cartDto = _mapper.Map<CartDto>(cart);
@@ -36,11 +36,11 @@ namespace project.Controllers
         }
 
         [HttpPost("add")]
-        public async Task<IActionResult> AddToCart(int customerId, int productId)
+        public async Task<IActionResult> AddToCart(string applicationUserId, int productId)
         {
             try
             {
-                await _repository.AddToCartAsync(customerId, productId);
+                await _repository.AddToCartAsync(applicationUserId, productId);
                 return Ok(new { message = "Product added to cart" });
             }
             catch (Exception ex)
@@ -50,9 +50,9 @@ namespace project.Controllers
         }
 
         [HttpPost("remove")]
-        public async Task<IActionResult> RemoveFromCart(int customerId, int productId)
+        public async Task<IActionResult> RemoveFromCart(string applicationUserId, int productId)
         {
-            await _repository.RemoveFromCartAsync(customerId, productId);
+            await _repository.RemoveFromCartAsync(applicationUserId, productId);
             return Ok(new { message = "Product removed from cart" });
         }
     }
