@@ -3,9 +3,10 @@
     
         public class WishlistDto
         {
-            public int WishlistID { get; set; } 
-            public int? CustomerId { get; set; }
-            public List<WishlistItemDto> Items { get; set; }
+            public int WishlistID { get; set; }
+        public string ApplicationUserId { get; set; }
+
+        public List<WishlistItemDto> Items { get; set; }
         }
 
        

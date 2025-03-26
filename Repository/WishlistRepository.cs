@@ -10,20 +10,20 @@ namespace project.Repository
     {
         public WishlistRepository(AmazonCloneDBContext _amazon) : base(_amazon) { }
 
-        public async Task<wishlist> GetWishlistByCustomerIdAsync(int customerId)
+        public async Task<wishlist> GetWishlistByCustomerIdAsync(string customerId)
         {
             return await amazon.wishlists
                 .Include(w => w.Wishlisttems)
                 .ThenInclude(wi => wi.Product)
-                .FirstOrDefaultAsync(w => w.customerId == customerId);
+                .FirstOrDefaultAsync(w => w.ApplicationUserId == customerId);
         }
 
-        public async Task AddToWishlistAsync(int customerId, int productId)
+        public async Task AddToWishlistAsync(string ApplicationUserId, int productId)
         {
             try
             {
                 // Get the customer's wishlist
-                var wishlist = await GetWishlistByCustomerIdAsync(customerId);
+                var wishlist = await GetWishlistByCustomerIdAsync(ApplicationUserId);
 
                 // If the wishlist doesn't exist, throw an exception (since the trigger should create it)
                 if (wishlist == null)
@@ -72,9 +72,9 @@ namespace project.Repository
             }
         }
 
-        public async Task RemoveFromWishlistAsync(int customerId, int productId)
+        public async Task RemoveFromWishlistAsync(string ApplicationUserId, int productId)
         {
-            var wishlist = await GetWishlistByCustomerIdAsync(customerId);
+            var wishlist = await GetWishlistByCustomerIdAsync(ApplicationUserId);
             if (wishlist == null) return;
 
             var item = wishlist.Wishlisttems.FirstOrDefault(wi => wi.ProductID == productId);

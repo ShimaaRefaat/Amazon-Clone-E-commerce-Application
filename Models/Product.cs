@@ -45,11 +45,9 @@ public partial class Product
 
     public int? sub_categoryID { get; set; }
 
-
     [ForeignKey("ApplicationUserId")]
     [InverseProperty("Products")]
     public virtual ApplicationUser ApplicationUser { get; set; }
-
 
     [InverseProperty("Product")]
     public virtual ICollection<CartItem> CartItems { get; set; } = new List<CartItem>();

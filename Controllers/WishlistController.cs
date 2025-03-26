@@ -23,7 +23,7 @@ namespace project.Controllers
         }
 
         [HttpGet("{customerId}")]
-        public async Task<IActionResult> GetWishlist(int customerId)
+        public async Task<IActionResult> GetWishlist(string customerId)
         {
             var wishlist = await _repository.GetWishlistByCustomerIdAsync(customerId);
             if (wishlist == null) return NotFound();
@@ -32,7 +32,7 @@ namespace project.Controllers
             return Ok(wishlistDto);
         }
         [HttpPost("add")]
-        public async Task<IActionResult> AddToWishlist(int customerId, int productId)
+        public async Task<IActionResult> AddToWishlist(string customerId, int productId)
         {
             try
             {
@@ -49,7 +49,7 @@ namespace project.Controllers
         }
 
         [HttpDelete("remove")]
-        public async Task<IActionResult> RemoveFromWishlist(int customerId, int productId)
+        public async Task<IActionResult> RemoveFromWishlist(string customerId, int productId)
         {
             try
             {
