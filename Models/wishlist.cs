@@ -17,6 +17,12 @@ public partial class wishlist
 
     public string ApplicationUserId { get; set; }
 
+
+    [ForeignKey("ApplicationUserId")]
+    [InverseProperty("wishlists")]
+    public virtual ApplicationUser ApplicationUser { get; set; }
+
+
     [InverseProperty("Wishlist")]
     public virtual ICollection<Wishlisttem> Wishlisttems { get; set; } = new List<Wishlisttem>();
 }

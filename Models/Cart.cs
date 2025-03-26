@@ -17,6 +17,12 @@ public partial class Cart
     [Key]
     public int CartID { get; set; }
 
+
+    [ForeignKey("ApplicationUserId")]
+    [InverseProperty("Carts")]
+    public virtual ApplicationUser ApplicationUser { get; set; }
+
+
     [InverseProperty("Cart")]
     public virtual ICollection<CartItem> CartItems { get; set; } = new List<CartItem>();
 }

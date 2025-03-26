@@ -1,0 +1,97 @@
+﻿using Microsoft.EntityFrameworkCore;
+using project.DTO;
+using project.DTOs;
+using project.Models;
+
+namespace project.Repositories;
+
+public class ShippingRepository : IShippingRepository
+{
+    private readonly AmazonCloneDBContext _context;
+
+    public ShippingRepository(AmazonCloneDBContext context)
+    {
+        _context = context;
+    }
+
+    public async Task<IEnumerable<ShippingDTO>> GetAllShippingsAsync()
+    {
+        return await _context.Shippings
+            .Select(s => new ShippingDTO
+            {
+                ShippingID = s.ShippingID,
+                ShippingAddress = s.ShippingAddress,
+                ShippingDate = s.ShippingDate,
+                TrackingNumber = s.TrackingNumber,
+                ShippingStatus = s.ShippingStatus,
+                OrderID = s.OrderID
+            }).ToListAsync();
+    }
+
+    public async Task<ShippingDTO> GetShippingByIdAsync(int id)
+    {
+        var shipping = await _context.Shippings.FindAsync(id);
+        if (shipping == null) return null;
+
+        return new ShippingDTO
+        {
+            ShippingID = shipping.ShippingID,
+            ShippingAddress = shipping.ShippingAddress,
+            ShippingDate = shipping.ShippingDate,
+            TrackingNumber = shipping.TrackingNumber,
+            ShippingStatus = shipping.ShippingStatus,
+            OrderID = shipping.OrderID
+        };
+    }
+
+    public async Task<ShippingDTO> CreateShippingAsync(CreateShippingDTO shippingDto)
+    {
+        var shipping = new Shipping
+        {
+            ShippingAddress = shippingDto.ShippingAddress,
+            ShippingDate = shippingDto.ShippingDate,
+            TrackingNumber = shippingDto.TrackingNumber,
+            ShippingStatus = shippingDto.ShippingStatus,
+            OrderID = shippingDto.OrderID
+        };
+
+        _context.Shippings.Add(shipping);
+        await _context.SaveChangesAsync();
+
+        return new ShippingDTO
+        {
+            ShippingID = shipping.ShippingID,
+            ShippingAddress = shipping.ShippingAddress,
+            ShippingDate = shipping.ShippingDate,
+            TrackingNumber = shipping.TrackingNumber,
+            ShippingStatus = shipping.ShippingStatus,
+            OrderID = shipping.OrderID
+        };
+    }
+
+    public async Task<bool> UpdateShippingAsync(int id, UpdateShippingDTO shippingDto)
+    {
+        var shipping = await _context.Shippings.FindAsync(id);
+        if (shipping == null) return false;
+
+        shipping.ShippingAddress = shippingDto.ShippingAddress;
+        shipping.ShippingDate = shippingDto.ShippingDate;
+        shipping.TrackingNumber = shippingDto.TrackingNumber;
+        shipping.ShippingStatus = shippingDto.ShippingStatus;
+        shipping.OrderID = shippingDto.OrderID;
+
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+
+    public async Task<bool> DeleteShippingAsync(int id)
+    {
+        var shipping = await _context.Shippings.FindAsync(id);
+        if (shipping == null) return false;
+
+        _context.Shippings.Remove(shipping);
+        await _context.SaveChangesAsync();
+        return true;
+    }
+}

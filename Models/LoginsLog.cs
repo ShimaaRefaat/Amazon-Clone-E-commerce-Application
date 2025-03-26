@@ -28,4 +28,10 @@ public partial class LoginsLog
     public string Status { get; set; }
 
     public string ApplicationUserId { get; set; }
+
+
+    [ForeignKey("ApplicationUserId")]
+    [InverseProperty("LoginsLogs")]
+    public virtual ApplicationUser ApplicationUser { get; set; }
+
 }

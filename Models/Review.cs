@@ -29,6 +29,12 @@ public partial class Review
 
     public string ApplicationUserId { get; set; }
 
+
+    [ForeignKey("ApplicationUserId")]
+    [InverseProperty("Reviews")]
+    public virtual ApplicationUser ApplicationUser { get; set; }
+
+
     [ForeignKey("ProductID")]
     [InverseProperty("Reviews")]
     public virtual Product Product { get; set; }

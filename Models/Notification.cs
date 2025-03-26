@@ -26,4 +26,10 @@ public partial class Notification
     public DateTime? CreatedAt { get; set; }
 
     public string ApplicationUserId { get; set; }
+
+
+    [ForeignKey("ApplicationUserId")]
+    [InverseProperty("Notifications")]
+    public virtual ApplicationUser ApplicationUser { get; set; }
+
 }
