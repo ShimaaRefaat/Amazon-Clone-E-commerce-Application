@@ -27,7 +27,9 @@ public partial class Notification
 
     public string ApplicationUserId { get; set; }
 
+
     [ForeignKey("ApplicationUserId")]
     [InverseProperty("Notifications")]
     public virtual ApplicationUser ApplicationUser { get; set; }
+
 }

@@ -29,9 +29,11 @@ public partial class Payment
 
     public int OrderID { get; set; }
 
+
     [ForeignKey("ApplicationUserId")]
     [InverseProperty("Payments")]
     public virtual ApplicationUser ApplicationUser { get; set; }
+
 
     [ForeignKey("OrderID")]
     [InverseProperty("Payments")]

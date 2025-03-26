@@ -25,9 +25,11 @@ public partial class Category
 
     public string ApplicationUserId { get; set; }
 
+////
     [ForeignKey("ApplicationUserId")]
     [InverseProperty("Categories")]
     public virtual ApplicationUser ApplicationUser { get; set; }
+///resloved 
 
     [InverseProperty("Category")]
     public virtual ICollection<Product> Products { get; set; } = new List<Product>();

@@ -11,18 +11,18 @@ namespace project.Repository
     {
         public CartRepository(AmazonCloneDBContext _amazon) : base(_amazon) { }
 
-        public async Task<Cart> GetCartByCustomerIdAsync(int customerId)
+        public async Task<Cart> GetCartByUserIdAsync(string applicationUserId)
         {
             var cart = await amazon.Carts
                 .Include(c => c.CartItems)
                 .ThenInclude(i => i.Product)
-                .FirstOrDefaultAsync(c => c.CustomerId == customerId);
+                .FirstOrDefaultAsync(c => c.ApplicationUserId == applicationUserId);
 
             if (cart == null) return null;
 
             bool changesMade = false;
 
-            foreach (var item in cart.CartItems.ToList()) // استخدم ToList() لتجنب التعديل أثناء التكرار
+            foreach (var item in cart.CartItems.ToList()) // استخدام ToList() لتجنب التعديل أثناء التكرار
             {
                 if (item.Product.StockQuantity == 0)
                 {
@@ -47,13 +47,12 @@ namespace project.Repository
             return cart;
         }
 
-
-        public async Task AddToCartAsync(int customerId, int productId)
+        public async Task AddToCartAsync(string applicationUserId, int productId)
         {
-            var cart = await GetCartByCustomerIdAsync(customerId);
+            var cart = await GetCartByUserIdAsync(applicationUserId);
             if (cart == null)
             {
-                throw new Exception("Cart not found. Make sure the customer exists and the trigger is working.");
+                throw new Exception("Cart not found. Make sure the user exists and the trigger is working.");
             }
 
             var product = await amazon.Products.FindAsync(productId);
@@ -96,9 +95,9 @@ namespace project.Repository
             await amazon.SaveChangesAsync();
         }
 
-        public async Task RemoveFromCartAsync(int customerId, int productId)
+        public async Task RemoveFromCartAsync(string applicationUserId, int productId)
         {
-            var cart = await GetCartByCustomerIdAsync(customerId);
+            var cart = await GetCartByUserIdAsync(applicationUserId);
             if (cart == null) return;
 
             var item = await amazon.CartItems

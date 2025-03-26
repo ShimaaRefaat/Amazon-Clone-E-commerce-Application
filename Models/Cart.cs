@@ -12,14 +12,16 @@ namespace project.Models;
 [Index("ApplicationUserId", Name = "IX_Cart_ApplicationUserId")]
 public partial class Cart
 {
+    public string ApplicationUserId { get; set; }
+
     [Key]
     public int CartID { get; set; }
 
-    public string ApplicationUserId { get; set; }
 
     [ForeignKey("ApplicationUserId")]
     [InverseProperty("Carts")]
     public virtual ApplicationUser ApplicationUser { get; set; }
+
 
     [InverseProperty("Cart")]
     public virtual ICollection<CartItem> CartItems { get; set; } = new List<CartItem>();

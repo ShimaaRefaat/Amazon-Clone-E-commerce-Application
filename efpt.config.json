@@ -15,6 +15,7 @@
    "T4TemplatePath": null,
    "Tables": [
       {
+
          "Name": "[dbo].[ApplicationUser]",
          "ObjectType": 0
       },
@@ -43,6 +44,7 @@
          "ObjectType": 0
       },
       {
+
          "Name": "[dbo].[Attributes]",
          "ObjectType": 0
       },
@@ -100,10 +102,12 @@
       },
       {
          "Name": "[dbo].[Shipping]",
+
          "ObjectType": 0
       },
       {
          "Name": "[dbo].[SubCategories]",
+
          "ObjectType": 0
       },
       {

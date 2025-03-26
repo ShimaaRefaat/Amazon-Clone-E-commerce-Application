@@ -25,9 +25,11 @@ public partial class Order
 
     public string ApplicationUserId { get; set; }
 
+
     [ForeignKey("ApplicationUserId")]
     [InverseProperty("Orders")]
     public virtual ApplicationUser ApplicationUser { get; set; }
+
 
     [InverseProperty("Order")]
     public virtual ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
