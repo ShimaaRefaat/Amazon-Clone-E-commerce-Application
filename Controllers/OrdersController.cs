@@ -35,27 +35,27 @@ namespace project.Controllers
         }
 
         [HttpGet("customer/{customerId}")]
-        public async Task<IActionResult> GetOrdersByCustomer(int customerId)
+        public async Task<IActionResult> GetOrdersByCustomer(string customerId)
         {
             var orders = await _repository.GetOrdersByCustomerIdAsync(customerId);
             var orderDtos = _mapper.Map<List<OrderDto>>(orders);
             return Ok(orderDtos);
         }
 
-        [HttpPost]
-        public async Task<IActionResult> CreateOrder([FromBody] OrderDto orderDto)
-        {
-            try
-            {
-                var order = _mapper.Map<Order>(orderDto);
-                await _repository.CreateOrderAsync(order);
-                return Ok(new { message = "Order created successfully" });
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new { message = "An error occurred while creating the order.", error = ex.Message });
-            }
-        }
+        //[HttpPost]
+        //public async Task<IActionResult> CreateOrder([FromBody] OrderDto orderDto)
+        //{
+        //    try
+        //    {
+        //        var order = _mapper.Map<Order>(orderDto);
+        //        await _repository.CreateOrderAsync(order);
+        //        return Ok(new { message = "Order created successfully" });
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return StatusCode(500, new { message = "An error occurred while creating the order.", error = ex.Message });
+        //    }
+        //}
 
         [HttpPut("{orderId}/status")]
         public async Task<IActionResult> UpdateOrderStatus(int orderId, [FromBody] string status)
@@ -83,7 +83,7 @@ namespace project.Controllers
         }
 
         [HttpPost("place-order/{customerId}")]
-        public async Task<IActionResult> PlaceOrderFromCart(int customerId)
+        public async Task<IActionResult> PlaceOrderFromCart(string customerId)
         {
             try
             {

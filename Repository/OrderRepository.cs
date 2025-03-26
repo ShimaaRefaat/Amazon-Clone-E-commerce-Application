@@ -19,12 +19,12 @@ namespace project.Repository
                 .FirstOrDefaultAsync(o => o.OrderID == orderId);
         }
 
-        public async Task<List<Order>> GetOrdersByCustomerIdAsync(int customerId)
+        public async Task<List<Order>> GetOrdersByCustomerIdAsync(string customerId)
         {
             return await amazon.Orders
                 .Include(o => o.OrderItems)
                 .ThenInclude(oi => oi.Product)
-                .Where(o => o.CustomerID == customerId)
+                .Where(o => o.ApplicationUserId == customerId)
                 .ToListAsync();
         }
 
@@ -84,13 +84,13 @@ namespace project.Repository
             }
         }
 
-        public async Task CreateOrderFromCartAsync(int customerId)
+        public async Task CreateOrderFromCartAsync(string customerId)
         {
             // Get the customer's cart
             var cart = await amazon.Carts
                 .Include(c => c.CartItems)
                 .ThenInclude(ci => ci.Product)
-                .FirstOrDefaultAsync(c => c.CustomerId == customerId);
+                .FirstOrDefaultAsync(c => c.ApplicationUserId == customerId);
 
             if (cart == null)
             {
@@ -100,15 +100,15 @@ namespace project.Repository
             // Create a new order
             var order = new Order
             {
-                CustomerID = customerId,
+                ApplicationUserId = customerId,
                 OrderDate = DateTime.UtcNow,
                 OrderStatus = "Pending", // Default status
-                TotalAmount = cart.CartItems.Sum(ci => ci.Quantity * ci.Price), // Calculate total amount
+                TotalAmount = cart.CartItems.Sum(ci => (ci.Quantity ?? 0) * (ci.Price ?? 0)), // Calculate total amount
                 OrderItems = cart.CartItems.Select(ci => new OrderItem
                 {
                     ProductID = ci.ProductID,
                     Quantity = ci.Quantity,
-                    SubTotal = ci.Quantity * ci.Price,
+                    SubTotal = (ci.Quantity ?? 0) * (ci.Price ?? 0),
                     // Exclude ImgCover from the mapping
                 }).ToList()
             };
