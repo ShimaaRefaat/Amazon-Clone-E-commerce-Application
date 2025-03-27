@@ -22,11 +22,12 @@ public partial class Order
     [Column(TypeName = "decimal(10, 2)")]
     public decimal? TotalAmount { get; set; }
 
-    public int? CustomerID { get; set; }
+    public String ApplicationUserId { get; set; }
 
-    [ForeignKey("CustomerID")]
+
+    [ForeignKey("ApplicationUserId")]
     [InverseProperty("Orders")]
-    public virtual Customer Customer { get; set; }
+    public virtual ApplicationUser ApplicationUser { get; set; }
 
     [InverseProperty("Order")]
     public virtual ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();

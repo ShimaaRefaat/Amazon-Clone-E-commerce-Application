@@ -25,11 +25,12 @@ public partial class Review
 
     public int? ProductID { get; set; }
 
-    public int? CustomerID { get; set; }
+    public String ApplicationUserId { get; set; }
 
-    [ForeignKey("CustomerID")]
+
+    [ForeignKey("ApplicationUserId")]
     [InverseProperty("Reviews")]
-    public virtual Customer Customer { get; set; }
+    public virtual ApplicationUser ApplicationUser { get; set; }
 
     [ForeignKey("ProductID")]
     [InverseProperty("Reviews")]

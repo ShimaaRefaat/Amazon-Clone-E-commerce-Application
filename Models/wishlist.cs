@@ -14,12 +14,13 @@ public partial class wishlist
     [Key]
     public int wishlistID { get; set; }
 
-    public int? customerId { get; set; }
+    public String ApplicationUserId { get; set; }
+
 
     [InverseProperty("Wishlist")]
     public virtual ICollection<Wishlisttem> Wishlisttems { get; set; } = new List<Wishlisttem>();
 
-    [ForeignKey("customerId")]
+    [ForeignKey("ApplicationUserId")]
     [InverseProperty("wishlists")]
-    public virtual Customer customer { get; set; }
+    public virtual ApplicationUser ApplicationUser { get; set; }
 }

@@ -24,9 +24,8 @@ public partial class Notification
     [Column(TypeName = "datetime")]
     public DateTime? CreatedAt { get; set; }
 
-    public int? CustomerID { get; set; }
+    public String ApplicationUserId { get; set; }
 
-    [ForeignKey("CustomerID")]
-    [InverseProperty("Notifications")]
-    public virtual Customer Customer { get; set; }
+    [ForeignKey("ApplicationUserId")]
+    public virtual ApplicationUser ApplicationUser { get; set; }
 }

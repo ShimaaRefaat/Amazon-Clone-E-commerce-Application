@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 
 namespace project.Models;
@@ -26,5 +27,6 @@ public partial class product_Attribute
 
     [ForeignKey("ProductID")]
     [InverseProperty("product_Attributes")]
+    [JsonIgnore]
     public virtual Product Product { get; set; }
 }

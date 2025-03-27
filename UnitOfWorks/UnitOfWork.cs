@@ -1,29 +1,33 @@
-﻿using project.Models;
+﻿using project.Interfaces;
+using project.Models;
 using project.Repository;
 
 namespace project.UnitOfWorks
 {
-    public class UnitOfWork
+    public class UnitOfWork : IUnitOfWork
     {
         AmazonCloneDBContext amazon;
-        GenericRepository<Category> categoryRepo;
 
         public UnitOfWork(AmazonCloneDBContext _amazon)
         {
             amazon = _amazon;
         }
-        public GenericRepository<Category> CategoryRepo
+       
+        public ICategoryRepository CategoryRepository => _categoryRepository ??= new CategoryRepository(amazon);
+        public IProductRepository ProductRepository => _productRepository ??= new ProductRepository(amazon);
+
+        public ISubCategoryRepository SubCategoryRepository => _subCategoryRepository ??= new SubCategoryRepository(amazon);
+
+
+
+       
+        private ICategoryRepository _categoryRepository;
+        private IProductRepository _productRepository;
+        private ISubCategoryRepository _subCategoryRepository;
+
+        public async Task SaveAsync()
         {
-            get
-            {
-                if (categoryRepo == null)
-                    categoryRepo = new GenericRepository<Category>(amazon);
-                return categoryRepo;
-            }
-        }
-        public void Save()
-        {
-            amazon.SaveChanges();
+            await amazon.SaveChangesAsync();
         }
     }
 }

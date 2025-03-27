@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 
 namespace project.Models;
@@ -15,12 +16,12 @@ public partial class ProductImage
 
     public bool? IsPrimary { get; set; }
 
-    [StringLength(50)]
     public string ImageURL { get; set; }
 
     public int? ProductID { get; set; }
 
     [ForeignKey("ProductID")]
     [InverseProperty("ProductImages")]
+    [JsonIgnore]
     public virtual Product Product { get; set; }
 }

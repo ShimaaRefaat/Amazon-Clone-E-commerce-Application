@@ -4,27 +4,18 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace project.Models;
 
-[Table("Customer")]
-public partial class Customer
+//[Table("Customer")]
+public partial class ApplicationUser : IdentityUser
 {
-    [Key]
-    public int CustomerId { get; set; }
 
     [StringLength(50)]
     public string Name { get; set; }
 
-    [StringLength(50)]
-    public string Email { get; set; }
-
-    [StringLength(50)]
-    public string Password { get; set; }
-
-    [StringLength(20)]
-    public string Phone { get; set; }
 
     [StringLength(50)]
     public string Street { get; set; }
@@ -34,32 +25,36 @@ public partial class Customer
 
     public int? ManagBy { get; set; }
 
-    [Required]
-    [StringLength(50)]
-    public string username { get; set; }
+    //[Required]
+    //[StringLength(50)]
+    //public string username { get; set; }
 
-    [InverseProperty("Customer")]
+    [InverseProperty("ApplicationUser")]
     public virtual ICollection<Cart> Carts { get; set; } = new List<Cart>();
 
-    [InverseProperty("Customer")]
+    [InverseProperty("ApplicationUser")]
     public virtual ICollection<LoginsLog> LoginsLogs { get; set; } = new List<LoginsLog>();
 
-    [ForeignKey("ManagBy")]
-    [InverseProperty("Customers")]
-    public virtual Admin ManagByNavigation { get; set; }
+    [InverseProperty("ApplicationUser")]
+    public virtual ICollection<Product> Products { get; set; }
 
-    [InverseProperty("Customer")]
+    [InverseProperty("ApplicationUser")]
+    public virtual ICollection<Category> Categories { get; set; } = new List<Category>();
+
+    [InverseProperty("ApplicationUser")]
     public virtual ICollection<Notification> Notifications { get; set; } = new List<Notification>();
 
-    [InverseProperty("Customer")]
+    [InverseProperty("ApplicationUser")]
     public virtual ICollection<Order> Orders { get; set; } = new List<Order>();
 
-    [InverseProperty("Customer")]
+    [InverseProperty("ApplicationUser")]
     public virtual ICollection<Payment> Payments { get; set; } = new List<Payment>();
 
-    [InverseProperty("Customer")]
+    [InverseProperty("ApplicationUser")]
     public virtual ICollection<Review> Reviews { get; set; } = new List<Review>();
 
-    [InverseProperty("customer")]
+    [InverseProperty("ApplicationUser")]
     public virtual ICollection<wishlist> wishlists { get; set; } = new List<wishlist>();
+  
+
 }

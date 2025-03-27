@@ -5,11 +5,12 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
+using project.Interfaces;
 
 namespace project.Models;
 
 [Table("Product")]
-public partial class Product
+public partial class Product  // : IEntityWithName
 {
     [Key]
     public int ProductID { get; set; }
@@ -30,14 +31,16 @@ public partial class Product
     [Column(TypeName = "decimal(10, 2)")]
     public decimal? Rating { get; set; }
 
-    [StringLength(255)]
+    [StringLength(500)]
     public string ImgCover { get; set; }
 
-    public int? SellerId { get; set; }
+    public string ApplicationUserId { get; set; }
 
     public int? DealID { get; set; }
 
     public int? CategoryID { get; set; }
+
+    public int? sub_categoryID { get; set; }
 
     [InverseProperty("Product")]
     public virtual ICollection<CartItem> CartItems { get; set; } = new List<CartItem>();
@@ -59,13 +62,19 @@ public partial class Product
     [InverseProperty("Product")]
     public virtual ICollection<Review> Reviews { get; set; } = new List<Review>();
 
-    [ForeignKey("SellerId")]
+
+    [ForeignKey("ApplicationUserId")]
     [InverseProperty("Products")]
-    public virtual Seller Seller { get; set; }
+    public virtual ApplicationUser ApplicationUser { get; set; }
+
 
     [InverseProperty("Product")]
     public virtual ICollection<Wishlisttem> Wishlisttems { get; set; } = new List<Wishlisttem>();
 
     [InverseProperty("Product")]
     public virtual ICollection<product_Attribute> product_Attributes { get; set; } = new List<product_Attribute>();
+
+    [ForeignKey("sub_categoryID")]
+    [InverseProperty("Products")]
+    public virtual SubCategory sub_category { get; set; }
 }

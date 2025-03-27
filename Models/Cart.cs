@@ -14,12 +14,12 @@ public partial class Cart
     [Key]
     public int CartID { get; set; }
 
-    public int? CustomerId { get; set; }
+    public string ApplicationUserId { get; set; }
 
     [InverseProperty("Cart")]
     public virtual ICollection<CartItem> CartItems { get; set; } = new List<CartItem>();
 
-    [ForeignKey("CustomerId")]
+    [ForeignKey("ApplicationUserId")]
     [InverseProperty("Carts")]
-    public virtual Customer Customer { get; set; }
+    public virtual ApplicationUser ApplicationUser { get; set; }
 }

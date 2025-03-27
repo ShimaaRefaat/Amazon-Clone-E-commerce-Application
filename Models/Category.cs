@@ -5,29 +5,38 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
+using project.Interfaces;
 
 namespace project.Models;
 
 [Table("Category")]
-public partial class Category
+public partial class Category   //: IEntityWithName
 {
     [Key]
     public int CategoryID { get; set; }
 
     [StringLength(500)]
     public string CategoryName { get; set; }
+    //[Column("CategoryName")]
+    //[StringLength(500)]
+    //public string Name { get; set; }
 
     [StringLength(255)]
     public string CategoryImg { get; set; }
 
     public string Description { get; set; }
 
-    public int? ManageBY { get; set; }
+    public String ApplicationUserId { get; set; }
 
-    [ForeignKey("ManageBY")]
+
+    [ForeignKey("ApplicationUserId")]
     [InverseProperty("Categories")]
-    public virtual Admin ManageBYNavigation { get; set; }
+    public virtual ApplicationUser ApplicationUser { get; set; }
 
     [InverseProperty("Category")]
     public virtual ICollection<Product> Products { get; set; } = new List<Product>();
+
+    [InverseProperty("Category")]
+    public virtual ICollection<SubCategory> SubCategories { get; set; } = new List<SubCategory>();
+  
 }

@@ -12,7 +12,7 @@ public partial class LoginsLog
 {
     [Key]
     public int LoginID { get; set; }
-
+ 
     [StringLength(45)]
     [Unicode(false)]
     public string IP_Address { get; set; }
@@ -26,24 +26,12 @@ public partial class LoginsLog
     [StringLength(10)]
     public string Status { get; set; }
 
-    public int? CustomerID { get; set; }
+    public String ApplicationUserId { get; set; }
 
-    public int? SellerId { get; set; }
 
-    public int? AdminID { get; set; }
+   
 
-    [ForeignKey("AdminID")]
-    [InverseProperty("LoginsLogs")]
-    public virtual Admin Admin { get; set; }
+    [ForeignKey("ApplicationUserId")]
+    public virtual ApplicationUser ApplicationUser { get; set; }
 
-    [InverseProperty("Login")]
-    public virtual ICollection<AdminLog> AdminLogs { get; set; } = new List<AdminLog>();
-
-    [ForeignKey("CustomerID")]
-    [InverseProperty("LoginsLogs")]
-    public virtual Customer Customer { get; set; }
-
-    [ForeignKey("SellerId")]
-    [InverseProperty("LoginsLogs")]
-    public virtual Seller Seller { get; set; }
 }

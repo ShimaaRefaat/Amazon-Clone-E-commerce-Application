@@ -1,16 +1,20 @@
-﻿using project.Models;
+﻿using Microsoft.EntityFrameworkCore;
+using project.Interfaces;
+using project.Models;
 
 namespace project.Repository
 {
-    public class CategoryRepository : GenericRepository<Category>
+    public class CategoryRepository : GenericRepository<Category>, ICategoryRepository 
     {
      
         public CategoryRepository(AmazonCloneDBContext _amazon):base(_amazon)
         {
         }
-        public Category GetById(int id)
+        
+        public async Task<List<Category>> GetByNamedAsync(string name)
         {
-            return amazon.Categories.FirstOrDefault(n => n.CategoryID == id);
+            List<Category> categories = await amazon.Categories.Where(x => x.CategoryName.Contains(name)).ToListAsync();
+            return categories;
         }
 
     }

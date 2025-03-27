@@ -22,15 +22,15 @@ public partial class Payment
     [Column(TypeName = "datetime")]
     public DateTime? PaymentDate { get; set; }
 
-    public int? CustomerID { get; set; }
+    public String ApplicationUserId { get; set; }  
 
     public int? TransactionID { get; set; }
 
     public int? OrderID { get; set; }
 
-    [ForeignKey("CustomerID")]
+    [ForeignKey("ApplicationUserId")]
     [InverseProperty("Payments")]
-    public virtual Customer Customer { get; set; }
+    public virtual ApplicationUser ApplicationUser { get; set; }
 
     [ForeignKey("OrderID")]
     [InverseProperty("Payments")]
