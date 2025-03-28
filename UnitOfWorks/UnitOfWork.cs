@@ -1,11 +1,12 @@
-﻿using AutoMapper;
+﻿using project.Interfaces;
 using project.Models;
 using project.Repository;
 
 namespace project.UnitOfWorks
 {
-    public class UnitOfWork
+    public class UnitOfWork : IUnitOfWork
     {
+        AmazonCloneDBContext amazon;
 
         private readonly AmazonCloneDBContext amazon;
         private GenericRepository<Category> categoryRepo;
@@ -29,88 +30,22 @@ namespace project.UnitOfWorks
             wishlistRepo = _wishlistRepo;
             orderRepo = _orderRepo;
         }
+       
+        public ICategoryRepository CategoryRepository => _categoryRepository ??= new CategoryRepository(amazon);
+        public IProductRepository ProductRepository => _productRepository ??= new ProductRepository(amazon);
 
-        public GenericRepository<Category> CategoryRepo
-        {
-            get
-            {
-                if (categoryRepo == null)
-                    categoryRepo = new GenericRepository<Category>(amazon);
-                return categoryRepo;
-            }
-        }
+        public ISubCategoryRepository SubCategoryRepository => _subCategoryRepository ??= new SubCategoryRepository(amazon);
 
-        public GenericRepository<Payment> PaymentRepo
-        {
-            get
-            {
-                if (paymentRepo == null)
-                    paymentRepo = new GenericRepository<Payment>(amazon);
-                return paymentRepo;
-            }
-        }
 
-        public GenericRepository<Transaction> TransactionRepo
-        {
-            get
-            {
-                if (transactionRepo == null)
-                    transactionRepo = new GenericRepository<Transaction>(amazon);
-                return transactionRepo;
-            }
-        }
 
        
-        public WishlistRepository WishlistRepo
-        {
-            get { return wishlistRepo; }
-        }
+        private ICategoryRepository _categoryRepository;
+        private IProductRepository _productRepository;
+        private ISubCategoryRepository _subCategoryRepository;
 
-        public OrderRepository OrderRepo
+        public async Task SaveAsync()
         {
-            get { return orderRepo; }
-        }
-
-        public GenericRepository<Wishlisttem> WishlistItemRepo
-        {
-            get
-            {
-                if (wishlistItemRepo == null)
-                    wishlistItemRepo = new GenericRepository<Wishlisttem>(amazon);
-                return wishlistItemRepo;
-            }
-        }
-
-        public GenericRepository<OrderItem> OrderItemRepo
-        {
-            get
-            {
-                if (orderItemRepo == null)
-                    orderItemRepo = new GenericRepository<OrderItem>(amazon);
-                return orderItemRepo;
-            }
-        }
-        public CartRepository CartRepo
-        {
-            get
-            {
-                if (cartRepo == null)
-                    cartRepo = new CartRepository(amazon);
-                return cartRepo;
-            }
-        }
-
-        public ReviewRepository ReviewRepo
-        {
-            get
-            {
-                return reviewRepo ??= new ReviewRepository(amazon);
-            }
-        }
-
-        public void Save()
-        {
-            amazon.SaveChanges();
+            await amazon.SaveChangesAsync();
         }
     }
 }

@@ -5,25 +5,29 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
+using project.Interfaces;
 
 namespace project.Models;
 
 [Table("Category")]
-[Index("ApplicationUserId", Name = "IX_Category_ApplicationUserId")]
-public partial class Category
+public partial class Category   //: IEntityWithName
 {
     [Key]
     public int CategoryID { get; set; }
 
     [StringLength(500)]
     public string CategoryName { get; set; }
+    //[Column("CategoryName")]
+    //[StringLength(500)]
+    //public string Name { get; set; }
 
     [StringLength(255)]
     public string CategoryImg { get; set; }
 
     public string Description { get; set; }
 
-    public string ApplicationUserId { get; set; }
+    public String ApplicationUserId { get; set; }
+
 
     [ForeignKey("ApplicationUserId")]
     [InverseProperty("Categories")]
@@ -34,4 +38,5 @@ public partial class Category
 
     [InverseProperty("Category")]
     public virtual ICollection<SubCategory> SubCategories { get; set; } = new List<SubCategory>();
+  
 }

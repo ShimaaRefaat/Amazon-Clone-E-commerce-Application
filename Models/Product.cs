@@ -5,15 +5,12 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
+using project.Interfaces;
 
 namespace project.Models;
 
 [Table("Product")]
-[Index("ApplicationUserId", Name = "IX_Product_ApplicationUserId")]
-[Index("CategoryID", Name = "IX_Product_CategoryID")]
-[Index("DealID", Name = "IX_Product_DealID")]
-[Index("sub_categoryID", Name = "IX_Product_sub_categoryID")]
-public partial class Product
+public partial class Product  // : IEntityWithName
 {
     [Key]
     public int ProductID { get; set; }
@@ -45,10 +42,6 @@ public partial class Product
 
     public int? sub_categoryID { get; set; }
 
-    [ForeignKey("ApplicationUserId")]
-    [InverseProperty("Products")]
-    public virtual ApplicationUser ApplicationUser { get; set; }
-
     [InverseProperty("Product")]
     public virtual ICollection<CartItem> CartItems { get; set; } = new List<CartItem>();
 
@@ -68,6 +61,12 @@ public partial class Product
 
     [InverseProperty("Product")]
     public virtual ICollection<Review> Reviews { get; set; } = new List<Review>();
+
+
+    [ForeignKey("ApplicationUserId")]
+    [InverseProperty("Products")]
+    public virtual ApplicationUser ApplicationUser { get; set; }
+
 
     [InverseProperty("Product")]
     public virtual ICollection<Wishlisttem> Wishlisttems { get; set; } = new List<Wishlisttem>();

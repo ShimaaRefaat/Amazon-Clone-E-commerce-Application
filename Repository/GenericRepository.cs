@@ -1,9 +1,11 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using project.Interfaces;
 using project.Models;
+using System.Linq.Expressions;
 
 namespace project.Repository
 {
-    public class GenericRepository<Tentity> where Tentity : class
+    public class GenericRepository<T>: IGenericRepository<T> where T : class 
     {
        public AmazonCloneDBContext amazon;
        private readonly DbSet<Tentity> _dbSet;
@@ -26,37 +28,46 @@ namespace project.Repository
             return await _dbSet.FindAsync(id);
         }
 
-        public async Task InsertAsync(Tentity entity)
+        public async Task AddAsync(T entity)
         {
-            await _dbSet.AddAsync(entity);
+            await amazon.Set<T>().AddAsync(entity);
         }
 
-        public List<Tentity> GetAll() { 
-         return  amazon.Set<Tentity>().ToList();
-        }
-
-      
-
-
-        public void Add(Tentity entity)
+        public async Task DeleteAsync(int id)
         {
-            amazon.Set<Tentity>().Add(entity);
-        }
-        public void Update(Tentity entity)
-        {
-            amazon.Set<Tentity>().Attach(entity);
-            amazon.Entry(entity).State = Microsoft.EntityFrameworkCore.EntityState.Modified;
+            T entity =await amazon.Set<T>().FindAsync(id);
+            amazon.Set<T>().Remove(entity);
         }
 
-        public void Delete(int id)
+        public async Task<List<T>> GetAllAsync()
         {
-            Tentity entity = amazon.Set<Tentity>().Find(id);
-            amazon.Set<Tentity>().Remove(entity);
+              return  await amazon.Set<T>().AsNoTracking().ToListAsync().ConfigureAwait(false); ;
         }
 
-        public Tentity GetById(int id)
+        public async Task<List<T>> GetAllAsync(params Expression<Func<T, object>>[] includes)
         {
-            return amazon.Set<Tentity>().Find(id);
+            var query = amazon.Set<T>().AsQueryable();
+            foreach(var item in includes)
+            {
+                query = query.Include(item);
+            }
+            return await query.ToListAsync();
         }
+        public async Task<T> GetByIdAsync(int id)
+        {
+            T entity = await amazon.Set<T>().FindAsync(id);
+            return entity;
+
+        }
+
+        public async Task UpdateAsync(T entity)
+        {
+                amazon.Entry(entity).State = Microsoft.EntityFrameworkCore.EntityState.Modified;
+               await Task.CompletedTask;
+        }
+
+
+
+
     }
 }

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace project.Models;
@@ -17,6 +18,7 @@ public partial class ApplicationUser
 
     [StringLength(50)]
     public string Name { get; set; }
+
 
     [StringLength(50)]
     public string Street { get; set; }
@@ -93,7 +95,7 @@ public partial class ApplicationUser
 
     [InverseProperty("ApplicationUser")]
     public virtual ICollection<wishlist> wishlists { get; set; } = new List<wishlist>();
-
+  
     [ForeignKey("UserId")]
     [InverseProperty("Users")]
     public virtual ICollection<AspNetRole> Roles { get; set; } = new List<AspNetRole>();

@@ -25,57 +25,226 @@ namespace project.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("project.Models.Admin", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
-                    b.Property<int>("AdminId")
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
+                        .HasColumnType("nvarchar(450)");
+
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("NormalizedName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedName")
+                        .IsUnique()
+                        .HasDatabaseName("RoleNameIndex")
+                        .HasFilter("[NormalizedName] IS NOT NULL");
+
+                    b.ToTable("AspNetRoles", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
+                {
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AdminId"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Email")
+                    b.Property<string>("ClaimType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ClaimValue")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RoleId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("AspNetRoleClaims", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ClaimType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ClaimValue")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AspNetUserClaims", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
+                {
+                    b.Property<string>("LoginProvider")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ProviderKey")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ProviderDisplayName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("LoginProvider", "ProviderKey");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AspNetUserLogins", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("RoleId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("UserId", "RoleId");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("AspNetUserRoles", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("LoginProvider")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Value")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("UserId", "LoginProvider", "Name");
+
+                    b.ToTable("AspNetUserTokens", (string)null);
+                });
+
+            modelBuilder.Entity("project.Models.ApplicationUser", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("AccessFailedCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("City")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<bool>("EmailConfirmed")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("LockoutEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset?>("LockoutEnd")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int?>("ManagBy")
+                        .HasColumnType("int");
 
                     b.Property<string>("Name")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<string>("Password")
+                    b.Property<string>("NormalizedEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("NormalizedUserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("PasswordHash")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("PhoneNumberConfirmed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("SecurityStamp")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Street")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<string>("username")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                    b.Property<bool>("TwoFactorEnabled")
+                        .HasColumnType("bit");
 
-                    b.HasKey("AdminId");
+                    b.Property<string>("UserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
 
-                    b.ToTable("Admin");
-                });
+                    b.HasKey("Id");
 
-            modelBuilder.Entity("project.Models.AdminLog", b =>
-                {
-                    b.Property<int>("AdminLogsID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                    b.HasIndex("NormalizedEmail")
+                        .HasDatabaseName("EmailIndex");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AdminLogsID"));
+                    b.HasIndex("NormalizedUserName")
+                        .IsUnique()
+                        .HasDatabaseName("UserNameIndex")
+                        .HasFilter("[NormalizedUserName] IS NOT NULL");
 
-                    b.Property<int?>("AdminId")
-                        .HasColumnType("int");
+                    b.ToTable("ApplicationUser", null, t =>
+                        {
+                            t.HasTrigger("CreateCartForNewCustomer");
 
-                    b.Property<int?>("LoginID")
-                        .HasColumnType("int");
+                            t.HasTrigger("CreateWishlistForNewCustomer");
+                        });
 
-                    b.HasKey("AdminLogsID");
-
-                    b.HasIndex("AdminId");
-
-                    b.HasIndex("LoginID");
-
-                    b.ToTable("AdminLogs");
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
             modelBuilder.Entity("project.Models.Attribute", b =>
@@ -101,18 +270,15 @@ namespace project.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CartID"));
 
-                    b.Property<int?>("CustomerId")
-
-                        .HasColumnType("int");
+                    b.Property<string>("ApplicationUserId")
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("CartID")
                         .HasName("PK_Cart");
 
-                    b.HasIndex("CustomerId")
-                        .IsUnique();
+                    b.HasIndex("ApplicationUserId");
 
                     b.ToTable("Cart");
                 });
@@ -158,80 +324,27 @@ namespace project.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CategoryID"));
 
+                    b.Property<string>("ApplicationUserId")
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<string>("CategoryImg")
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
-                    b.Property<string>("CategoryName")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("ManageBY")
-                        .HasColumnType("int");
+                    b.Property<string>("Name")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("CategoryName");
 
                     b.HasKey("CategoryID")
                         .HasName("PK_Catogery");
 
-                    b.HasIndex("ManageBY");
+                    b.HasIndex("ApplicationUserId");
 
                     b.ToTable("Category");
-                });
-
-            modelBuilder.Entity("project.Models.Customer", b =>
-                {
-                    b.Property<int>("CustomerId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CustomerId"));
-
-                    b.Property<string>("City")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<string>("Email")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<int?>("ManagBy")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Name")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<string>("Password")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<string>("Phone")
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
-                    b.Property<string>("Street")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<string>("username")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.HasKey("CustomerId");
-
-                    b.HasIndex("ManagBy");
-
-                    b.ToTable("Customer", null, t =>
-                        {
-                            t.HasTrigger("CreateCartForNewCustomer");
-
-                            t.HasTrigger("CreateWishlistForNewCustomer");
-                        });
-
-                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
             modelBuilder.Entity("project.Models.Deal", b =>
@@ -264,11 +377,8 @@ namespace project.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LoginID"));
 
-                    b.Property<int?>("AdminID")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("CustomerID")
-                        .HasColumnType("int");
+                    b.Property<string>("ApplicationUserId")
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("IP_Address")
                         .HasMaxLength(45)
@@ -281,9 +391,6 @@ namespace project.Migrations
                     b.Property<DateTime?>("LoginTime")
                         .HasColumnType("datetime");
 
-                    b.Property<int?>("SellerId")
-                        .HasColumnType("int");
-
                     b.Property<string>("Status")
                         .HasMaxLength(10)
                         .HasColumnType("nchar(10)")
@@ -291,11 +398,7 @@ namespace project.Migrations
 
                     b.HasKey("LoginID");
 
-                    b.HasIndex("AdminID");
-
-                    b.HasIndex("CustomerID");
-
-                    b.HasIndex("SellerId");
+                    b.HasIndex("ApplicationUserId");
 
                     b.ToTable("LoginsLogs");
                 });
@@ -308,11 +411,11 @@ namespace project.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("NotificationID"));
 
+                    b.Property<string>("ApplicationUserId")
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<DateTime?>("CreatedAt")
                         .HasColumnType("datetime");
-
-                    b.Property<int?>("CustomerID")
-                        .HasColumnType("int");
 
                     b.Property<string>("Message")
                         .HasColumnType("nvarchar(max)");
@@ -328,7 +431,7 @@ namespace project.Migrations
                     b.HasKey("NotificationID")
                         .HasName("PK_Notfications");
 
-                    b.HasIndex("CustomerID");
+                    b.HasIndex("ApplicationUserId");
 
                     b.ToTable("Notifications");
                 });
@@ -341,8 +444,8 @@ namespace project.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OrderID"));
 
-                    b.Property<int?>("CustomerID")
-                        .HasColumnType("int");
+                    b.Property<string>("ApplicationUserId")
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<DateTime?>("OrderDate")
                         .HasColumnType("datetime");
@@ -356,7 +459,7 @@ namespace project.Migrations
 
                     b.HasKey("OrderID");
 
-                    b.HasIndex("CustomerID");
+                    b.HasIndex("ApplicationUserId");
 
                     b.ToTable("Orders");
                 });
@@ -399,8 +502,8 @@ namespace project.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PaymentId"));
 
-                    b.Property<int?>("CustomerID")
-                        .HasColumnType("int");
+                    b.Property<string>("ApplicationUserId")
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<int?>("OrderID")
                         .HasColumnType("int");
@@ -422,7 +525,7 @@ namespace project.Migrations
                     b.HasKey("PaymentId")
                         .HasName("PK_PaymentDate");
 
-                    b.HasIndex("CustomerID");
+                    b.HasIndex("ApplicationUserId");
 
                     b.HasIndex("OrderID");
 
@@ -439,6 +542,9 @@ namespace project.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ProductID"));
 
+                    b.Property<string>("ApplicationUserId")
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<int?>("CategoryID")
                         .HasColumnType("int");
 
@@ -449,8 +555,8 @@ namespace project.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ImgCover")
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("Name")
                         .HasMaxLength(100)
@@ -465,10 +571,10 @@ namespace project.Migrations
                     b.Property<decimal?>("Rating")
                         .HasColumnType("decimal(10, 2)");
 
-                    b.Property<int?>("SellerId")
+                    b.Property<int?>("StockQuantity")
                         .HasColumnType("int");
 
-                    b.Property<int?>("StockQuantity")
+                    b.Property<int?>("sub_categoryID")
                         .HasColumnType("int");
 
                     b.Property<int?>("sub_categoryID")
@@ -476,11 +582,13 @@ namespace project.Migrations
 
                     b.HasKey("ProductID");
 
+                    b.HasIndex("ApplicationUserId");
+
                     b.HasIndex("CategoryID");
 
                     b.HasIndex("DealID");
 
-                    b.HasIndex("SellerId");
+                    b.HasIndex("sub_categoryID");
 
 
                     b.HasIndex("sub_categoryID");
@@ -528,8 +636,8 @@ namespace project.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ReviewID"));
 
-                    b.Property<int?>("CustomerID")
-                        .HasColumnType("int");
+                    b.Property<string>("ApplicationUserId")
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<int?>("ProductID")
                         .HasColumnType("int");
@@ -546,57 +654,11 @@ namespace project.Migrations
 
                     b.HasKey("ReviewID");
 
-                    b.HasIndex("CustomerID");
+                    b.HasIndex("ApplicationUserId");
 
                     b.HasIndex("ProductID");
 
                     b.ToTable("Review");
-                });
-
-            modelBuilder.Entity("project.Models.Seller", b =>
-                {
-                    b.Property<int>("SellerId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SellerId"));
-
-                    b.Property<string>("Email")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<int?>("ManageBy")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Name")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<string>("Password")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<string>("PhoneNum")
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
-                    b.Property<string>("ProfileImg")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<decimal?>("Rating")
-                        .HasColumnType("decimal(3, 2)");
-
-                    b.Property<string>("username")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.HasKey("SellerId");
-
-                    b.HasIndex("ManageBy");
-
-                    b.ToTable("Seller");
                 });
 
             modelBuilder.Entity("project.Models.Shipping", b =>
@@ -642,10 +704,11 @@ namespace project.Migrations
                     b.Property<int>("CategoryID")
                         .HasColumnType("int");
 
-                    b.Property<string>("title")
+                    b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("title");
 
                     b.HasKey("sub_categoryID");
 
@@ -733,43 +796,75 @@ namespace project.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("wishlistID"));
 
-                    b.Property<int?>("customerId")
-                        .HasColumnType("int");
+                    b.Property<string>("ApplicationUserId")
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("wishlistID");
 
-                    b.HasIndex("customerId");
+                    b.HasIndex("ApplicationUserId");
 
                     b.ToTable("wishlist");
                 });
 
-            modelBuilder.Entity("project.Models.AdminLog", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
-                    b.HasOne("project.Models.Admin", "Admin")
-                        .WithMany("AdminLogs")
-                        .HasForeignKey("AdminId")
-                        .HasConstraintName("FK_AdminLogs_Admin");
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
 
-                    b.HasOne("project.Models.LoginsLog", "Login")
-                        .WithMany("AdminLogs")
-                        .HasForeignKey("LoginID")
-                        .HasConstraintName("FK_AdminLogs_LoginsLogs");
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
+                {
+                    b.HasOne("project.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
 
-                    b.Navigation("Admin");
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
+                {
+                    b.HasOne("project.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
 
-                    b.Navigation("Login");
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("project.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
+                {
+                    b.HasOne("project.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("project.Models.Cart", b =>
                 {
-                    b.HasOne("project.Models.Customer", "Customer")
-                        .WithOne("Cart")
-                        .HasForeignKey("project.Models.Cart", "CustomerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
+                    b.HasOne("project.Models.ApplicationUser", "ApplicationUser")
+                        .WithMany("Carts")
+                        .HasForeignKey("ApplicationUserId")
                         .HasConstraintName("FK_Cart_Customer");
 
-                    b.Navigation("Customer");
+                    b.Navigation("ApplicationUser");
                 });
 
             modelBuilder.Entity("project.Models.CartItem", b =>
@@ -793,66 +888,42 @@ namespace project.Migrations
 
             modelBuilder.Entity("project.Models.Category", b =>
                 {
-                    b.HasOne("project.Models.Admin", "ManageBYNavigation")
+                    b.HasOne("project.Models.ApplicationUser", "ApplicationUser")
                         .WithMany("Categories")
-                        .HasForeignKey("ManageBY")
+                        .HasForeignKey("ApplicationUserId")
                         .HasConstraintName("FK_Category_Admin");
 
-                    b.Navigation("ManageBYNavigation");
-                });
-
-            modelBuilder.Entity("project.Models.Customer", b =>
-                {
-                    b.HasOne("project.Models.Admin", "ManagByNavigation")
-                        .WithMany("Customers")
-                        .HasForeignKey("ManagBy")
-                        .HasConstraintName("FK_Customer_Admin");
-
-                    b.Navigation("ManagByNavigation");
+                    b.Navigation("ApplicationUser");
                 });
 
             modelBuilder.Entity("project.Models.LoginsLog", b =>
                 {
-                    b.HasOne("project.Models.Admin", "Admin")
+                    b.HasOne("project.Models.ApplicationUser", "ApplicationUser")
                         .WithMany("LoginsLogs")
-                        .HasForeignKey("AdminID")
-                        .HasConstraintName("FK_LoginsLogs_Admin");
-
-                    b.HasOne("project.Models.Customer", "Customer")
-                        .WithMany("LoginsLogs")
-                        .HasForeignKey("CustomerID")
+                        .HasForeignKey("ApplicationUserId")
                         .HasConstraintName("FK_LoginsLogs_Customer");
 
-                    b.HasOne("project.Models.Seller", "Seller")
-                        .WithMany("LoginsLogs")
-                        .HasForeignKey("SellerId")
-                        .HasConstraintName("FK_LoginsLogs_Seller");
-
-                    b.Navigation("Admin");
-
-                    b.Navigation("Customer");
-
-                    b.Navigation("Seller");
+                    b.Navigation("ApplicationUser");
                 });
 
             modelBuilder.Entity("project.Models.Notification", b =>
                 {
-                    b.HasOne("project.Models.Customer", "Customer")
+                    b.HasOne("project.Models.ApplicationUser", "ApplicationUser")
                         .WithMany("Notifications")
-                        .HasForeignKey("CustomerID")
+                        .HasForeignKey("ApplicationUserId")
                         .HasConstraintName("FK_Notifications_Customer");
 
-                    b.Navigation("Customer");
+                    b.Navigation("ApplicationUser");
                 });
 
             modelBuilder.Entity("project.Models.Order", b =>
                 {
-                    b.HasOne("project.Models.Customer", "Customer")
+                    b.HasOne("project.Models.ApplicationUser", "ApplicationUser")
                         .WithMany("Orders")
-                        .HasForeignKey("CustomerID")
+                        .HasForeignKey("ApplicationUserId")
                         .HasConstraintName("FK_Orders_Customer");
 
-                    b.Navigation("Customer");
+                    b.Navigation("ApplicationUser");
                 });
 
             modelBuilder.Entity("project.Models.OrderItem", b =>
@@ -874,9 +945,9 @@ namespace project.Migrations
 
             modelBuilder.Entity("project.Models.Payment", b =>
                 {
-                    b.HasOne("project.Models.Customer", "Customer")
+                    b.HasOne("project.Models.ApplicationUser", "ApplicationUser")
                         .WithMany("Payments")
-                        .HasForeignKey("CustomerID")
+                        .HasForeignKey("ApplicationUserId")
                         .HasConstraintName("FK_Payments_Customer");
 
                     b.HasOne("project.Models.Order", "Order")
@@ -889,7 +960,7 @@ namespace project.Migrations
                         .HasForeignKey("TransactionID")
                         .HasConstraintName("FK_Payments_Transaction");
 
-                    b.Navigation("Customer");
+                    b.Navigation("ApplicationUser");
 
                     b.Navigation("Order");
 
@@ -898,6 +969,11 @@ namespace project.Migrations
 
             modelBuilder.Entity("project.Models.Product", b =>
                 {
+                    b.HasOne("project.Models.ApplicationUser", "ApplicationUser")
+                        .WithMany("Products")
+                        .HasForeignKey("ApplicationUserId")
+                        .HasConstraintName("FK_Product_Seller");
+
                     b.HasOne("project.Models.Category", "Category")
                         .WithMany("Products")
                         .HasForeignKey("CategoryID")
@@ -908,10 +984,12 @@ namespace project.Migrations
                         .HasForeignKey("DealID")
                         .HasConstraintName("FK_Product_Deals");
 
-                    b.HasOne("project.Models.Seller", "Seller")
+                    b.HasOne("project.Models.SubCategory", "sub_category")
                         .WithMany("Products")
-                        .HasForeignKey("SellerId")
-                        .HasConstraintName("FK_Product_Seller");
+                        .HasForeignKey("sub_categoryID")
+                        .HasConstraintName("FK_Product_subcategory");
+
+                    b.Navigation("ApplicationUser");
 
                     b.HasOne("project.Models.SubCategory", "sub_category")
                         .WithMany("Products")
@@ -921,8 +999,6 @@ namespace project.Migrations
                     b.Navigation("Category");
 
                     b.Navigation("Deal");
-
-                    b.Navigation("Seller");
 
                     b.Navigation("sub_category");
                 });
@@ -939,9 +1015,9 @@ namespace project.Migrations
 
             modelBuilder.Entity("project.Models.Review", b =>
                 {
-                    b.HasOne("project.Models.Customer", "Customer")
+                    b.HasOne("project.Models.ApplicationUser", "ApplicationUser")
                         .WithMany("Reviews")
-                        .HasForeignKey("CustomerID")
+                        .HasForeignKey("ApplicationUserId")
                         .HasConstraintName("FK_Review_Customer");
 
                     b.HasOne("project.Models.Product", "Product")
@@ -949,19 +1025,9 @@ namespace project.Migrations
                         .HasForeignKey("ProductID")
                         .HasConstraintName("FK_Review_Product");
 
-                    b.Navigation("Customer");
+                    b.Navigation("ApplicationUser");
 
                     b.Navigation("Product");
-                });
-
-            modelBuilder.Entity("project.Models.Seller", b =>
-                {
-                    b.HasOne("project.Models.Admin", "ManageByNavigation")
-                        .WithMany("Sellers")
-                        .HasForeignKey("ManageBy")
-                        .HasConstraintName("FK_Seller_Admin");
-
-                    b.Navigation("ManageByNavigation");
                 });
 
             modelBuilder.Entity("project.Models.Shipping", b =>
@@ -1018,13 +1084,13 @@ namespace project.Migrations
                         .WithMany("product_Attributes")
                         .HasForeignKey("AttributeID")
                         .IsRequired()
-                        .HasConstraintName("FK_product_Attributes_Attributes");
+                        .HasConstraintName("FK_Product_Attributes_Attributes");
 
                     b.HasOne("project.Models.Product", "Product")
                         .WithMany("product_Attributes")
                         .HasForeignKey("ProductID")
                         .IsRequired()
-                        .HasConstraintName("FK_product_Attributes_Product");
+                        .HasConstraintName("FK_Product_Attributes_Products");
 
                     b.Navigation("Attribute");
 
@@ -1033,25 +1099,33 @@ namespace project.Migrations
 
             modelBuilder.Entity("project.Models.wishlist", b =>
                 {
-                    b.HasOne("project.Models.Customer", "customer")
+                    b.HasOne("project.Models.ApplicationUser", "ApplicationUser")
                         .WithMany("wishlists")
-                        .HasForeignKey("customerId")
+                        .HasForeignKey("ApplicationUserId")
                         .HasConstraintName("FK_wishlist_Customer");
 
-                    b.Navigation("customer");
+                    b.Navigation("ApplicationUser");
                 });
 
-            modelBuilder.Entity("project.Models.Admin", b =>
+            modelBuilder.Entity("project.Models.ApplicationUser", b =>
                 {
-                    b.Navigation("AdminLogs");
+                    b.Navigation("Carts");
 
                     b.Navigation("Categories");
 
-                    b.Navigation("Customers");
-
                     b.Navigation("LoginsLogs");
 
-                    b.Navigation("Sellers");
+                    b.Navigation("Notifications");
+
+                    b.Navigation("Orders");
+
+                    b.Navigation("Payments");
+
+                    b.Navigation("Products");
+
+                    b.Navigation("Reviews");
+
+                    b.Navigation("wishlists");
                 });
 
             modelBuilder.Entity("project.Models.Attribute", b =>
@@ -1071,31 +1145,9 @@ namespace project.Migrations
                     b.Navigation("SubCategories");
                 });
 
-            modelBuilder.Entity("project.Models.Customer", b =>
-                {
-                    b.Navigation("Cart");
-
-                    b.Navigation("LoginsLogs");
-
-                    b.Navigation("Notifications");
-
-                    b.Navigation("Orders");
-
-                    b.Navigation("Payments");
-
-                    b.Navigation("Reviews");
-
-                    b.Navigation("wishlists");
-                });
-
             modelBuilder.Entity("project.Models.Deal", b =>
                 {
                     b.Navigation("Products");
-                });
-
-            modelBuilder.Entity("project.Models.LoginsLog", b =>
-                {
-                    b.Navigation("AdminLogs");
                 });
 
             modelBuilder.Entity("project.Models.Order", b =>
@@ -1120,13 +1172,6 @@ namespace project.Migrations
                     b.Navigation("Wishlisttems");
 
                     b.Navigation("product_Attributes");
-                });
-
-            modelBuilder.Entity("project.Models.Seller", b =>
-                {
-                    b.Navigation("LoginsLogs");
-
-                    b.Navigation("Products");
                 });
 
             modelBuilder.Entity("project.Models.SubCategory", b =>

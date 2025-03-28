@@ -1,12 +1,16 @@
 ﻿
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Client;
+using Microsoft.IdentityModel.Tokens;
 using project.MapperConfiguration;
 using project.Models;
 using project.Repositories;
 using project.Repository;
 using project.Services;
 using project.UnitOfWorks;
+using System.Text;
 
 namespace project
 {
@@ -20,6 +24,34 @@ namespace project
             builder.Services.AddDbContext<AmazonCloneDBContext>(options =>
                 options.UseLazyLoadingProxies().UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+            
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
+                  .AddEntityFrameworkStores<AmazonCloneDBContext>()
+                  .AddDefaultTokenProviders();
+
+            //jwt
+            builder.Services.AddAuthentication(options =>{
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+            }).AddJwtBearer( options => {
+                options.SaveToken = true;
+                options.RequireHttpsMetadata = false;
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidIssuer = builder.Configuration["JWT:IssuerIP"],
+                    ValidateAudience = true,
+                    ValidAudience = builder.Configuration["JWT:AudianceIP"],
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["JWT:SecretKey"]))
+                };
+
+            });
+
+            builder.Services.AddAuthorization();
+
+            builder.Services.AddAutoMapper(typeof(MapConfig));
+
             builder.Services.AddAutoMapper(typeof(CategoryMapConfig),typeof(PaymentMapConfig));
 
             builder.Services.AddAutoMapper(typeof(CategoryMapConfig),typeof(WishlistMapConfig), typeof(OrderMapConfig));
@@ -27,11 +59,17 @@ namespace project
 
 
             builder.Services.AddControllers();
+           
+
+
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
             builder.Services.AddScoped<UnitOfWork>();
             builder.Services.AddScoped<CategoryRepository>();
+            builder.Services.AddScoped<ProductRepository>();
+            builder.Services.AddScoped<SubCategoryRepository>();
+            builder.Services.AddScoped<EmailService>();
 
             builder.Services.AddScoped<PaymentRepository>();
             builder.Services.AddScoped<PayPalService>();
@@ -63,6 +101,7 @@ namespace project
 
             app.UseHttpsRedirection();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
 

@@ -4,18 +4,20 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using AutoMapper.Configuration.Annotations;
 using Microsoft.EntityFrameworkCore;
+using project.Interfaces;
 
 namespace project.Models;
 
-[Index("CategoryID", Name = "IX_SubCategories_CategoryID")]
-public partial class SubCategory
+public partial class SubCategory   //: IEntityWithName
 {
     [Key]
     public int sub_categoryID { get; set; }
 
     [Required]
     [StringLength(50)]
+    //[Column("title")]
     public string title { get; set; }
 
     public int CategoryID { get; set; }
@@ -25,5 +27,6 @@ public partial class SubCategory
     public virtual Category Category { get; set; }
 
     [InverseProperty("sub_category")]
+    [Ignore]
     public virtual ICollection<Product> Products { get; set; } = new List<Product>();
 }

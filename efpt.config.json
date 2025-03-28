@@ -107,6 +107,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[dbo].[SubCategories]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[dbo].[Transaction]",
          "ObjectType": 0
       },
