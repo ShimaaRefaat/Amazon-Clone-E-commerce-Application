@@ -21,7 +21,6 @@ public partial class wishlist
     [InverseProperty("wishlists")]
     public virtual ApplicationUser ApplicationUser { get; set; }
 
-
     [InverseProperty("Wishlist")]
     public virtual ICollection<Wishlisttem> Wishlisttems { get; set; } = new List<Wishlisttem>();
 }

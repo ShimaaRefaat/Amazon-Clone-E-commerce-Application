@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using project.DTO.CartDTOs;
 using project.DTO.CategoryDTO;
 using project.DTO.ProductDTOs;
 using project.DTO.ReviewsDTO;
@@ -7,6 +8,7 @@ using project.DTOS.ProductDTOs;
 using project.DTOS.ReviewsDTOS;
 using project.DTOS.SubCategoryDTOS;
 using project.Models;
+
 
 namespace project.MapperConfiguration
 {

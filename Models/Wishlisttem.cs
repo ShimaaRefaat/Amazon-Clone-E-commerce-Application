@@ -20,7 +20,7 @@ public partial class Wishlisttem
 
     public int? WishlistID { get; set; }
 
-    [StringLength(50)]
+    [StringLength(500)]
     public string ImgCover { get; set; }
 
     [ForeignKey("ProductID")]

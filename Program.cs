@@ -52,9 +52,9 @@ namespace project
 
             builder.Services.AddAutoMapper(typeof(MapConfig));
 
-            builder.Services.AddAutoMapper(typeof(CategoryMapConfig),typeof(PaymentMapConfig));
+            builder.Services.AddAutoMapper(typeof(PaymentMapConfig));
 
-            builder.Services.AddAutoMapper(typeof(CategoryMapConfig),typeof(WishlistMapConfig), typeof(OrderMapConfig));
+            builder.Services.AddAutoMapper(typeof(WishlistMapConfig), typeof(OrderMapConfig));
 
 
 

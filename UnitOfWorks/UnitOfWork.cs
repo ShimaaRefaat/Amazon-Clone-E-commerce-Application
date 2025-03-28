@@ -6,7 +6,6 @@ namespace project.UnitOfWorks
 {
     public class UnitOfWork : IUnitOfWork
     {
-        AmazonCloneDBContext amazon;
 
         private readonly AmazonCloneDBContext amazon;
         private GenericRepository<Category> categoryRepo;
@@ -46,6 +45,11 @@ namespace project.UnitOfWorks
         public async Task SaveAsync()
         {
             await amazon.SaveChangesAsync();
+        }
+
+        public Task<int> CompleteAsync()
+        {
+            throw new NotImplementedException();
         }
     }
 }

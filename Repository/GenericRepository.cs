@@ -8,25 +8,19 @@ namespace project.Repository
     public class GenericRepository<T>: IGenericRepository<T> where T : class 
     {
        public AmazonCloneDBContext amazon;
-       private readonly DbSet<Tentity> _dbSet;
+       private readonly DbSet<T> _dbSet;
 
         public GenericRepository(AmazonCloneDBContext _amazon)
         {
             amazon = _amazon;
-            _dbSet = _amazon.Set<Tentity>();
+            _dbSet = _amazon.Set<T>();
         }
 
-        public async Task<IEnumerable<Tentity>> GetAllAsync()
-        {
-            return await _dbSet.ToListAsync();
-        }
+       
 
 
 
-        public async Task<Tentity> GetByIdAsync(int id)
-        {
-            return await _dbSet.FindAsync(id);
-        }
+    
 
         public async Task AddAsync(T entity)
         {

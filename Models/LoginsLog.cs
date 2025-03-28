@@ -13,7 +13,7 @@ public partial class LoginsLog
 {
     [Key]
     public int LoginID { get; set; }
- 
+
     [StringLength(45)]
     [Unicode(false)]
     public string IP_Address { get; set; }
@@ -27,12 +27,9 @@ public partial class LoginsLog
     [StringLength(10)]
     public string Status { get; set; }
 
-    public String ApplicationUserId { get; set; }
-
-
-   
+    public string ApplicationUserId { get; set; }
 
     [ForeignKey("ApplicationUserId")]
+    [InverseProperty("LoginsLogs")]
     public virtual ApplicationUser ApplicationUser { get; set; }
-
 }
