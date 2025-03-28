@@ -40,6 +40,20 @@ namespace project.MapperConfiguration
             CreateMap<SubCategory, AddSubCategoryDTO>().AfterMap((src,dest) => { src.Category.CategoryName = dest.categoryName; }).ReverseMap();
             CreateMap<SubCategory, UpdateSubCategoryDTO>().ReverseMap();
 
+            CreateMap<Cart, CartDto>()
+                 .ForMember(dest => dest.Items, opt => opt.MapFrom(src => src.CartItems));
+
+            // Reverse mapping from CartDto to Cart (ignore CartID)
+            CreateMap<CartDto, Cart>()
+                .ForMember(dest => dest.CartID, opt => opt.Ignore()) // Ignore CartID
+                .ForMember(dest => dest.CartItems, opt => opt.MapFrom(src => src.Items));
+
+            // Mapping from CartItem to CartItemDto (exclude ImgCover)
+            CreateMap<CartItem, CartItemDto>();
+
+            // Reverse mapping from CartItemDto to CartItem (ignore CartItemID)
+            CreateMap<CartItemDto, CartItem>()
+                .ForMember(dest => dest.CartItemID, opt => opt.Ignore()); // Ignore CartItemID
 
 
 
