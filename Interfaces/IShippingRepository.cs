@@ -1,8 +1,8 @@
 ﻿using project.DTO;
-using project.DTOs;
+using project.DTOS.ShippingDTO;
 using project.Models;
 
-namespace project.Repositories;
+namespace project.Interfaces;
 
 public interface IShippingRepository
 {

@@ -1,4 +1,4 @@
-﻿namespace project.DTOs;
+﻿namespace project.DTOS.ShippingDTO;
 
 public class UpdateShippingDTO
 {

@@ -13,7 +13,7 @@ namespace project.Repository
 
         public async Task<Order> GetOrderByIdAsync(int orderId)
         {
-            return await amazon.Orders
+            return await amazon.Ordersz
                 .Include(o => o.OrderItems)
                 .ThenInclude(oi => oi.Product)
                 .FirstOrDefaultAsync(o => o.OrderID == orderId);

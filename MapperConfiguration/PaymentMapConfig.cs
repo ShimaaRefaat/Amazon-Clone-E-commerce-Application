@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
-using project.DTO.PaymentDto;
-using project.DTO.TransactionDTO;
+using project.DTOS.PaymentDto;
+using project.DTOS.TransactionDTO;
 using project.Models;
 
 namespace project.MapperConfiguration

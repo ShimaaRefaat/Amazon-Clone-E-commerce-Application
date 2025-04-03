@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using project.DTO;
-using project.DTOs;
+using project.DTOS.ShippingDTO;
+using project.Interfaces;
 using project.Models;
 
 namespace project.Repositories;

@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
-using project.DTO.PaymentDto;
+//using project.DTO.PaymentDto;
+using project.DTOS.PaymentDto;
 using project.Models;
 using project.Services;
 using project.UnitOfWorks;
@@ -38,8 +39,8 @@ public class PaymentController : ControllerBase
         payment.PaymentDate = DateTime.UtcNow; // تعيين تاريخ الدفع
         payment.ApplicationUserId = order.ApplicationUserId; // تعيين CustomerID من الطلب
 
-        await _unitOfWork.PaymentRepo.InsertAsync(payment);
-        _unitOfWork.Save();
+        await _unitOfWork.PaymentRepository.AddAsync(payment);
+        _unitOfWork.SaveAsync();
 
         return Ok(_mapper.Map<PaymentDto>(payment));
     }
@@ -48,7 +49,7 @@ public class PaymentController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetPayments()
     {
-        var payments = await _unitOfWork.PaymentRepo.GetAllAsync();
+        var payments = await _unitOfWork.PaymentRepository.GetAllAsync();
         return Ok(_mapper.Map<IEnumerable<PaymentDto>>(payments));
     }
 
@@ -56,7 +57,7 @@ public class PaymentController : ControllerBase
     [HttpGet("{id}")]
     public async Task<IActionResult> GetPaymentById(int id)
     {
-        var payment = await _unitOfWork.PaymentRepo.GetByIdAsync(id);
+        var payment = await _unitOfWork.PaymentRepository.GetByIdAsync(id);
         if (payment == null)
             return NotFound();
 
@@ -67,7 +68,7 @@ public class PaymentController : ControllerBase
     [HttpPost("process/{id}")]
     public async Task<IActionResult> ProcessPayment(int id)
     {
-        var payment = await _unitOfWork.PaymentRepo.GetByIdAsync(id);
+        var payment = await _unitOfWork.PaymentRepository.GetByIdAsync(id);
         if (payment == null)
             return NotFound();
 
@@ -84,8 +85,8 @@ public class PaymentController : ControllerBase
 
             // تحديث حالة الدفع إلى "Completed"
             payment.PaymentStatus = "Completed";
-            _unitOfWork.PaymentRepo.Update(payment);
-            _unitOfWork.Save();
+            _unitOfWork.PaymentRepository.UpdateAsync(payment);
+            _unitOfWork.SaveAsync();
 
             // تسجيل المعاملة في قاعدة البيانات
             var transaction = new Transaction
@@ -97,8 +98,8 @@ public class PaymentController : ControllerBase
                 TransactionState = "Success" // تعيين حالة المعاملة
             };
 
-            await _unitOfWork.TransactionRepo.InsertAsync(transaction);
-            _unitOfWork.Save();
+            await _unitOfWork.TransactionRepository.InsertAsync(transaction);
+            _unitOfWork.SaveAsync();
 
             return Ok(new { RedirectUrl = paymentUrl });
         }
@@ -114,8 +115,8 @@ public class PaymentController : ControllerBase
                 TransactionState = "Failed" // تعيين حالة المعاملة
             };
 
-            await _unitOfWork.TransactionRepo.InsertAsync(failedTransaction);
-            _unitOfWork.Save();
+            await _unitOfWork.TransactionRepository.InsertAsync(failedTransaction);
+            _unitOfWork.SaveAsync();
 
             return StatusCode(500, new { message = "Payment processing failed", error = ex.Message });
         }

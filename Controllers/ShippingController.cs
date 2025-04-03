@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using project.DTOs;
-using project.Repositories;
+using project.DTOS.ShippingDTO;
+using project.Interfaces;
 
 namespace project.Controllers;
 

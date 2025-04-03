@@ -1,5 +1,6 @@
 ﻿using project.Interfaces;
 using project.Models;
+using project.Repositories;
 using project.Repository;
 
 namespace project.UnitOfWorks
@@ -11,11 +12,16 @@ namespace project.UnitOfWorks
         private GenericRepository<Category> categoryRepo;
         private GenericRepository<Payment> paymentRepo;
         private GenericRepository<Transaction> transactionRepo;
-        
 
-       
+        private IPaymentRepository _paymentRepository;
+        private IShippingRepository _shippingRepository;
+        private IOrderRepository _orderRepository;
+        private ITransactionRepository _transactionRepository;
 
-       
+
+
+
+
         WishlistRepository wishlistRepo;
         OrderRepository orderRepo;
         CartRepository cartRepo;
@@ -35,9 +41,18 @@ namespace project.UnitOfWorks
 
         public ISubCategoryRepository SubCategoryRepository => _subCategoryRepository ??= new SubCategoryRepository(amazon);
 
+        public ITransactionRepository TransactionRepository
+           => _transactionRepository ??= new TransactionRepository(amazon);
 
+        public IShippingRepository ShippingRepository
+            => _shippingRepository ??= new ShippingRepository(amazon);
 
-       
+        public IPaymentRepository PaymentRepository
+            => _paymentRepository ??= new PaymentRepository(amazon);
+
+        //public IOrderRepository OrderRepository
+        //    => _orderRepository ??= new OrderRepository(amazon);
+
         private ICategoryRepository _categoryRepository;
         private IProductRepository _productRepository;
         private ISubCategoryRepository _subCategoryRepository;

@@ -1,4 +1,4 @@
-﻿namespace project.DTO.TransactionDTO
+﻿namespace project.DTOS.TransactionDTO
 {
     public class TransactionDto
     {

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Client;
 using Microsoft.IdentityModel.Tokens;
+using project.Interfaces;
 using project.MapperConfiguration;
 using project.Models;
 using project.Repositories;
@@ -74,9 +75,8 @@ namespace project
             builder.Services.AddScoped<PaymentRepository>();
             builder.Services.AddScoped<PayPalService>();
             builder.Services.AddHttpClient(); 
-            builder.Services.AddScoped<PayPalService>(); 
-
-
+            builder.Services.AddScoped<PayPalService>();
+            builder.Services.AddScoped<ITransactionRepository, TransactionRepository>();
             builder.Services.AddScoped<IShippingRepository, ShippingRepository>();
 
             builder.Services.AddScoped<CartRepository>();
