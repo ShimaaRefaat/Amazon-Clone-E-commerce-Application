@@ -4,13 +4,14 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace project.Models;
 
 [Table("ApplicationUser")]
 [Index("NormalizedEmail", Name = "EmailIndex")]
-public partial class ApplicationUser
+public partial class ApplicationUser : IdentityUser
 {
     [Key]
     public string Id { get; set; }

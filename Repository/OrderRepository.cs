@@ -13,7 +13,7 @@ namespace project.Repository
 
         public async Task<Order> GetOrderByIdAsync(int orderId)
         {
-            return await amazon.Ordersz
+            return await amazon.Orders
                 .Include(o => o.OrderItems)
                 .ThenInclude(oi => oi.Product)
                 .FirstOrDefaultAsync(o => o.OrderID == orderId);
@@ -30,7 +30,7 @@ namespace project.Repository
 
         public async Task CreateOrderAsync(Order order)
         {
-            Add(order);
+            AddAsync(order);
             await amazon.SaveChangesAsync();
         }
 
@@ -40,7 +40,7 @@ namespace project.Repository
             if (order != null)
             {
                 order.OrderStatus = status;
-                Update(order);
+                UpdateAsync(order);
                 await amazon.SaveChangesAsync();
             }
         }
@@ -75,7 +75,7 @@ namespace project.Repository
                 }
 
                 // Delete the Order using the GenericRepository's Delete method
-                Delete(orderId); // Pass the orderId to the GenericRepository's Delete method
+                DeleteAsync(orderId); // Pass the orderId to the GenericRepository's Delete method
                 await amazon.SaveChangesAsync();
             }
             else
@@ -114,7 +114,7 @@ namespace project.Repository
             };
 
             // Add the order to the database
-            Add(order);
+            AddAsync(order);
 
             // Clear the cart
             amazon.CartItems.RemoveRange(cart.CartItems);

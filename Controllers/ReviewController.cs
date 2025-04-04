@@ -1,5 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Mvc;
+using NuGet.Protocol.Core.Types;
 using project.DTO.ReviewDTOs;
+using project.Repository;
 using project.UnitOfWorks;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -11,10 +14,15 @@ namespace project.Controllers
     public class ReviewController : ControllerBase
     {
         private readonly UnitOfWork unitOfWork;
+     private readonly IMapper _mapper;
+       private readonly ReviewRepository _repository;
 
-        public ReviewController(UnitOfWork _unitOfWork)
+        public ReviewController(UnitOfWork _unitOfWork, IMapper mapper, ReviewRepository repository)
         {
             unitOfWork = _unitOfWork;
+            _mapper = mapper;
+            _repository = repository;
+
         }
 
         // إضافة مراجعة جديدة
@@ -24,8 +32,8 @@ namespace project.Controllers
             if (reviewDto == null)
                 return BadRequest("Invalid review data");
 
-            await unitOfWork.ReviewRepo.AddReviewAsync(reviewDto);
-            unitOfWork.Save(); // حفظ التغييرات
+            await unitOfWork.reviewRepo.AddReviewAsync(reviewDto);
+            unitOfWork.SaveAsync(); // حفظ التغييرات
             return Ok("Review added successfully");
         }
 
@@ -33,7 +41,7 @@ namespace project.Controllers
         [HttpGet("{productId}")]
         public async Task<ActionResult<List<ReviewDTO>>> GetReviewsByProduct(int productId)
         {
-            var reviews = await unitOfWork.ReviewRepo.GetReviewsByProductIdAsync(productId);
+            var reviews = await unitOfWork.reviewRepo.GetReviewsByProductIdAsync(productId);
             if (reviews == null || reviews.Count == 0)
                 return NotFound("No reviews found for this product");
 

@@ -22,10 +22,10 @@ namespace project.UnitOfWorks
 
 
 
-        WishlistRepository wishlistRepo;
-        OrderRepository orderRepo;
-        CartRepository cartRepo;
-        ReviewRepository reviewRepo;
+     public   WishlistRepository wishlistRepo;
+       public OrderRepository orderRepo;
+       public CartRepository cartRepo;
+      public  ReviewRepository reviewRepo;
         private GenericRepository<Wishlisttem> wishlistItemRepo;
         private GenericRepository<OrderItem> orderItemRepo;
         public UnitOfWork(AmazonCloneDBContext _amazon, WishlistRepository _wishlistRepo, OrderRepository _orderRepo)

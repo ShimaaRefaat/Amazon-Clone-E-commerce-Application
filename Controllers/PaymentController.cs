@@ -29,7 +29,7 @@ public class PaymentController : ControllerBase
     public async Task<IActionResult> CreatePayment([FromBody] CreatePaymentDto paymentDto)
     {
         // جلب الطلب باستخدام OrderID
-        var order = await _unitOfWork.OrderRepo.GetByIdAsync(paymentDto.OrderID);
+        var order = await _unitOfWork.orderRepo.GetByIdAsync(paymentDto.OrderID);
         if (order == null)
             return NotFound("Order not found.");
 
@@ -72,7 +72,7 @@ public class PaymentController : ControllerBase
         if (payment == null)
             return NotFound();
 
-        var order = await _unitOfWork.OrderRepo.GetByIdAsync(payment.OrderID);
+        var order = await _unitOfWork.orderRepo.GetByIdAsync(payment.OrderID);
         if (order == null)
             return NotFound("Order not found.");
 
