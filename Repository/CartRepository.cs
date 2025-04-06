@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using project.Interfaces;
 using project.Models;
 using System;
 using System.Collections.Generic;
@@ -7,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace project.Repository
 {
-    public class CartRepository : GenericRepository<Cart>
+    public class CartRepository : GenericRepository<Cart>, ICartRepository
     {
         public CartRepository(AmazonCloneDBContext _amazon) : base(_amazon) { }
 

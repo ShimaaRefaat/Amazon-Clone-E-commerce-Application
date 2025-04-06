@@ -5,34 +5,22 @@ namespace project.Interfaces
 {
     public interface IOrderRepository : IGenericRepository<Order>
     {
-        public Task AddAsync(Order entity)
+
+
+        public interface IOrderRepository : IGenericRepository<Order>
         {
-            throw new NotImplementedException();
+            Task<Order> GetOrderByIdAsync(int orderId);
+
+            Task<List<Order>> GetOrdersByCustomerIdAsync(string customerId);
+
+            Task CreateOrderAsync(Order order);
+
+            Task UpdateOrderStatusAsync(int orderId, string status);
+
+            Task DeleteOrderAsync(int orderId);
+
+            Task CreateOrderFromCartAsync(string customerId);
         }
 
-        public Task DeleteAsync(int id)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<List<Order>> GetAllAsync()
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<List<Order>> GetAllAsync(params Expression<Func<Order, object>>[] includes)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<Order> GetByIdAsync(int id)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task UpdateAsync(Order entity)
-        {
-            throw new NotImplementedException();
-        }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using project.Interfaces;
 using project.Models;
 using System.Collections.Generic;
 using System.Linq;
@@ -6,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace project.Repository
 {
-    public class WishlistRepository : GenericRepository<wishlist>
+    public class WishlistRepository : GenericRepository<wishlist>, IWishlistRepository
     {
         public WishlistRepository(AmazonCloneDBContext _amazon) : base(_amazon) { }
 

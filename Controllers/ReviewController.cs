@@ -33,7 +33,7 @@ namespace project.Controllers
                 return BadRequest("Invalid review data");
 
             await unitOfWork.reviewRepo.AddReviewAsync(reviewDto);
-            unitOfWork.SaveAsync(); // حفظ التغييرات
+            await unitOfWork.SaveAsync(); // حفظ التغييرات
             return Ok("Review added successfully");
         }
 
