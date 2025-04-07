@@ -1,11 +1,13 @@
-﻿using System.Transactions;
+﻿using project.Models;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace project.Interfaces
 {
-    public interface ITransactionRepository : IGenericRepository<Transaction>
+    public interface ITransactionRepository
     {
-        Task<IEnumerable<Transaction>> GetTransactionsByOrderIdAsync(int orderId);
-        Task<IEnumerable<Transaction>> GetTransactionsByPaymentIdAsync(int paymentId);
-        Task InsertAsync(Models.Transaction entity);
+        Task<IEnumerable<Transaction>> GetAllAsync();
+        Task<Transaction> GetByIdAsync(int id);
+        Task InsertAsync(Transaction entity);
     }
 }
