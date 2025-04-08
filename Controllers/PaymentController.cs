@@ -1,13 +1,9 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
-//using project.DTO.PaymentDto;
 using project.DTOS.PaymentDto;
 using project.Models;
 using project.Services;
 using project.UnitOfWorks;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
 [Route("api/payments")]
 [ApiController]
@@ -29,20 +25,20 @@ public class PaymentController : ControllerBase
     public async Task<IActionResult> CreatePayment([FromBody] CreatePaymentDto paymentDto)
     {
         // جلب الطلب باستخدام OrderID
-        var order = await _unitOfWork.orderRepo.GetByIdAsync(paymentDto.OrderID);
+        var order = await _unitOfWork.OrderRepository.GetByIdAsync(paymentDto.OrderID);
         if (order == null)
             return NotFound("Order not found.");
 
         // إنشاء دفعة جديدة
         var payment = _mapper.Map<Payment>(paymentDto);
-        payment.PaymentStatus = "Success"; // تعيين حالة الدفع إلى "Success"
+        payment.PaymentStatus = "Pending"; // تعيين حالة الدفع إلى "Pending"
         payment.PaymentDate = DateTime.UtcNow; // تعيين تاريخ الدفع
         payment.ApplicationUserId = order.ApplicationUserId; // تعيين CustomerID من الطلب
 
-        await _unitOfWork.PaymentRepository.AddAsync(payment);
-        _unitOfWork.SaveAsync();
+        await _unitOfWork.PaymentRepository.InsertAsync(payment);
+        await _unitOfWork.SaveAsync(); // تأكد من استخدام SaveAsync هنا
 
-        return Ok(_mapper.Map<PaymentDto>(payment));
+        return Ok(_mapper.Map<PaymentDto>(payment)); // الرجوع بالدفعة
     }
 
     // جلب جميع المدفوعات
@@ -57,7 +53,7 @@ public class PaymentController : ControllerBase
     [HttpGet("{id}")]
     public async Task<IActionResult> GetPaymentById(int id)
     {
-        var payment = await _unitOfWork.PaymentRepository.GetByIdAsync(id);
+        var payment = await _unitOfWork.PaymentRepository.GetPaymentByIdAsync(id);
         if (payment == null)
             return NotFound();
 
@@ -68,11 +64,11 @@ public class PaymentController : ControllerBase
     [HttpPost("process/{id}")]
     public async Task<IActionResult> ProcessPayment(int id)
     {
-        var payment = await _unitOfWork.PaymentRepository.GetByIdAsync(id);
+        var payment = await _unitOfWork.PaymentRepository.GetPaymentByIdAsync(id);
         if (payment == null)
             return NotFound();
 
-        var order = await _unitOfWork.orderRepo.GetByIdAsync(payment.OrderID);
+        var order = await _unitOfWork.OrderRepository.GetByIdAsync(payment.OrderID);
         if (order == null)
             return NotFound("Order not found.");
 
@@ -85,8 +81,8 @@ public class PaymentController : ControllerBase
 
             // تحديث حالة الدفع إلى "Completed"
             payment.PaymentStatus = "Completed";
-            _unitOfWork.PaymentRepository.UpdateAsync(payment);
-            _unitOfWork.SaveAsync();
+            _unitOfWork.PaymentRepository.Update(payment);
+            await _unitOfWork.SaveAsync(); // تأكد من استخدام SaveAsync هنا
 
             // تسجيل المعاملة في قاعدة البيانات
             var transaction = new Transaction
@@ -99,7 +95,7 @@ public class PaymentController : ControllerBase
             };
 
             await _unitOfWork.TransactionRepository.InsertAsync(transaction);
-            _unitOfWork.SaveAsync();
+            await _unitOfWork.SaveAsync(); // تأكد من استخدام SaveAsync هنا
 
             return Ok(new { RedirectUrl = paymentUrl });
         }
@@ -116,7 +112,7 @@ public class PaymentController : ControllerBase
             };
 
             await _unitOfWork.TransactionRepository.InsertAsync(failedTransaction);
-            _unitOfWork.SaveAsync();
+            await _unitOfWork.SaveAsync(); // تأكد من استخدام SaveAsync هنا
 
             return StatusCode(500, new { message = "Payment processing failed", error = ex.Message });
         }

@@ -1,11 +1,13 @@
 ﻿using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
+using Org.BouncyCastle.Asn1;
 using project.Interfaces;
 using project.Models;
 
 public class PaymentRepository : IPaymentRepository
 {
     private readonly AmazonCloneDBContext _context;
+    private readonly DbSet<Payment> _dbSet;
 
     public PaymentRepository(AmazonCloneDBContext context)
     {
@@ -42,17 +44,16 @@ public class PaymentRepository : IPaymentRepository
         _context.Payments.Update(payment);
         return await _context.SaveChangesAsync() > 0;
     }
-
-    public Task<List<Payment>> GetAllAsync()
+    public async Task InsertAsync(Payment entity)
     {
-        throw new NotImplementedException();
+        await _context.AddAsync(entity);
     }
+    
 
-    public Task<List<Payment>> GetAllAsync(params Expression<Func<Payment, object>>[] includes)
+    public async Task<List<Payment>> GetAllAsync(params Expression<Func<Payment, object>>[] includes)
     {
-        throw new NotImplementedException();
+        return await _context.Set<Payment>().ToListAsync();
     }
-
     public Task<Payment> GetByIdAsync(int id)
     {
         throw new NotImplementedException();
@@ -71,5 +72,26 @@ public class PaymentRepository : IPaymentRepository
     public Task DeleteAsync(int id)
     {
         throw new NotImplementedException();
+    }
+    public void Update(Payment entity)
+    {
+        _context.Set<Payment>().Attach(entity);
+        _context.Entry(entity).State = Microsoft.EntityFrameworkCore.EntityState.Modified;
+    }
+
+    async Task IPaymentRepository.Update(Payment entity)
+    {
+        _context.Set<Payment>().Attach(entity);
+        _context.Entry(entity).State = Microsoft.EntityFrameworkCore.EntityState.Modified;
+    }
+
+    public async Task<List<Payment>> GetAllAsync()
+    {
+        return await _context.Payments.ToListAsync();
+    }
+
+    async public Task Save()
+    {
+        _context.SaveChanges();
     }
 }
