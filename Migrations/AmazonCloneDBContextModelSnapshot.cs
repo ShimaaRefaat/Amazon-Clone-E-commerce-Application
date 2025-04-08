@@ -28,9 +28,7 @@ namespace project.Migrations
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
-                        .HasColumnType("nvarchar(450)")
                         .HasColumnType("nvarchar(450)");
-
 
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
@@ -276,9 +274,9 @@ namespace project.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("CartID")
-                        .HasName("PK_Cart");
+                        .HasName("PK__Cart__51BCD79772BA4028");
 
-                    b.HasIndex("ApplicationUserId");
+                    b.HasIndex(new[] { "ApplicationUserId" }, "IX_Cart_ApplicationUserId");
 
                     b.ToTable("Cart");
                 });
@@ -298,20 +296,20 @@ namespace project.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
-                    b.Property<decimal>("Price")
+                    b.Property<decimal?>("Price")
                         .HasColumnType("decimal(10, 2)");
 
-                    b.Property<int>("ProductID")
+                    b.Property<int?>("ProductID")
                         .HasColumnType("int");
 
-                    b.Property<int>("Quantity")
+                    b.Property<int?>("Quantity")
                         .HasColumnType("int");
 
                     b.HasKey("CartItemID");
 
-                    b.HasIndex("CartID");
+                    b.HasIndex(new[] { "CartID" }, "IX_CartItem_CartID");
 
-                    b.HasIndex("ProductID");
+                    b.HasIndex(new[] { "ProductID" }, "IX_CartItem_ProductID");
 
                     b.ToTable("CartItem");
                 });
@@ -331,18 +329,17 @@ namespace project.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
+                    b.Property<string>("CategoryName")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Name")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)")
-                        .HasColumnName("CategoryName");
 
                     b.HasKey("CategoryID")
                         .HasName("PK_Catogery");
 
-                    b.HasIndex("ApplicationUserId");
+                    b.HasIndex(new[] { "ApplicationUserId" }, "IX_Category_ApplicationUserId");
 
                     b.ToTable("Category");
                 });
@@ -398,7 +395,7 @@ namespace project.Migrations
 
                     b.HasKey("LoginID");
 
-                    b.HasIndex("ApplicationUserId");
+                    b.HasIndex(new[] { "ApplicationUserId" }, "IX_LoginsLogs_ApplicationUserId");
 
                     b.ToTable("LoginsLogs");
                 });
@@ -431,7 +428,7 @@ namespace project.Migrations
                     b.HasKey("NotificationID")
                         .HasName("PK_Notfications");
 
-                    b.HasIndex("ApplicationUserId");
+                    b.HasIndex(new[] { "ApplicationUserId" }, "IX_Notifications_ApplicationUserId");
 
                     b.ToTable("Notifications");
                 });
@@ -459,7 +456,7 @@ namespace project.Migrations
 
                     b.HasKey("OrderID");
 
-                    b.HasIndex("ApplicationUserId");
+                    b.HasIndex(new[] { "ApplicationUserId" }, "IX_Orders_ApplicationUserId");
 
                     b.ToTable("Orders");
                 });
@@ -487,9 +484,9 @@ namespace project.Migrations
                     b.HasKey("OrderitemId")
                         .HasName("PK_Orderitem");
 
-                    b.HasIndex("OrderID");
+                    b.HasIndex(new[] { "OrderID" }, "IX_OrderItem_OrderID");
 
-                    b.HasIndex("ProductID");
+                    b.HasIndex(new[] { "ProductID" }, "IX_OrderItem_ProductID");
 
                     b.ToTable("OrderItem");
                 });
@@ -503,9 +500,10 @@ namespace project.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PaymentId"));
 
                     b.Property<string>("ApplicationUserId")
+                        .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<int?>("OrderID")
+                    b.Property<int>("OrderID")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("PaymentDate")
@@ -519,17 +517,12 @@ namespace project.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.Property<int?>("TransactionID")
-                        .HasColumnType("int");
-
                     b.HasKey("PaymentId")
                         .HasName("PK_PaymentDate");
 
-                    b.HasIndex("ApplicationUserId");
+                    b.HasIndex(new[] { "ApplicationUserId" }, "IX_Payments_ApplicationUserId");
 
-                    b.HasIndex("OrderID");
-
-                    b.HasIndex("TransactionID");
+                    b.HasIndex(new[] { "OrderID" }, "IX_Payments_OrderID");
 
                     b.ToTable("Payments");
                 });
@@ -577,31 +570,17 @@ namespace project.Migrations
                     b.Property<int?>("sub_categoryID")
                         .HasColumnType("int");
 
-                    b.Property<int?>("sub_categoryID")
-                        .HasColumnType("int");
-
                     b.HasKey("ProductID");
 
-                    b.HasIndex("ApplicationUserId");
+                    b.HasIndex(new[] { "ApplicationUserId" }, "IX_Product_ApplicationUserId");
 
-                    b.HasIndex("CategoryID");
+                    b.HasIndex(new[] { "CategoryID" }, "IX_Product_CategoryID");
 
-                    b.HasIndex("DealID");
+                    b.HasIndex(new[] { "DealID" }, "IX_Product_DealID");
 
-                    b.HasIndex("sub_categoryID");
-
-
-                    b.HasIndex("sub_categoryID");
+                    b.HasIndex(new[] { "sub_categoryID" }, "IX_Product_sub_categoryID");
 
                     b.ToTable("Product");
-
-                    b.ToTable("Product", null, t =>
-                        {
-                            t.HasTrigger("trg_DeleteCartItem");
-                        });
-
-                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
-
                 });
 
             modelBuilder.Entity("project.Models.ProductImage", b =>
@@ -623,7 +602,7 @@ namespace project.Migrations
 
                     b.HasKey("ImageID");
 
-                    b.HasIndex("ProductID");
+                    b.HasIndex(new[] { "ProductID" }, "IX_ProductImages_ProductID");
 
                     b.ToTable("ProductImages");
                 });
@@ -654,9 +633,9 @@ namespace project.Migrations
 
                     b.HasKey("ReviewID");
 
-                    b.HasIndex("ApplicationUserId");
+                    b.HasIndex(new[] { "ApplicationUserId" }, "IX_Review_ApplicationUserId");
 
-                    b.HasIndex("ProductID");
+                    b.HasIndex(new[] { "ProductID" }, "IX_Review_ProductID");
 
                     b.ToTable("Review");
                 });
@@ -688,7 +667,7 @@ namespace project.Migrations
 
                     b.HasKey("ShippingID");
 
-                    b.HasIndex("OrderID");
+                    b.HasIndex(new[] { "OrderID" }, "IX_Shipping_OrderID");
 
                     b.ToTable("Shipping");
                 });
@@ -704,15 +683,14 @@ namespace project.Migrations
                     b.Property<int>("CategoryID")
                         .HasColumnType("int");
 
-                    b.Property<string>("Name")
+                    b.Property<string>("title")
                         .IsRequired()
                         .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)")
-                        .HasColumnName("title");
+                        .HasColumnType("nvarchar(50)");
 
                     b.HasKey("sub_categoryID");
 
-                    b.HasIndex("CategoryID");
+                    b.HasIndex(new[] { "CategoryID" }, "IX_SubCategories_CategoryID");
 
                     b.ToTable("SubCategories");
                 });
@@ -731,12 +709,21 @@ namespace project.Migrations
                     b.Property<int?>("OrderID")
                         .HasColumnType("int");
 
-                    b.Property<string>("TransactionDate")
+                    b.Property<int>("PaymentID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("TransactionDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("TransactionState")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("TransactionId");
 
-                    b.HasIndex("OrderID");
+                    b.HasIndex("PaymentID");
+
+                    b.HasIndex(new[] { "OrderID" }, "IX_Transaction_OrderID");
 
                     b.ToTable("Transaction");
                 });
@@ -761,9 +748,9 @@ namespace project.Migrations
 
                     b.HasKey("WishlistItemID");
 
-                    b.HasIndex("ProductID");
+                    b.HasIndex(new[] { "ProductID" }, "IX_Wishlisttem_ProductID");
 
-                    b.HasIndex("WishlistID");
+                    b.HasIndex(new[] { "WishlistID" }, "IX_Wishlisttem_WishlistID");
 
                     b.ToTable("Wishlisttem");
                 });
@@ -771,7 +758,6 @@ namespace project.Migrations
             modelBuilder.Entity("project.Models.product_Attribute", b =>
                 {
                     b.Property<int>("ProductID")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
                     b.Property<int>("AttributeID")
@@ -783,7 +769,7 @@ namespace project.Migrations
 
                     b.HasKey("ProductID", "AttributeID");
 
-                    b.HasIndex("AttributeID");
+                    b.HasIndex(new[] { "AttributeID" }, "IX_product_Attributes_AttributeID");
 
                     b.ToTable("product_Attributes");
                 });
@@ -801,7 +787,7 @@ namespace project.Migrations
 
                     b.HasKey("wishlistID");
 
-                    b.HasIndex("ApplicationUserId");
+                    b.HasIndex(new[] { "ApplicationUserId" }, "IX_wishlist_ApplicationUserId");
 
                     b.ToTable("wishlist");
                 });
@@ -862,6 +848,7 @@ namespace project.Migrations
                     b.HasOne("project.Models.ApplicationUser", "ApplicationUser")
                         .WithMany("Carts")
                         .HasForeignKey("ApplicationUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .HasConstraintName("FK_Cart_Customer");
 
                     b.Navigation("ApplicationUser");
@@ -873,13 +860,12 @@ namespace project.Migrations
                         .WithMany("CartItems")
                         .HasForeignKey("CartID")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasConstraintName("FK_CartItem_Cart");
 
                     b.HasOne("project.Models.Product", "Product")
-                        .WithMany()
+                        .WithMany("CartItems")
                         .HasForeignKey("ProductID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasConstraintName("FK_CartItem_Product");
 
                     b.Navigation("Cart");
 
@@ -948,23 +934,18 @@ namespace project.Migrations
                     b.HasOne("project.Models.ApplicationUser", "ApplicationUser")
                         .WithMany("Payments")
                         .HasForeignKey("ApplicationUserId")
+                        .IsRequired()
                         .HasConstraintName("FK_Payments_Customer");
 
                     b.HasOne("project.Models.Order", "Order")
                         .WithMany("Payments")
                         .HasForeignKey("OrderID")
+                        .IsRequired()
                         .HasConstraintName("FK_Payments_Orders");
-
-                    b.HasOne("project.Models.Transaction", "Transaction")
-                        .WithMany("Payments")
-                        .HasForeignKey("TransactionID")
-                        .HasConstraintName("FK_Payments_Transaction");
 
                     b.Navigation("ApplicationUser");
 
                     b.Navigation("Order");
-
-                    b.Navigation("Transaction");
                 });
 
             modelBuilder.Entity("project.Models.Product", b =>
@@ -990,11 +971,6 @@ namespace project.Migrations
                         .HasConstraintName("FK_Product_subcategory");
 
                     b.Navigation("ApplicationUser");
-
-                    b.HasOne("project.Models.SubCategory", "sub_category")
-                        .WithMany("Products")
-                        .HasForeignKey("sub_categoryID")
-                        .HasConstraintName("FK_Product_subcategory");
 
                     b.Navigation("Category");
 
@@ -1058,7 +1034,15 @@ namespace project.Migrations
                         .HasForeignKey("OrderID")
                         .HasConstraintName("FK_Transaction_Orders");
 
+                    b.HasOne("project.Models.Payment", "Payment")
+                        .WithMany("Transactions")
+                        .HasForeignKey("PaymentID")
+                        .IsRequired()
+                        .HasConstraintName("FK_Transaction_Payments");
+
                     b.Navigation("Order");
+
+                    b.Navigation("Payment");
                 });
 
             modelBuilder.Entity("project.Models.Wishlisttem", b =>
@@ -1084,13 +1068,13 @@ namespace project.Migrations
                         .WithMany("product_Attributes")
                         .HasForeignKey("AttributeID")
                         .IsRequired()
-                        .HasConstraintName("FK_Product_Attributes_Attributes");
+                        .HasConstraintName("FK_product_Attributes_Attributes");
 
                     b.HasOne("project.Models.Product", "Product")
                         .WithMany("product_Attributes")
                         .HasForeignKey("ProductID")
                         .IsRequired()
-                        .HasConstraintName("FK_Product_Attributes_Products");
+                        .HasConstraintName("FK_product_Attributes_Product");
 
                     b.Navigation("Attribute");
 
@@ -1161,8 +1145,15 @@ namespace project.Migrations
                     b.Navigation("Transactions");
                 });
 
+            modelBuilder.Entity("project.Models.Payment", b =>
+                {
+                    b.Navigation("Transactions");
+                });
+
             modelBuilder.Entity("project.Models.Product", b =>
                 {
+                    b.Navigation("CartItems");
+
                     b.Navigation("OrderItems");
 
                     b.Navigation("ProductImages");
@@ -1177,11 +1168,6 @@ namespace project.Migrations
             modelBuilder.Entity("project.Models.SubCategory", b =>
                 {
                     b.Navigation("Products");
-                });
-
-            modelBuilder.Entity("project.Models.Transaction", b =>
-                {
-                    b.Navigation("Payments");
                 });
 
             modelBuilder.Entity("project.Models.wishlist", b =>

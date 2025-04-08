@@ -9,15 +9,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace project.Models;
 
-[Table("ApplicationUser")]
-[Index("NormalizedEmail", Name = "EmailIndex")]
+//[Table("Customer")]
 public partial class ApplicationUser : IdentityUser
 {
-    [Key]
-    public string Id { get; set; }
 
     [StringLength(50)]
     public string Name { get; set; }
+
 
     [StringLength(50)]
     public string Street { get; set; }
@@ -27,55 +25,21 @@ public partial class ApplicationUser : IdentityUser
 
     public int? ManagBy { get; set; }
 
-    [StringLength(256)]
-    public string UserName { get; set; }
-
-    [StringLength(256)]
-    public string NormalizedUserName { get; set; }
-
-    [StringLength(256)]
-    public string Email { get; set; }
-
-    [StringLength(256)]
-    public string NormalizedEmail { get; set; }
-
-    public bool EmailConfirmed { get; set; }
-
-    public string PasswordHash { get; set; }
-
-    public string SecurityStamp { get; set; }
-
-    public string ConcurrencyStamp { get; set; }
-
-    public string PhoneNumber { get; set; }
-
-    public bool PhoneNumberConfirmed { get; set; }
-
-    public bool TwoFactorEnabled { get; set; }
-
-    public DateTimeOffset? LockoutEnd { get; set; }
-
-    public bool LockoutEnabled { get; set; }
-
-    public int AccessFailedCount { get; set; }
-
-    [InverseProperty("User")]
-    public virtual ICollection<AspNetUserClaim> AspNetUserClaims { get; set; } = new List<AspNetUserClaim>();
-
-    [InverseProperty("User")]
-    public virtual ICollection<AspNetUserLogin> AspNetUserLogins { get; set; } = new List<AspNetUserLogin>();
-
-    [InverseProperty("User")]
-    public virtual ICollection<AspNetUserToken> AspNetUserTokens { get; set; } = new List<AspNetUserToken>();
+    //[Required]
+    //[StringLength(50)]
+    //public string username { get; set; }
 
     [InverseProperty("ApplicationUser")]
     public virtual ICollection<Cart> Carts { get; set; } = new List<Cart>();
 
     [InverseProperty("ApplicationUser")]
-    public virtual ICollection<Category> Categories { get; set; } = new List<Category>();
+    public virtual ICollection<LoginsLog> LoginsLogs { get; set; } = new List<LoginsLog>();
 
     [InverseProperty("ApplicationUser")]
-    public virtual ICollection<LoginsLog> LoginsLogs { get; set; } = new List<LoginsLog>();
+    public virtual ICollection<Product> Products { get; set; }
+
+    [InverseProperty("ApplicationUser")]
+    public virtual ICollection<Category> Categories { get; set; } = new List<Category>();
 
     [InverseProperty("ApplicationUser")]
     public virtual ICollection<Notification> Notifications { get; set; } = new List<Notification>();
@@ -87,15 +51,10 @@ public partial class ApplicationUser : IdentityUser
     public virtual ICollection<Payment> Payments { get; set; } = new List<Payment>();
 
     [InverseProperty("ApplicationUser")]
-    public virtual ICollection<Product> Products { get; set; } = new List<Product>();
-
-    [InverseProperty("ApplicationUser")]
     public virtual ICollection<Review> Reviews { get; set; } = new List<Review>();
 
     [InverseProperty("ApplicationUser")]
     public virtual ICollection<wishlist> wishlists { get; set; } = new List<wishlist>();
 
-    [ForeignKey("UserId")]
-    [InverseProperty("Users")]
-    public virtual ICollection<AspNetRole> Roles { get; set; } = new List<AspNetRole>();
+
 }

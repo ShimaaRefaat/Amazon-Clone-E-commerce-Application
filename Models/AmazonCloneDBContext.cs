@@ -2,13 +2,15 @@
 #nullable disable
 using System;
 using System.Collections.Generic;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace project.Models;
 
-public partial class AmazonCloneDBContext : DbContext
+public partial class AmazonCloneDBContext : IdentityDbContext<ApplicationUser>
 {
-    public AmazonCloneDBContext()
+    public AmazonCloneDBContext() : base()
     {
     }
 
@@ -18,17 +20,6 @@ public partial class AmazonCloneDBContext : DbContext
     }
 
     public virtual DbSet<ApplicationUser> ApplicationUsers { get; set; }
-
-    public virtual DbSet<AspNetRole> AspNetRoles { get; set; }
-
-    public virtual DbSet<AspNetRoleClaim> AspNetRoleClaims { get; set; }
-
-    public virtual DbSet<AspNetUserClaim> AspNetUserClaims { get; set; }
-
-    public virtual DbSet<AspNetUserLogin> AspNetUserLogins { get; set; }
-
-    public virtual DbSet<AspNetUserToken> AspNetUserTokens { get; set; }
-
     public virtual DbSet<Attribute> Attributes { get; set; }
 
     public virtual DbSet<Cart> Carts { get; set; }
@@ -36,6 +27,7 @@ public partial class AmazonCloneDBContext : DbContext
     public virtual DbSet<CartItem> CartItems { get; set; }
 
     public virtual DbSet<Category> Categories { get; set; }
+
 
     public virtual DbSet<Deal> Deals { get; set; }
 
@@ -55,6 +47,7 @@ public partial class AmazonCloneDBContext : DbContext
 
     public virtual DbSet<Review> Reviews { get; set; }
 
+
     public virtual DbSet<Shipping> Shippings { get; set; }
 
     public virtual DbSet<SubCategory> SubCategories { get; set; }
@@ -69,49 +62,31 @@ public partial class AmazonCloneDBContext : DbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer("Data Source=LAPTOP-2SL9KU4H\\SQLEXPRESS;Initial Catalog=AmazonDB;Integrated Security=True;Trust Server Certificate=True");
+                           => optionsBuilder.UseSqlServer("Data Source=.;Initial Catalog=AmazonDBLV;Integrated Security=True;Trust Server Certificate=True");
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.UseCollation("SQL_Latin1_General_CP1_CI_AS");
+        base.OnModelCreating(modelBuilder);
 
         modelBuilder.Entity<ApplicationUser>(entity =>
         {
             entity.ToTable("ApplicationUser", tb =>
-                {
-                    tb.HasTrigger("CreateCartForNewUser");
-                    tb.HasTrigger("CreateWishlistForNewUser");
-                });
+            {
+                tb.HasTrigger("CreateCartForNewCustomer");
+                tb.HasTrigger("CreateWishlistForNewCustomer");
+            });
 
-            entity.HasIndex(e => e.NormalizedUserName, "UserNameIndex")
-                .IsUnique()
-                .HasFilter("([NormalizedUserName] IS NOT NULL)");
-
-            entity.HasMany(d => d.Roles).WithMany(p => p.Users)
-                .UsingEntity<Dictionary<string, object>>(
-                    "AspNetUserRole",
-                    r => r.HasOne<AspNetRole>().WithMany().HasForeignKey("RoleId"),
-                    l => l.HasOne<ApplicationUser>().WithMany().HasForeignKey("UserId"),
-                    j =>
-                    {
-                        j.HasKey("UserId", "RoleId");
-                        j.ToTable("AspNetUserRoles");
-                        j.HasIndex(new[] { "RoleId" }, "IX_AspNetUserRoles_RoleId");
-                    });
-        });
-
-        modelBuilder.Entity<AspNetRole>(entity =>
-        {
-            entity.HasIndex(e => e.NormalizedName, "RoleNameIndex")
-                .IsUnique()
-                .HasFilter("([NormalizedName] IS NOT NULL)");
         });
 
         modelBuilder.Entity<Cart>(entity =>
         {
             entity.HasKey(e => e.CartID).HasName("PK__Cart__51BCD79772BA4028");
 
-            entity.HasOne(d => d.ApplicationUser).WithMany(p => p.Carts).HasConstraintName("FK_Cart_Customer");
+            entity.HasOne(d => d.ApplicationUser)
+                  .WithMany(p => p.Carts)
+                  .OnDelete(DeleteBehavior.Cascade)
+                  .HasConstraintName("FK_Cart_Customer");
         });
 
         modelBuilder.Entity<CartItem>(entity =>

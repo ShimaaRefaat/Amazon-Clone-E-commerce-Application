@@ -27,16 +27,26 @@ namespace project.Controllers
             mapper = _mapper;
             repository = _repository;
         }
+
         [HttpGet("GetAllProducts")]
+        public async Task<List<ReadProductDTO>> GetAllProducts()
+        {
+            var products = await unit.ProductRepository.GetAllAsync(x => x.ProductImages, x => x.Reviews, x => x.product_Attributes);
+           
+            var productDTOs = mapper.Map<List<ReadProductDTO>>(products).ToList();
+            return (productDTOs);
+
+
+        }
+
+        [HttpGet("GetAllProductsPagination")]
         public async Task<List<ReadProductDTO>> GetAllProducts(int page, int pageSize)
         {
             var products = await unit.ProductRepository.GetAllAsync(x => x.ProductImages, x => x.Reviews, x => x.product_Attributes);
             var totalCount = products.Count();
             int totalPages = (int)Math.Ceiling((decimal)totalCount / pageSize);
-            //var productDTOs = mapper.Map<List<ReadProductDTO>>(unit.ProductRepository.GetAllAsync(x=>x.Category)).Skip((page-1)*pageSize).Take(pageSize).ToList();
+          
             var productDTOs = mapper.Map<List<ReadProductDTO>>(products).Skip((page - 1) * pageSize).Take(pageSize).ToList();
-
-            //return Ok(productDTOs);
             return (productDTOs);
 
 
@@ -73,6 +83,15 @@ namespace project.Controllers
         public async Task<IActionResult> GetBySubCategory(string subCategory)
         {
             List<Product> products = await repository.GetBySubCategoryAsync(subCategory);
+            if (products == null) return NotFound();
+            List<ReadProductDTO> productDTO = mapper.Map<List<ReadProductDTO>>(products);
+            return Ok(productDTO);
+        }
+
+        [HttpGet("GetByCategory/{categoryName}")]
+        public async Task<IActionResult> GetByCategory(string categoryName)
+        {
+            List<Product> products = await repository.GetByCategoryAsync(categoryName);
             if (products == null) return NotFound();
             List<ReadProductDTO> productDTO = mapper.Map<List<ReadProductDTO>>(products);
             return Ok(productDTO);

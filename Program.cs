@@ -25,7 +25,20 @@ namespace project
             builder.Services.AddDbContext<AmazonCloneDBContext>(options =>
                 options.UseLazyLoadingProxies().UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-            
+
+            //cors
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowSpecificOrigin", policy =>
+                {
+                    policy.WithOrigins("http://localhost:4200")
+                          .AllowAnyMethod()
+                          .AllowAnyHeader();
+                });
+            });
+            //end cors
+
+
             builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
                   .AddEntityFrameworkStores<AmazonCloneDBContext>()
                   .AddDefaultTokenProviders();
@@ -46,7 +59,7 @@ namespace project
                     ValidAudience = builder.Configuration["JWT:AudianceIP"],
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["JWT:SecretKey"]))
                 };
-
+               
             });
 
             builder.Services.AddAuthorization();
@@ -99,6 +112,7 @@ namespace project
 
             }
 
+            app.UseCors("AllowSpecificOrigin");
             app.UseHttpsRedirection();
 
             app.UseAuthentication();

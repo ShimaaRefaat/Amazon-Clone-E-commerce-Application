@@ -86,7 +86,7 @@ namespace project.Controllers
             
         }
 
-        [HttpDelete("DeleteUser/{email }")]
+        [HttpDelete]
         public async Task<IActionResult> DeleteUser(string email)
         {
        
