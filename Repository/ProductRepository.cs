@@ -33,5 +33,11 @@ namespace project.Repository
             List<Product> products = await amazon.Products.Where(x => x.sub_category.title.Contains(subcategory)).ToListAsync();
             return products;
         }
+
+        public async Task<List<Product>> GetByCategoryAsync(string category)
+        {
+            List<Product> products = await amazon.Products.Where(x => x.Category.CategoryName.Contains(category)).ToListAsync();
+            return products;
+        }
     }
 }
