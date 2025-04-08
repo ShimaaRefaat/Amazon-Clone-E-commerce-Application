@@ -2,8 +2,8 @@
 {
     public class AddSubCategoryDTO
     {
-        public string title { get; set; }
+        public string Title { get; set; }
         public int CategoryId { get; set; }
-        public string categoryName { get; set; }
+        public string CategoryName { get; set; }
     }
 }

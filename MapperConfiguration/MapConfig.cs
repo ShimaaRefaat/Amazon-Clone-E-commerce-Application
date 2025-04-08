@@ -39,7 +39,7 @@ namespace project.MapperConfiguration
 
          
 
-            CreateMap<SubCategory, AddSubCategoryDTO>().AfterMap((src,dest) => { src.Category.CategoryName = dest.categoryName; }).ReverseMap();
+            CreateMap<SubCategory, AddSubCategoryDTO>().AfterMap((src,dest) => { src.Category.CategoryName = dest.CategoryName; }).ReverseMap();
             CreateMap<SubCategory, UpdateSubCategoryDTO>().ReverseMap();
 
             CreateMap<Cart, CartDto>()
