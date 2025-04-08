@@ -10,7 +10,6 @@ namespace project.UnitOfWorks
 
         private readonly AmazonCloneDBContext amazon;
         private GenericRepository<Category> categoryRepo;
-        private GenericRepository<Payment> paymentRepo;
         private GenericRepository<Transaction> transactionRepo;
         private GenericRepository<Cart> cartRepository;
         private IWishlistRepository wishlistRepo;

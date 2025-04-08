@@ -8,7 +8,11 @@ namespace project.Interfaces
         Task<IEnumerable<Payment>> GetPaymentsAsync();
         Task<Payment> GetPaymentByIdAsync(int id);
         Task<bool> ProcessPaymentAsync(Payment payment);
-        
+        Task InsertAsync(Payment payment);
+        Task Update(Payment payment);
+        Task Save();
+
+
     }
 
 }
