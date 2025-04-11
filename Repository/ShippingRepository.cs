@@ -29,6 +29,73 @@ public class ShippingRepository : IShippingRepository
             }).ToListAsync();
     }
 
+    public async Task<ShippingDTO> CreateOrUpdateShippingAsync(CreateShippingDTO shippingDto)
+    {
+        var existingShipping = await _context.Shippings
+            .FirstOrDefaultAsync(s => s.OrderID == shippingDto.OrderID);
+
+        if (existingShipping != null)
+        {
+            // Update
+            existingShipping.ShippingAddress = shippingDto.ShippingAddress;
+            existingShipping.ShippingDate = shippingDto.ShippingDate;
+            existingShipping.TrackingNumber = shippingDto.TrackingNumber;
+            existingShipping.ShippingStatus = shippingDto.ShippingStatus;
+
+            await _context.SaveChangesAsync();
+            return new ShippingDTO
+            {
+                ShippingID = existingShipping.ShippingID,
+                ShippingAddress = existingShipping.ShippingAddress,
+                ShippingDate = existingShipping.ShippingDate,
+                TrackingNumber = existingShipping.TrackingNumber,
+                ShippingStatus = existingShipping.ShippingStatus,
+                OrderID = existingShipping.OrderID
+            };
+        }
+
+        // Insert
+        var newShipping = new Shipping
+        {
+            ShippingAddress = shippingDto.ShippingAddress,
+            ShippingDate = shippingDto.ShippingDate,
+            TrackingNumber = shippingDto.TrackingNumber,
+            ShippingStatus = shippingDto.ShippingStatus,
+            OrderID = shippingDto.OrderID
+        };
+
+        _context.Shippings.Add(newShipping);
+        await _context.SaveChangesAsync();
+
+        return new ShippingDTO
+        {
+            ShippingID = newShipping.ShippingID,
+            ShippingAddress = newShipping.ShippingAddress,
+            ShippingDate = newShipping.ShippingDate,
+            TrackingNumber = newShipping.TrackingNumber,
+            ShippingStatus = newShipping.ShippingStatus,
+            OrderID = newShipping.OrderID
+        };
+    }
+
+    public async Task<ShippingDTO> GetShippingByOrderIdAsync(int orderId)
+    {
+        var shipping = await _context.Shippings
+            .FirstOrDefaultAsync(s => s.OrderID == orderId);
+
+        if (shipping == null) return null;
+
+        return new ShippingDTO
+        {
+            ShippingID = shipping.ShippingID,
+            ShippingAddress = shipping.ShippingAddress,
+            ShippingDate = shipping.ShippingDate,
+            TrackingNumber = shipping.TrackingNumber,
+            ShippingStatus = shipping.ShippingStatus,
+            OrderID = shipping.OrderID
+        };
+    }
+
     public async Task<ShippingDTO> GetShippingByIdAsync(int id)
     {
         var shipping = await _context.Shippings.FindAsync(id);

@@ -10,6 +10,8 @@ namespace project.Interfaces
         Task<bool> ProcessPaymentAsync(Payment payment);
         Task InsertAsync(Payment payment);
         Task Update(Payment payment);
+        Task<Payment?> GetPaymentByOrderIdAsync(int orderId);
+
         Task Save();
 
 
