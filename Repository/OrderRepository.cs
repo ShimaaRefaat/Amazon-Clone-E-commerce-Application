@@ -123,5 +123,15 @@ namespace project.Repository
             // Save changes
             await amazon.SaveChangesAsync();
         }
+
+
+        public async Task<Order> GetCurrentOrderAsync(string customerId)
+        {
+            return await amazon.Orders
+                .Where(o => o.ApplicationUserId == customerId && o.OrderStatus == "Pending")
+                .OrderByDescending(o => o.OrderDate)
+                .FirstOrDefaultAsync();
+        }
+
     }
 }

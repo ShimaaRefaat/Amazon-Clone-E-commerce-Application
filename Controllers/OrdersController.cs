@@ -101,5 +101,17 @@ namespace project.Controllers
                 return StatusCode(500, new { message = "An error occurred while placing the order.", error = ex.Message });
             }
         }
+
+
+        [HttpGet("current/{customerId}")]
+        public async Task<IActionResult> GetCurrentOrder(string customerId)
+        {
+            var order = await _repository.GetCurrentOrderAsync(customerId);
+            if (order == null)
+                return NotFound(new { message = "No current order found." });
+
+            var orderDto = _mapper.Map<OrderDto>(order);
+            return Ok(orderDto);
+        }
     }
 }
