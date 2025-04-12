@@ -31,6 +31,11 @@ public class PaymentRepository : IPaymentRepository
     {
         return await _context.Payments.ToListAsync();
     }
+    public async Task<Payment?> GetPaymentByOrderIdAsync(int orderId)
+    {
+        return await _context.Payments
+            .FirstOrDefaultAsync(p => p.OrderID == orderId);
+    }
 
     public async Task<Payment> GetPaymentByIdAsync(int id)
     {
@@ -48,7 +53,7 @@ public class PaymentRepository : IPaymentRepository
     {
         await _context.AddAsync(entity);
     }
-    
+
 
     public async Task<List<Payment>> GetAllAsync(params Expression<Func<Payment, object>>[] includes)
     {

@@ -27,7 +27,8 @@ public class PaymentController : ControllerBase
         // جلب الطلب باستخدام OrderID
         var order = await _unitOfWork.OrderRepository.GetByIdAsync(paymentDto.OrderID);
         if (order == null)
-            return NotFound("Order not found.");
+            return NotFound(new { message = "Order not found." });
+
 
         // إنشاء دفعة جديدة
         var payment = _mapper.Map<Payment>(paymentDto);
@@ -48,7 +49,25 @@ public class PaymentController : ControllerBase
         var payments = await _unitOfWork.PaymentRepository.GetAllAsync();
         return Ok(_mapper.Map<IEnumerable<PaymentDto>>(payments));
     }
+    [HttpPut("{id}")]
+    public async Task<IActionResult> UpdatePayment(int id, [FromBody] UpdatePaymentDto paymentDto)
+    {
+        if (id != paymentDto.PaymentId)
+            return BadRequest(new { message = "Payment ID mismatch." });
 
+        var payment = await _unitOfWork.PaymentRepository.GetPaymentByIdAsync(id);
+        if (payment == null)
+            return NotFound(new { message = "Payment not found." });
+
+        // تحديث القيم
+        payment.PaymentStatus = paymentDto.PaymentStatus ?? payment.PaymentStatus;
+        payment.PaymentDate = paymentDto.PaymentDate ?? payment.PaymentDate;
+
+        _unitOfWork.PaymentRepository.Update(payment);
+        await _unitOfWork.SaveAsync();
+
+        return Ok(_mapper.Map<PaymentDto>(payment));
+    }
     // جلب دفعة حسب الـ ID
     [HttpGet("{id}")]
     public async Task<IActionResult> GetPaymentById(int id)
@@ -77,7 +96,7 @@ public class PaymentController : ControllerBase
         try
         {
             // إنشاء معاملة الدفع على PayPal
-            var paymentUrl = await _payPalService.CreatePayPalPayment(totalAmount, "USD", "https://yourapp.com/success", "https://yourapp.com/cancel");
+            var paymentUrl = await _payPalService.CreatePayPalPayment(totalAmount, "USD", "http://localhost:4200/thank-you", "https://yourapp.com/cancel");
 
             // تحديث حالة الدفع إلى "Completed"
             payment.PaymentStatus = "Completed";
@@ -117,4 +136,16 @@ public class PaymentController : ControllerBase
             return StatusCode(500, new { message = "Payment processing failed", error = ex.Message });
         }
     }
+    // جلب دفعة باستخدام OrderID
+    [HttpGet("order/{orderId}")]
+    public async Task<IActionResult> GetPaymentByOrderId(int orderId)
+    {
+        var payment = await _unitOfWork.PaymentRepository.GetPaymentByOrderIdAsync(orderId);
+        if (payment == null)
+            return NotFound(new { message = "No payment found for this order." });
+
+        return Ok(_mapper.Map<PaymentDto>(payment));
+    }
+
+
 }
