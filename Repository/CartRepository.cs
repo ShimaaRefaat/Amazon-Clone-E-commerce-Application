@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using project.Interfaces;
 using project.Models;
 using System;
@@ -19,21 +20,31 @@ namespace project.Repository
                 .ThenInclude(i => i.Product)
                 .FirstOrDefaultAsync(c => c.ApplicationUserId == applicationUserId);
 
-            if (cart == null) return null;
+            if (cart == null)
+            {
+                // إنشاء عربة جديدة إذا لم توجد
+                cart = new Cart { ApplicationUserId = applicationUserId };
+                amazon.Carts.Add(cart);
+                await amazon.SaveChangesAsync();
+
+                // إعادة تحميل العربة مع العناصر
+                cart = await amazon.Carts
+                    .Include(c => c.CartItems)
+                    .ThenInclude(i => i.Product)
+                    .FirstOrDefaultAsync(c => c.ApplicationUserId == applicationUserId);
+            }
 
             bool changesMade = false;
 
-            foreach (var item in cart.CartItems.ToList()) // استخدام ToList() لتجنب التعديل أثناء التكرار
+            foreach (var item in cart.CartItems.ToList())
             {
                 if (item.Product.StockQuantity == 0)
                 {
-                    // حذف المنتج من العربة إذا نفد المخزون
                     amazon.CartItems.Remove(item);
                     changesMade = true;
                 }
                 else if (item.Quantity > item.Product.StockQuantity)
                 {
-                    // تقليل الكمية لتتناسب مع المخزون المتاح
                     item.Quantity = item.Product.StockQuantity;
                     amazon.Entry(item).State = EntityState.Modified;
                     changesMade = true;
@@ -51,19 +62,14 @@ namespace project.Repository
         public async Task AddToCartAsync(string applicationUserId, int productId)
         {
             var cart = await GetCartByUserIdAsync(applicationUserId);
-            if (cart == null)
-            {
-                throw new Exception("Cart not found. Make sure the user exists and the trigger is working.");
-            }
-
             var product = await amazon.Products.FindAsync(productId);
+
             if (product == null)
             {
                 throw new ArgumentException("Product not found.", nameof(productId));
             }
 
-            var existingItem = await amazon.CartItems
-                .FirstOrDefaultAsync(i => i.ProductID == productId && i.CartID == cart.CartID);
+            var existingItem = cart.CartItems.FirstOrDefault(i => i.ProductID == productId);
 
             if (existingItem != null)
             {
@@ -71,7 +77,6 @@ namespace project.Repository
                 {
                     throw new Exception("Out of stock. You cannot add more than the available stock.");
                 }
-
                 existingItem.Quantity += 1;
                 amazon.Entry(existingItem).State = EntityState.Modified;
             }
@@ -99,20 +104,105 @@ namespace project.Repository
         public async Task RemoveFromCartAsync(string applicationUserId, int productId)
         {
             var cart = await GetCartByUserIdAsync(applicationUserId);
-            if (cart == null) return;
-
-            var item = await amazon.CartItems
-                .FirstOrDefaultAsync(i => i.ProductID == productId && i.CartID == cart.CartID);
+            var item = cart.CartItems.FirstOrDefault(i => i.ProductID == productId);
 
             if (item != null)
             {
+                amazon.CartItems.Remove(item);
+                await amazon.SaveChangesAsync();
+            }
+        }
+
+        public async Task IncreaseQuantityAsync(string applicationUserId, int productId)
+        {
+            var cart = await GetCartByUserIdAsync(applicationUserId);
+            var product = await amazon.Products.FindAsync(productId);
+
+            if (product == null)
+            {
+                throw new ArgumentException("Product not found.", nameof(productId));
+            }
+
+            var existingItem = cart.CartItems.FirstOrDefault(i => i.ProductID == productId);
+
+            if (existingItem == null)
+            {
+                throw new Exception("Product not found in cart.");
+            }
+
+            if (existingItem.Quantity + 1 > product.StockQuantity)
+            {
+                throw new Exception("Out of stock. You cannot add more than the available stock.");
+            }
+
+            existingItem.Quantity += 1;
+            amazon.Entry(existingItem).State = EntityState.Modified;
+            await amazon.SaveChangesAsync();
+        }
+
+        public async Task DecreaseQuantityAsync(string applicationUserId, int productId)
+        {
+            var cart = await GetCartByUserIdAsync(applicationUserId);
+            var item = cart.CartItems.FirstOrDefault(i => i.ProductID == productId);
+
+            if (item == null)
+            {
+                throw new Exception("Product not found in cart.");
+            }
+
+            if (item.Quantity > 1)
+            {
                 item.Quantity--;
-                if (item.Quantity <= 0)
+                amazon.Entry(item).State = EntityState.Modified;
+            }
+            else
+            {
+                amazon.CartItems.Remove(item);
+            }
+
+            await amazon.SaveChangesAsync();
+        }
+
+        public async Task MergeGuestCartWithUserCart(string guestCartId, string userId)
+        {
+            var guestCart = await amazon.Carts
+                .Include(c => c.CartItems)
+                .FirstOrDefaultAsync(c => c.CartID.ToString() == guestCartId);
+
+            if (guestCart == null) return;
+
+            var userCart = await GetCartByUserIdAsync(userId);
+
+            foreach (var guestItem in guestCart.CartItems.ToList())
+            {
+                var existingItem = userCart.CartItems.FirstOrDefault(i => i.ProductID == guestItem.ProductID);
+
+                if (existingItem != null)
                 {
-                    amazon.CartItems.Remove(item);
+                    // التحقق من عدم تجاوز الكمية المتاحة
+                    var product = await amazon.Products.FindAsync(guestItem.ProductID);
+                    if (product != null && existingItem.Quantity + guestItem.Quantity <= product.StockQuantity)
+                    {
+                        existingItem.Quantity += guestItem.Quantity;
+                        amazon.Entry(existingItem).State = EntityState.Modified;
+                    }
+                }
+                else
+                {
+                    // إضافة العنصر الجديد
+                    userCart.CartItems.Add(new CartItem
+                    {
+                        ProductID = guestItem.ProductID,
+                        Quantity = guestItem.Quantity,
+                        Price = guestItem.Price,
+                        ImgCover = guestItem.ImgCover,
+                        CartID = userCart.CartID
+                    });
                 }
             }
 
+            // حذف عربة الضيف
+            amazon.Carts.Remove(guestCart);
             await amazon.SaveChangesAsync();
         }
     }

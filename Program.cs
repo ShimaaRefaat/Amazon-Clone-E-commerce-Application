@@ -1,8 +1,6 @@
-﻿
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Identity.Client;
 using Microsoft.IdentityModel.Tokens;
 using project.Interfaces;
 using project.MapperConfiguration;
@@ -25,8 +23,7 @@ namespace project
             builder.Services.AddDbContext<AmazonCloneDBContext>(options =>
                 options.UseLazyLoadingProxies().UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-
-            //cors
+            // CORS configuration
             builder.Services.AddCors(options =>
             {
                 options.AddPolicy("AllowSpecificOrigin", policy =>
@@ -36,19 +33,20 @@ namespace project
                           .AllowAnyHeader();
                 });
             });
-            //end cors
 
-
+            // Add Identity
             builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
                   .AddEntityFrameworkStores<AmazonCloneDBContext>()
                   .AddDefaultTokenProviders();
 
-            //jwt
-            builder.Services.AddAuthentication(options =>{
+            // JWT Authentication
+            builder.Services.AddAuthentication(options =>
+            {
                 options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
                 options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
                 options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
-            }).AddJwtBearer( options => {
+            }).AddJwtBearer(options =>
+            {
                 options.SaveToken = true;
                 options.RequireHttpsMetadata = false;
                 options.TokenValidationParameters = new TokenValidationParameters
@@ -59,45 +57,35 @@ namespace project
                     ValidAudience = builder.Configuration["JWT:AudianceIP"],
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["JWT:SecretKey"]))
                 };
-               
             });
 
             builder.Services.AddAuthorization();
 
+            // Add AutoMapper configurations
             builder.Services.AddAutoMapper(typeof(MapConfig));
-
             builder.Services.AddAutoMapper(typeof(PaymentMapConfig));
-
             builder.Services.AddAutoMapper(typeof(WishlistMapConfig), typeof(OrderMapConfig));
 
-
-
+            // Add controllers and Swagger
             builder.Services.AddControllers();
-           
-
-
-            // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
+
+            // Add scoped services
             builder.Services.AddScoped<UnitOfWork>();
             builder.Services.AddScoped<CategoryRepository>();
             builder.Services.AddScoped<ProductRepository>();
             builder.Services.AddScoped<SubCategoryRepository>();
             builder.Services.AddScoped<EmailService>();
-
             builder.Services.AddScoped<PaymentRepository>();
             builder.Services.AddScoped<PayPalService>();
-            builder.Services.AddHttpClient(); 
-            builder.Services.AddScoped<PayPalService>();
+            builder.Services.AddHttpClient();
             builder.Services.AddScoped<ITransactionRepository, TransactionRepository>();
             builder.Services.AddScoped<IShippingRepository, ShippingRepository>();
-
             builder.Services.AddScoped<CartRepository>();
             builder.Services.AddScoped<ReviewRepository>();
             builder.Services.AddScoped<WishlistRepository>();
             builder.Services.AddScoped<OrderRepository>();
-
-
 
             var app = builder.Build();
 
@@ -109,7 +97,6 @@ namespace project
                 {
                     options.SwaggerEndpoint("/swagger/v1/swagger.json", "v1");
                 });
-
             }
 
             app.UseCors("AllowSpecificOrigin");
@@ -117,7 +104,6 @@ namespace project
 
             app.UseAuthentication();
             app.UseAuthorization();
-
 
             app.MapControllers();
 

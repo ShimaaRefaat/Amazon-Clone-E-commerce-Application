@@ -55,5 +55,35 @@ namespace project.Controllers
             await _repository.RemoveFromCartAsync(applicationUserId, productId);
             return Ok(new { message = "Product removed from cart" });
         }
+
+
+        [HttpPost("increase")]
+        public async Task<IActionResult> IncreaseQuantity(string applicationUserId, int productId)
+        {
+            try
+            {
+                await _repository.IncreaseQuantityAsync(applicationUserId, productId);
+                return Ok(new { message = "Quantity increased successfully." });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+        [HttpPost("decrease")]
+        public async Task<IActionResult> DecreaseQuantity(string applicationUserId, int productId)
+        {
+            try
+            {
+                await _repository.DecreaseQuantityAsync(applicationUserId, productId);
+                return Ok(new { message = "Quantity decreased successfully." });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
     }
 }
