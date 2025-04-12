@@ -10,7 +10,9 @@ namespace project.MapperConfiguration
         {
             // Mapping from Order to OrderDto
             CreateMap<Order, OrderDto>()
-                .ForMember(dest => dest.Items, opt => opt.MapFrom(src => src.OrderItems));
+.ForMember(dest => dest.OrderID, opt => opt.MapFrom(src => src.OrderID)) // Fix mapping for OrderID
+.ForMember(dest => dest.Items, opt => opt.MapFrom(src => src.OrderItems));
+
 
             // Reverse mapping from OrderDto to Order (ignore OrderID)
             CreateMap<OrderDto, Order>()
