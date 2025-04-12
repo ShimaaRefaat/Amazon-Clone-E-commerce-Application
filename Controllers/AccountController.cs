@@ -91,25 +91,18 @@ namespace project.Controllers
                 if (findDbUser == null || DBUser == null)
                     return BadRequest(new { message = "Invalid username, email, or password" });
 
-                //if (!findDbUser.EmailConfirmed)
-                //{
-                //    string token = await userManager.GenerateEmailConfirmationTokenAsync(findDbUser);
-                //    await SendEmail(findDbUser.Email, token, "active", "Active Email", "Please click on button to activate your email");
-                //    return BadRequest(new { message = "Please confirm your email. We've sent an activation link to your email." });
-                //}
-
                 if (DBUser != null)
                 {
                     bool passwordResult = await userManager.CheckPasswordAsync(DBUser, loginDTO.Password);
                     if (passwordResult)
                     {
                         List<Claim> userClaims = new List<Claim>
-                        {
-                            new Claim(ClaimTypes.NameIdentifier, DBUser.Id),
-                            new Claim(ClaimTypes.Name, DBUser.UserName),
-                            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-                            new Claim(JwtRegisteredClaimNames.Iat, DateTime.UtcNow.ToString())
-                        };
+                {
+                    new Claim(ClaimTypes.NameIdentifier, DBUser.Id),
+                    new Claim(ClaimTypes.Name, DBUser.UserName),
+                    new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+                    new Claim(JwtRegisteredClaimNames.Iat, DateTime.UtcNow.ToString())
+                };
 
                         IList<string> userRoles = await userManager.GetRolesAsync(DBUser);
                         foreach (var role in userRoles)
@@ -128,12 +121,14 @@ namespace project.Controllers
                             signingCredentials: signingCred
                         );
 
+                        // إضافة applicationUserId بشكل منفصل عن التوكن
                         return Ok(new
                         {
                             token = new JwtSecurityTokenHandler().WriteToken(mytoken),
                             expiration = DateTime.Now.AddHours(1),
                             userName = DBUser.UserName,
-                            email = DBUser.Email
+                            email = DBUser.Email,
+                            applicationUserId = DBUser.Id  // إضافة الـ UserId هنا
                         });
                     }
 
@@ -145,6 +140,7 @@ namespace project.Controllers
 
             return BadRequest(ModelState);
         }
+
 
         [HttpGet("Logout")]
         public async Task<IActionResult> LogOut()
