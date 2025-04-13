@@ -5,6 +5,8 @@
         public decimal? Rating { get; set; }
         public string ReviewText { get; set; }
         public DateTime? ReviewDate { get; set; }
-        public string UserName { get; set; } // ← الاسم الجديد الصحيح
+        public string UserName { get; set; }
+
+        public bool IsValidPurchaser { get; set; } 
     }
 }

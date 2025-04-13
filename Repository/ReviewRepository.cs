@@ -44,18 +44,29 @@ namespace project.Repository
             if (productId <= 0)
                 throw new ArgumentException("Product ID must be greater than zero.");
 
-            return await amazon.Reviews
+            // جلب المراجعات مع اسم المستخدم
+            var reviews = await amazon.Reviews
                 .Include(r => r.ApplicationUser)
                 .Where(r => r.ProductID == productId)
-                .Select(r => new ReadReviewsDTO
-                {
-                    Rating = r.Rating ?? 0,
-                    ReviewText = r.ReviewText,
-                    ReviewDate = r.ReviewDate ?? DateTime.UtcNow,
-                    UserName = r.ApplicationUser.UserName
-
-                })
                 .ToListAsync();
+
+            // جلب جميع الأوردرات للمستخدمين الذين قاموا بمراجعة المنتج
+            var orders = await amazon.Orders
+                .Include(o => o.OrderItems)
+                .Where(o => o.OrderItems.Any(oi => oi.ProductID == productId && o.OrderStatus == "Success"))
+                .ToListAsync();
+
+            var reviewDtos = reviews.Select(r => new ReadReviewsDTO
+            {
+                Rating = r.Rating ?? 0,
+                ReviewText = r.ReviewText,
+                ReviewDate = r.ReviewDate ?? DateTime.UtcNow,
+                UserName = r.ApplicationUser.UserName,
+                IsValidPurchaser = orders.Any(o => o.ApplicationUserId == r.ApplicationUserId)
+            }).ToList();
+
+            return reviewDtos;
         }
+
     }
 }
