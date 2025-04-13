@@ -1,4 +1,5 @@
 ﻿using project.DTO.ReviewDTOs;
+using project.DTOS.ReviewsDTOS;
 using project.Models;
 
 namespace project.Interfaces
@@ -6,6 +7,6 @@ namespace project.Interfaces
     public interface IReviewRepository : IGenericRepository<Review>
     {
         Task AddReviewAsync(ReviewDTO reviewDto);
-        Task<List<ReviewDTO>> GetReviewsByProductIdAsync(int productId);
+        Task<List<ReadReviewsDTO>> GetReviewsByProductIdAsync(int productId); // تعديل النوع هنا
     }
 }

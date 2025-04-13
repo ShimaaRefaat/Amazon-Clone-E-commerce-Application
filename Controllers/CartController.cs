@@ -56,7 +56,6 @@ namespace project.Controllers
             return Ok(new { message = "Product removed from cart" });
         }
 
-
         [HttpPost("increase")]
         public async Task<IActionResult> IncreaseQuantity(string applicationUserId, int productId)
         {
@@ -84,6 +83,5 @@ namespace project.Controllers
                 return BadRequest(new { message = ex.Message });
             }
         }
-
     }
 }
