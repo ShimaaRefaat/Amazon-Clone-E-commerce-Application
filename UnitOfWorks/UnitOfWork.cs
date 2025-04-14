@@ -14,6 +14,9 @@ namespace project.UnitOfWorks
         //private GenericRepository<Payment> paymentRepo;
         //private GenericRepository<Transaction> transactionRepo;
         //private GenericRepository<Cart> cartRepository;
+        private GenericRepository<Category> categoryRepo;
+        private GenericRepository<Transaction> transactionRepo;
+        private GenericRepository<Cart> cartRepository;
         private IWishlistRepository wishlistRepo;
 
 
