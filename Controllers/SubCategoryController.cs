@@ -38,9 +38,9 @@ namespace project.Controllers
         {
             SubCategory subCategory = await unit.SubCategoryRepository.GetByIdAsync(id);
             if (subCategory == null) return NotFound();
-            AddSubCategoryDTO addCategoryDto =mapper.Map<AddSubCategoryDTO>(subCategory);
+            UpdateSubCategoryDTO CategoryDto =mapper.Map<UpdateSubCategoryDTO>(subCategory);
            
-            return Ok(addCategoryDto);
+            return Ok(CategoryDto);
         }
 
         [HttpGet("GetByName/{name}")]
@@ -72,8 +72,8 @@ namespace project.Controllers
             return Ok(newSubCategory);
 
         }
-        [HttpPut]
-        public async Task<IActionResult> Update(UpdateSubCategoryDTO updateSubCategory)
+        [HttpPut("UpdateSubcategory/{id}")]
+        public async Task<IActionResult> Update(int id,UpdateSubCategoryDTO updateSubCategory)
         {
             if (updateSubCategory == null) return BadRequest();
             if (!ModelState.IsValid) return BadRequest();
@@ -83,7 +83,7 @@ namespace project.Controllers
             return Ok(updateSubCategory);
 
         }
-        [HttpDelete]
+        [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
 
@@ -93,6 +93,11 @@ namespace project.Controllers
             await unit.SaveAsync();
             return Ok(subCategory);
         }
-
+        [HttpGet("SubcategoriesCount")]
+        public async Task<IActionResult> SubcategoriesCount()
+        {
+            var count = await unit.SubCategoryRepository.CountAsync();
+            return Ok(count);
+        }
     }
 }

@@ -24,6 +24,11 @@ namespace project.Repositories
             throw new NotImplementedException();
         }
 
+        public Task<int> CountAsync()
+        {
+            throw new NotImplementedException();
+        }
+
         public Task DeleteAsync(int id)
         {
             throw new NotImplementedException();

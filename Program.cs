@@ -83,6 +83,7 @@ namespace project
             builder.Services.AddScoped<CategoryRepository>();
             builder.Services.AddScoped<ProductRepository>();
             builder.Services.AddScoped<SubCategoryRepository>();
+            builder.Services.AddScoped<UserRepository>();
             builder.Services.AddScoped<EmailService>();
 
             builder.Services.AddScoped<PaymentRepository>();
@@ -96,6 +97,10 @@ namespace project
             builder.Services.AddScoped<ReviewRepository>();
             builder.Services.AddScoped<WishlistRepository>();
             builder.Services.AddScoped<OrderRepository>();
+            //builder.AddScoped<UserRepository>();
+           
+
+
 
 
 
@@ -111,7 +116,7 @@ namespace project
                 });
 
             }
-
+            app.UseStaticFiles();
             app.UseCors("AllowSpecificOrigin");
             app.UseHttpsRedirection();
 

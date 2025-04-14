@@ -64,18 +64,22 @@ namespace project.Controllers
             return Ok(categoryDto);
 
         }
-        [HttpPut]
-        public async Task<IActionResult> Update(UpdateCategoryDTO updateCategoryDTO)
+
+        [HttpPut("UpdateCategory/{id}")]
+        public async Task<IActionResult> Update(int id, UpdateCategoryDTO updateCategoryDTO)
         {
-              if(updateCategoryDTO == null) return BadRequest();
+            if (updateCategoryDTO == null) return BadRequest();
+            //Category category = await unit.CategoryRepository.GetByIdAsync(id);
+            
             if (!ModelState.IsValid) return BadRequest();
-               Category newCategory = mapper.Map<Category>(updateCategoryDTO);
-          await  unit.CategoryRepository.UpdateAsync(newCategory);
-         await   unit.SaveAsync();
+            updateCategoryDTO.CategoryID = id;
+            Category newCategory = mapper.Map<Category>(updateCategoryDTO);
+            await unit.CategoryRepository.UpdateAsync(newCategory);
+            await unit.SaveAsync();
             return Ok(updateCategoryDTO);
 
         }
-        [HttpDelete]
+        [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id) { 
 
         Category category =await unit.CategoryRepository.GetByIdAsync(id); 
@@ -83,6 +87,13 @@ namespace project.Controllers
           await  unit.CategoryRepository.DeleteAsync(id);
          await   unit.SaveAsync();
             return Ok(category);
+        }
+
+        [HttpGet("CategoriesCount")]
+        public async Task<IActionResult> CategoriesCount()
+        {
+            var count = await unit.CategoryRepository.CountAsync();
+            return Ok(count);
         }
     }
 }

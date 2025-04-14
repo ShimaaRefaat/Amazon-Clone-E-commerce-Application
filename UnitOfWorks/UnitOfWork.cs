@@ -9,10 +9,11 @@ namespace project.UnitOfWorks
     {
 
         private readonly AmazonCloneDBContext amazon;
-        private GenericRepository<Category> categoryRepo;
-        private GenericRepository<Payment> paymentRepo;
-        private GenericRepository<Transaction> transactionRepo;
-        private GenericRepository<Cart> cartRepository;
+        //private GenericRepository<Category> categoryRepo;
+        //private GenericRepository<ApplicationUser> userRepo;
+        //private GenericRepository<Payment> paymentRepo;
+        //private GenericRepository<Transaction> transactionRepo;
+        //private GenericRepository<Cart> cartRepository;
         private IWishlistRepository wishlistRepo;
 
 
@@ -44,6 +45,8 @@ namespace project.UnitOfWorks
        
         public ICategoryRepository CategoryRepository => _categoryRepository ??= new CategoryRepository(amazon);
         public IProductRepository ProductRepository => _productRepository ??= new ProductRepository(amazon);
+        public IUserRepository UserRepository => _userRepository ??= new UserRepository(amazon);
+       
 
         public ISubCategoryRepository SubCategoryRepository => _subCategoryRepository ??= new SubCategoryRepository(amazon);
 
@@ -57,7 +60,7 @@ namespace project.UnitOfWorks
             => _paymentRepository ??= new PaymentRepository(amazon);
 
         public ICartRepository CartRepository => cartRepo ??= new CartRepository(amazon);
-
+       
 
 
         public IWishlistRepository WishlistRepository
@@ -73,6 +76,7 @@ namespace project.UnitOfWorks
         private ICategoryRepository _categoryRepository;
         private IProductRepository _productRepository;
         private ISubCategoryRepository _subCategoryRepository;
+        private IUserRepository _userRepository;
 
         public async Task SaveAsync()
         {

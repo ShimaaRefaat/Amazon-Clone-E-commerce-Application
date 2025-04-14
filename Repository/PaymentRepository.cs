@@ -72,4 +72,9 @@ public class PaymentRepository : IPaymentRepository
     {
         throw new NotImplementedException();
     }
+
+    public Task<int> CountAsync()
+    {
+        throw new NotImplementedException();
+    }
 }

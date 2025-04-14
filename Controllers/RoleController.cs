@@ -2,8 +2,10 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using project.DTOS.RoleDTOS;
 using project.Models;
+using project.UnitOfWorks;
 
 namespace project.Controllers
 {
@@ -15,14 +17,15 @@ namespace project.Controllers
     {
         private readonly RoleManager<IdentityRole> roleManager;
         private readonly UserManager<ApplicationUser> userManager;
+        private readonly UnitOfWork unit;
 
-        public RolesController(RoleManager<IdentityRole> _roleManager, UserManager<ApplicationUser> _userManager)
+        public RolesController(RoleManager<IdentityRole> _roleManager, UserManager<ApplicationUser> _userManager,UnitOfWork _unit)
         {
             roleManager = _roleManager;
             userManager = _userManager;
+            unit = _unit;
         }
-
-
+ 
         [HttpPost("CreateRoles")]
         public async Task<IActionResult> CreateRoles()
         {
@@ -98,6 +101,14 @@ namespace project.Controllers
             if (!result.Succeeded)
                 return BadRequest("Failed to delete user.");
             return Ok("User deleted successfully.");
+        }
+        [HttpGet("UsersCount")]
+        public async Task<IActionResult> UsersCount()
+        {
+            int count = await unit.UserRepository.CountAsync();
+            if(count == 0)
+                return NotFound("No users found.");
+            return Ok(count);
         }
 
     }

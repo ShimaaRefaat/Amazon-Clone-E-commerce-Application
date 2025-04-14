@@ -15,13 +15,6 @@ namespace project.Repository
             amazon = _amazon;
             _dbSet = _amazon.Set<T>();
         }
-
-       
-
-
-
-    
-
         public async Task AddAsync(T entity)
         {
             await amazon.Set<T>().AddAsync(entity);
@@ -60,8 +53,9 @@ namespace project.Repository
                await Task.CompletedTask;
         }
 
-
-       
-
+        public async Task<int> CountAsync()
+        {
+           return await  amazon.Set<T>().CountAsync();
+        }
     }
 }

@@ -5,7 +5,9 @@
         public ICategoryRepository CategoryRepository { get;  }
         public IProductRepository ProductRepository { get; }
         public ISubCategoryRepository SubCategoryRepository { get; }
+        public IUserRepository UserRepository { get; }
         public ICartRepository CartRepository { get; }
+
         IReviewRepository ReviewRepository { get; }
         ITransactionRepository TransactionRepository { get; }
         IPaymentRepository PaymentRepository { get; }
