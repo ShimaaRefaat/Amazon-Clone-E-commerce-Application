@@ -11,5 +11,9 @@ public interface IShippingRepository
     Task<ShippingDTO> CreateShippingAsync(CreateShippingDTO shippingDto);
     Task<bool> DeleteShippingAsync(int id);
     Task<bool> UpdateShippingAsync(int id, UpdateShippingDTO shippingDto);
+    Task<ShippingDTO> GetShippingByOrderIdAsync(int orderId);
+    Task<ShippingDTO> CreateOrUpdateShippingAsync(CreateShippingDTO shippingDto);
+
+
 
 }

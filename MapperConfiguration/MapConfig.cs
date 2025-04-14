@@ -33,9 +33,13 @@ namespace project.MapperConfiguration
             CreateMap<ProductImage, ReadProductImageDTO>().ReverseMap();
 
 
-            CreateMap<Review, ReadReviewsDTO>().AfterMap((src, dest) =>
-            {
-                dest.CustomerNAme = src.ApplicationUser.Name; }).ReverseMap();
+            CreateMap<Review, ReadReviewsDTO>()
+     .AfterMap((src, dest) =>
+     {
+         dest.UserName = src.ApplicationUser.UserName; // بدل Name
+     })
+     .ReverseMap();
+
 
 
             CreateMap<product_Attribute, ReadProductAttributeDTO>().ReverseMap();

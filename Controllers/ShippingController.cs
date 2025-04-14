@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using project.DTOS.ShippingDTO;
 using project.Interfaces;
 
@@ -31,11 +32,14 @@ public class ShippingController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> CreateShipping([FromBody] CreateShippingDTO shippingDto)
+    public async Task<IActionResult> CreateOrUpdateShipping([FromBody] CreateShippingDTO shippingDto)
     {
-        if (!ModelState.IsValid) return BadRequest(ModelState);
-        var newShipping = await _shippingRepository.CreateShippingAsync(shippingDto);
-        return CreatedAtAction(nameof(GetShippingById), new { id = newShipping.ShippingID }, newShipping);
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        var shipping = await _shippingRepository.CreateOrUpdateShippingAsync(shippingDto);
+
+        return Ok(shipping);
     }
 
     [HttpPut("{id}")]
@@ -55,4 +59,18 @@ public class ShippingController : ControllerBase
         if (!isDeleted) return NotFound("Shipping not found.");
         return NoContent();
     }
+
+
+    [HttpGet("order/{orderId}")]
+    public async Task<IActionResult> GetShippingByOrderId(int orderId)
+    {
+        var shipping = await _shippingRepository.GetShippingByOrderIdAsync(orderId);
+
+        if (shipping == null)
+            return NotFound("Shipping not found for this order.");
+
+        return Ok(shipping);
+    }
+
+
 }
