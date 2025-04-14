@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using project.DTOS.AccountDTOS;
 using project.DTOS.EmailDTOS;
@@ -78,6 +79,7 @@ namespace project.Controllers
 
         }
 
+
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginDTO loginDTO)
         {
@@ -85,10 +87,13 @@ namespace project.Controllers
 
             if (ModelState.IsValid)
             {
-                ApplicationUser DBUser = await userManager.FindByNameAsync(loginDTO.UserName);
-                ApplicationUser findDbUser = await userManager.FindByEmailAsync(loginDTO.Email);
+                ApplicationUser DBUser = await userManager.FindByNameAsync(loginDTO.EmailOrUserName);
 
-                if (findDbUser == null || DBUser == null)
+                if(DBUser == null)
+                   DBUser = await userManager.FindByEmailAsync(loginDTO.EmailOrUserName);
+
+
+                    if (DBUser == null)
                     return BadRequest(new { message = "Invalid username, email, or password" });
 
                 if (DBUser != null)
@@ -128,7 +133,10 @@ namespace project.Controllers
                             expiration = DateTime.Now.AddHours(1),
                             userName = DBUser.UserName,
                             email = DBUser.Email,
-                            applicationUserId = DBUser.Id  // إضافة الـ UserId هنا
+
+                            id= DBUser.Id
+
+                            
                         });
                     }
 
@@ -169,18 +177,36 @@ namespace project.Controllers
         }
 
         [HttpPost("ResetPassword")]
-        public async Task<IActionResult> ResetPassword(ResetPasswordDTO resetPasswordDTO)
+        public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDTO resetPasswordDTO)
         {
-            var findUser = await userManager.FindByEmailAsync(resetPasswordDTO.Email);
-            if (findUser is null)
-                return BadRequest(new { message = "User not found" });
+            if (resetPasswordDTO == null ||
+                string.IsNullOrEmpty(resetPasswordDTO.UserId) ||
+                string.IsNullOrEmpty(resetPasswordDTO.Token) ||
+                string.IsNullOrEmpty(resetPasswordDTO.OldPassword) ||
+                string.IsNullOrEmpty(resetPasswordDTO.NewPassword))
+            {
+                return BadRequest(new { message = "Invalid request data" });
+            }
 
-            var result = await userManager.ResetPasswordAsync(findUser, resetPasswordDTO.Token, resetPasswordDTO.Password);
-            if (result.Succeeded)
-                return Ok(new { message = "Password has been reset" });
+          
+            var user = await userManager.FindByIdAsync(resetPasswordDTO.UserId);
+            if (user == null)
+                return NotFound(new { message = "User not found" });
 
-            return BadRequest(new { message = result.Errors.FirstOrDefault()?.Description });
+           
+            var isOldPasswordValid = await userManager.CheckPasswordAsync(user, resetPasswordDTO.OldPassword);
+            if (!isOldPasswordValid)
+                return BadRequest(new { message = "Old password is incorrect" });
+
+          
+            var resetResult = await userManager.ResetPasswordAsync(user, resetPasswordDTO.Token, resetPasswordDTO.NewPassword);
+            if (resetResult.Succeeded)
+                return Ok(new { message = "Password has been reset successfully" });
+
+            var errors = resetResult.Errors.Select(e => e.Description).ToList();
+            return BadRequest(new { message = "Password reset failed", errors });
         }
+
 
         [HttpPost("ActiveAccount")]
         public async Task<IActionResult> ActiveAccount(ActiveAccountDTO activeAccountDTO)

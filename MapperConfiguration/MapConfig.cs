@@ -3,10 +3,12 @@ using project.DTO.CartDTOs;
 using project.DTO.CategoryDTO;
 using project.DTO.ProductDTOs;
 using project.DTO.ReviewsDTO;
+using project.DTOS.CategoryDTO;
 using project.DTOS.ProductAttribute;
 using project.DTOS.ProductDTOs;
 using project.DTOS.ReviewsDTOS;
 using project.DTOS.SubCategoryDTOS;
+using project.DTOS.UserDTOS;
 using project.Models;
 
 
@@ -17,6 +19,7 @@ namespace project.MapperConfiguration
         public MapConfig() {
             CreateMap<Category, AddCategoryDto>().ReverseMap();
             CreateMap<Category, UpdateCategoryDTO>().ReverseMap();
+            CreateMap<Category,ReadCategoryDTO>().ReverseMap(); 
 
 
 
@@ -40,10 +43,12 @@ namespace project.MapperConfiguration
 
 
             CreateMap<product_Attribute, ReadProductAttributeDTO>().ReverseMap();
+            CreateMap<ApplicationUser, ReadUserDTO>();
 
-         
 
-            CreateMap<SubCategory, AddSubCategoryDTO>().AfterMap((src,dest) => { src.Category.CategoryName = dest.CategoryName; }).ReverseMap();
+            //CreateMap<SubCategory, AddSubCategoryDTO>().AfterMap((src,dest) => { src.Category.CategoryName = dest.CategoryName; }).ReverseMap();
+            CreateMap<SubCategory, AddSubCategoryDTO>().AfterMap((src, dest) => { dest.CategoryName = src.Category.CategoryName; }).ReverseMap();
+
             CreateMap<SubCategory, UpdateSubCategoryDTO>().ReverseMap();
 
             CreateMap<Cart, CartDto>()

@@ -40,27 +40,31 @@ namespace project.Controllers
         }
 
         [HttpGet("GetAllProductsPagination")]
-        public async Task<List<ReadProductDTO>> GetAllProducts(int page, int pageSize)
+        public async Task<IActionResult> GetAllProducts(int page, int pageSize)
         {
             var products = await unit.ProductRepository.GetAllAsync(x => x.ProductImages, x => x.Reviews, x => x.product_Attributes);
             var totalCount = products.Count();
             int totalPages = (int)Math.Ceiling((decimal)totalCount / pageSize);
           
             var productDTOs = mapper.Map<List<ReadProductDTO>>(products).Skip((page - 1) * pageSize).Take(pageSize).ToList();
-            return (productDTOs);
-
-
+            return Ok(new
+            {
+                data = productDTOs,
+                totalCount = totalCount,
+                totalPages = totalPages,
+                currentPage = page
+            });
         }
 
-        [HttpGet("GetAllProductsDesc")]
-        public async Task<IActionResult> GetAllProductsDesc(int page, int pageSize)
-        {
-            var products = await GetAllProducts(page, pageSize);
-            var productDTOs = products.OrderByDescending(x => x.Price).ToList();
+        //[HttpGet("GetAllProductsDesc")]
+        //public async Task<IActionResult> GetAllProductsDesc(int page, int pageSize)
+        //{
+        //    var products = await GetAllProducts(page, pageSize);
+        //    var productDTOs = products.OrderByDescending(x => x.Price).ToList();
 
-            return Ok(productDTOs);
+        //    return Ok(productDTOs);
 
-        }
+        //}
         [HttpGet("GetByName/{name}")]
         public async Task<IActionResult> GetByNAme(string name)
         {
@@ -118,8 +122,8 @@ namespace project.Controllers
 
         }
 
-        [HttpPut]
-        public async Task<IActionResult> Update(UpdateProductDTO updateProduct)
+        [HttpPut("UpdateProduct/{id}")]
+        public async Task<IActionResult> Update(int id,UpdateProductDTO updateProduct)
         {
             if (updateProduct == null) return BadRequest();
             if (!ModelState.IsValid) return BadRequest();
@@ -138,6 +142,13 @@ namespace project.Controllers
             await unit.ProductRepository.DeleteAsync(id);
             await unit.SaveAsync();
             return Ok(product);
+        }
+
+        [HttpGet("ProductsCount")]
+        public async Task<IActionResult> ProductsCount()
+        {
+            var count = await unit.ProductRepository.CountAsync();
+            return Ok(count);
         }
     }
 }

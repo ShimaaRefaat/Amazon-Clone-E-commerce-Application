@@ -76,6 +76,7 @@ namespace project
             builder.Services.AddScoped<CategoryRepository>();
             builder.Services.AddScoped<ProductRepository>();
             builder.Services.AddScoped<SubCategoryRepository>();
+            builder.Services.AddScoped<UserRepository>();
             builder.Services.AddScoped<EmailService>();
             builder.Services.AddScoped<PaymentRepository>();
             builder.Services.AddScoped<PayPalService>();
@@ -86,6 +87,10 @@ namespace project
             builder.Services.AddScoped<ReviewRepository>();
             builder.Services.AddScoped<WishlistRepository>();
             builder.Services.AddScoped<OrderRepository>();
+            //builder.AddScoped<UserRepository>();
+           
+
+
 
             var app = builder.Build();
 
@@ -98,7 +103,7 @@ namespace project
                     options.SwaggerEndpoint("/swagger/v1/swagger.json", "v1");
                 });
             }
-
+            app.UseStaticFiles();
             app.UseCors("AllowSpecificOrigin");
             app.UseHttpsRedirection();
 

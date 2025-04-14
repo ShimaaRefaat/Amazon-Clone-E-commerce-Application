@@ -9,6 +9,7 @@ namespace project.Infrastructure
         public static IServiceCollection infrastructureConfiguration(this IServiceCollection services) {
             services.AddScoped(typeof (IGenericRepository<>),typeof(GenericRepository<>));
             services.AddScoped<IUnitOfWork, UnitOfWork>();
+          
             return services;
         }
     }
