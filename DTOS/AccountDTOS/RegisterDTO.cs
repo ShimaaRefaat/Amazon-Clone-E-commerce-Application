@@ -20,8 +20,24 @@ namespace project.DTOS.AccountDTOS
 
         [Required]
         //[NotMapped]
-            [ Compare("Password")]
+        [Compare("Password")]
         [DataType(DataType.Password)]
         public string ConfirmPassword { get; set; }
     }
+
+
+    public class PendingUserData
+    {
+        public RegisterDTO RegisterDTO { get; set; }
+        public string OTP { get; set; }
+        public DateTime ExpirationTime { get; set; }
+    }
+
+
+    public class OTPVerificationDTO
+    {
+        public string Email { get; set; }
+        public string OTP { get; set; }
+    }
+
 }

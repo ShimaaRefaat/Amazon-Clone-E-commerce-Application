@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using project.DTOS.AccountDTOS;
 using project.DTOS.EmailDTOS;
@@ -26,6 +25,10 @@ namespace project.Controllers
         private readonly EmailService emailService;
         private readonly SignInManager<ApplicationUser> signInManager;
         private readonly RoleManager<IdentityRole> roleManager;
+        private static Dictionary<string, PendingUserData> pendingUsers = new();
+
+        private static Dictionary<string, PendingResetPasswordData> pendingPasswordResets = new();
+
 
         public AccountController(UserManager<ApplicationUser> _userManager, IConfiguration _configuration, EmailService _emailService, SignInManager<ApplicationUser> _signInManager, RoleManager<IdentityRole> _roleManager)
         {
@@ -41,42 +44,66 @@ namespace project.Controllers
         {
             if (registerDTO == null) return BadRequest(new { message = "Invalid request body" });
 
-            if (await userManager.FindByNameAsync(registerDTO.UserName) is not null)
-                return BadRequest(new { message = "This username is already registered" });
+            if (pendingUsers.ContainsKey(registerDTO.Email))
+                return BadRequest(new { message = "This email is already in pending confirmation." });
 
-            if (await userManager.FindByEmailAsync(registerDTO.Email) is not null)
-                return BadRequest(new { message = "This email is already registered" });
+            if (await userManager.FindByNameAsync(registerDTO.UserName) is not null
+                || await userManager.FindByEmailAsync(registerDTO.Email) is not null)
+                return BadRequest(new { message = "This username or email is already registered" });
 
             if (ModelState.IsValid)
             {
-                ApplicationUser user = new ApplicationUser
+                string otp = new Random().Next(100000, 999999).ToString();
+
+                pendingUsers[registerDTO.Email] = new PendingUserData
                 {
-                    UserName = registerDTO.UserName,
-                    Email = registerDTO.Email
+                    RegisterDTO = registerDTO,
+                    OTP = otp,
+                    ExpirationTime = DateTime.Now.AddMinutes(5)
                 };
 
-                var result = await userManager.CreateAsync(user, registerDTO.Password);
-                if (result.Succeeded)
-                {
-                    var roleResult = await userManager.AddToRoleAsync(user, "Customer");
-                    if (roleResult.Succeeded)
-                    {
-                        string token = await userManager.GenerateEmailConfirmationTokenAsync(user);
-                        await SendEmail(user.Email, token, "active", "Active Email", "Please click on button to activate your email");
+                await SendEmail(registerDTO.Email, otp, "confirm", "Email Confirmation", $"Your OTP Code is: {otp}");
 
-                        return Ok(new { message = "Registration successful. Please confirm your email." });
-                    }
-                    else
-                    {
-                        return BadRequest(new { message = roleResult.Errors.FirstOrDefault()?.Description });
-                    }
-                }
-
-                return BadRequest(new { errors = result.Errors.Select(e => e.Description).ToList() });
+                return Ok(new { message = "OTP sent to your email. Please confirm to complete registration." });
             }
 
-            return BadRequest(new { errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage) });
+            return BadRequest(ModelState);
+        }
 
+        [HttpPost("confirm-otp")]
+        public async Task<IActionResult> ConfirmOTP([FromBody] OTPVerificationDTO dto)
+        {
+            if (string.IsNullOrEmpty(dto.Email) || string.IsNullOrEmpty(dto.OTP))
+                return BadRequest(new { message = "Email and OTP are required." });
+
+            if (!pendingUsers.ContainsKey(dto.Email))
+                return BadRequest(new { message = "No pending registration for this email." });
+
+            var data = pendingUsers[dto.Email];
+
+            if (data.ExpirationTime < DateTime.Now)
+            {
+                pendingUsers.Remove(dto.Email);
+                return BadRequest(new { message = "OTP expired. Please register again." });
+            }
+
+            if (data.OTP != dto.OTP)
+                return BadRequest(new { message = "Invalid OTP." });
+
+            var user = new ApplicationUser
+            {
+                UserName = data.RegisterDTO.UserName,
+                Email = data.RegisterDTO.Email
+            };
+
+            var result = await userManager.CreateAsync(user, data.RegisterDTO.Password);
+            if (!result.Succeeded)
+                return BadRequest(result.Errors);
+
+            await userManager.AddToRoleAsync(user, "Customer");
+            pendingUsers.Remove(dto.Email);
+
+            return Ok(new { message = "Account confirmed and created successfully." });
         }
 
 
@@ -89,58 +116,51 @@ namespace project.Controllers
             {
                 ApplicationUser DBUser = await userManager.FindByNameAsync(loginDTO.EmailOrUserName);
 
-                if(DBUser == null)
-                   DBUser = await userManager.FindByEmailAsync(loginDTO.EmailOrUserName);
+                if (DBUser == null)
+                    DBUser = await userManager.FindByEmailAsync(loginDTO.EmailOrUserName);
 
 
-                    if (DBUser == null)
+                if (DBUser == null)
                     return BadRequest(new { message = "Invalid username, email, or password" });
 
-                if (DBUser != null)
+                // تحقق من كلمة المرور
+                bool passwordResult = await userManager.CheckPasswordAsync(DBUser, loginDTO.Password);
+                if (passwordResult)
                 {
-                    bool passwordResult = await userManager.CheckPasswordAsync(DBUser, loginDTO.Password);
-                    if (passwordResult)
+                    List<Claim> userClaims = new List<Claim>
+     {
+         new Claim(ClaimTypes.NameIdentifier, DBUser.Id),
+         new Claim(ClaimTypes.Name, DBUser.UserName),
+
+         new Claim(JwtRegisteredClaimNames.Iat, DateTime.UtcNow.ToString())
+     };
+
+                    IList<string> userRoles = await userManager.GetRolesAsync(DBUser);
+                    foreach (var role in userRoles)
                     {
-                        List<Claim> userClaims = new List<Claim>
-                {
-                    new Claim(ClaimTypes.NameIdentifier, DBUser.Id),
-                    new Claim(ClaimTypes.Name, DBUser.UserName),
-                    new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-                    new Claim(JwtRegisteredClaimNames.Iat, DateTime.UtcNow.ToString())
-                };
-
-                        IList<string> userRoles = await userManager.GetRolesAsync(DBUser);
-                        foreach (var role in userRoles)
-                        {
-                            userClaims.Add(new Claim(ClaimTypes.Role, role));
-                        }
-
-                        SymmetricSecurityKey signInKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["JWT:SecretKey"]));
-                        SigningCredentials signingCred = new SigningCredentials(signInKey, SecurityAlgorithms.HmacSha256);
-
-                        JwtSecurityToken mytoken = new JwtSecurityToken(
-                            issuer: configuration["JWT:IssuerIP"],
-                            audience: configuration["JWT:AudianceIP"],
-                            expires: DateTime.Now.AddHours(1),
-                            claims: userClaims,
-                            signingCredentials: signingCred
-                        );
-
-                        // إضافة applicationUserId بشكل منفصل عن التوكن
-                        return Ok(new
-                        {
-                            token = new JwtSecurityTokenHandler().WriteToken(mytoken),
-                            expiration = DateTime.Now.AddHours(1),
-                            userName = DBUser.UserName,
-                            email = DBUser.Email,
-                            applicationUserId = DBUser.Id,
-                            id = DBUser.Id
-
-                            
-                        });
+                        userClaims.Add(new Claim(ClaimTypes.Role, role));
                     }
 
-                    return BadRequest(new { message = "Invalid username or password" });
+                    SymmetricSecurityKey signInKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["JWT:SecretKey"]));
+                    SigningCredentials signingCred = new SigningCredentials(signInKey, SecurityAlgorithms.HmacSha256);
+
+                    JwtSecurityToken mytoken = new JwtSecurityToken(
+                        issuer: configuration["JWT:IssuerIP"],
+                        audience: configuration["JWT:AudianceIP"],
+                        expires: DateTime.Now.AddHours(5),
+                        claims: userClaims,
+                        signingCredentials: signingCred
+                    );
+
+                    // إضافة applicationUserId بشكل منفصل عن التوكن
+                    return Ok(new
+                    {
+                        token = new JwtSecurityTokenHandler().WriteToken(mytoken),
+                        expiration = DateTime.Now.AddHours(1),
+                        userName = DBUser.UserName,
+                        email = DBUser.Email,
+                        applicationUserId = DBUser.Id  // إضافة الـ UserId هنا
+                    });
                 }
 
                 return BadRequest(new { message = "Invalid username or password" });
@@ -164,47 +184,56 @@ namespace project.Controllers
             await emailService.SendEmail(result);
         }
 
-        [HttpPost("SendEmailForForgetPassword")]
-        public async Task<IActionResult> SendEmailForForgetPassword(string email)
+        [HttpPost("SendOtpForResetPassword")]
+        public async Task<IActionResult> SendOtpForResetPassword([FromQuery] string email)
         {
-            var findUser = await userManager.FindByEmailAsync(email);
-            if (findUser is null)
-                return NotFound(new { message = "User not found" });
-
-            var token = await userManager.GeneratePasswordResetTokenAsync(findUser);
-            await SendEmail(findUser.Email, token, "Reset-Password", "Reset Password", "Please click on button to reset your password");
-            return Ok(new { message = "Reset password email sent" });
-        }
-
-        [HttpPost("ResetPassword")]
-        public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDTO resetPasswordDTO)
-        {
-            if (resetPasswordDTO == null ||
-                string.IsNullOrEmpty(resetPasswordDTO.UserId) ||
-                string.IsNullOrEmpty(resetPasswordDTO.Token) ||
-                string.IsNullOrEmpty(resetPasswordDTO.OldPassword) ||
-                string.IsNullOrEmpty(resetPasswordDTO.NewPassword))
-            {
-                return BadRequest(new { message = "Invalid request data" });
-            }
-
-          
-            var user = await userManager.FindByIdAsync(resetPasswordDTO.UserId);
+            var user = await userManager.FindByEmailAsync(email);
             if (user == null)
                 return NotFound(new { message = "User not found" });
 
-           
-            var isOldPasswordValid = await userManager.CheckPasswordAsync(user, resetPasswordDTO.OldPassword);
-            if (!isOldPasswordValid)
-                return BadRequest(new { message = "Old password is incorrect" });
+            string otp = new Random().Next(100000, 999999).ToString();
 
-          
-            var resetResult = await userManager.ResetPasswordAsync(user, resetPasswordDTO.Token, resetPasswordDTO.NewPassword);
-            if (resetResult.Succeeded)
-                return Ok(new { message = "Password has been reset successfully" });
+            pendingPasswordResets[email] = new PendingResetPasswordData
+            {
+                Email = email,
+                OTP = otp,
+                ExpirationTime = DateTime.Now.AddMinutes(5)
+            };
 
-            var errors = resetResult.Errors.Select(e => e.Description).ToList();
-            return BadRequest(new { message = "Password reset failed", errors });
+            await SendEmail(email, otp, "reset", "Reset Password", $"Your OTP to reset password is: {otp}");
+
+            return Ok(new { message = "OTP sent to your email." });
+        }
+
+        [HttpPost("ResetPasswordWithOtp")]
+        public async Task<IActionResult> ResetPasswordWithOtp([FromBody] ResetPasswordDTO resetPasswordDTO)
+        {
+            if (!pendingPasswordResets.ContainsKey(resetPasswordDTO.Email))
+                return BadRequest(new { message = "No reset request found for this email" });
+
+            var pendingReset = pendingPasswordResets[resetPasswordDTO.Email];
+
+            if (pendingReset.ExpirationTime < DateTime.Now)
+            {
+                pendingPasswordResets.Remove(resetPasswordDTO.Email);
+                return BadRequest(new { message = "OTP expired. Please request a new one." });
+            }
+
+            if (pendingReset.OTP != resetPasswordDTO.Token)
+                return BadRequest(new { message = "Invalid OTP." });
+
+            var user = await userManager.FindByEmailAsync(resetPasswordDTO.Email);
+            if (user == null)
+                return BadRequest(new { message = "User not found" });
+
+            var token = await userManager.GeneratePasswordResetTokenAsync(user);
+            var result = await userManager.ResetPasswordAsync(user, token, resetPasswordDTO.Password);
+
+            if (!result.Succeeded)
+                return BadRequest(new { message = result.Errors.FirstOrDefault()?.Description });
+
+            pendingPasswordResets.Remove(resetPasswordDTO.Email);
+            return Ok(new { message = "Password has been reset successfully" });
         }
 
 
