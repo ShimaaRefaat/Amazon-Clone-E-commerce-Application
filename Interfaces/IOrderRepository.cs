@@ -19,7 +19,7 @@ namespace project.Interfaces
 
             Task DeleteOrderAsync(int orderId);
 
-            Task CreateOrderFromCartAsync(string customerId);
+            Task<Order> CreateOrderFromCartAsync(string customerId);
         }
 
     }
