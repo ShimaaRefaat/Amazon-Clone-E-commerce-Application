@@ -133,8 +133,8 @@ namespace project.Controllers
                             expiration = DateTime.Now.AddHours(1),
                             userName = DBUser.UserName,
                             email = DBUser.Email,
-
-                            id= DBUser.Id
+                            applicationUserId = DBUser.Id,
+                            id = DBUser.Id
 
                             
                         });
