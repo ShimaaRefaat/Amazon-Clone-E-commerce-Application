@@ -186,17 +186,11 @@ public partial class AmazonCloneDBContext : IdentityDbContext<ApplicationUser>
         modelBuilder.Entity<Transaction>(entity =>
         {
             
-            entity.HasOne(d => d.Order)
-                  .WithMany(p => p.Transactions)
-                  .HasForeignKey(d => d.OrderID)
-                  .OnDelete(DeleteBehavior.Cascade)  
-                  .HasConstraintName("FK_Transaction_Orders");
+           entity.HasOne(d => d.Order).WithMany(p => p.Transactions).HasConstraintName("FK_Transaction_Orders");
 
-          
-            entity.HasOne(d => d.Payment)
-                  .WithMany(p => p.Transactions)
-                  .OnDelete(DeleteBehavior.ClientSetNull) 
-                  .HasConstraintName("FK_Transaction_Payments");
+            entity.HasOne(d => d.Payment).WithMany(p => p.Transactions)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("FK_Transaction_Payments");
         });
 
         modelBuilder.Entity<Wishlisttem>(entity =>
