@@ -34,8 +34,9 @@ namespace project.Controllers
         }
 
         // ✅ Get Order Items By Order ID
+
         [HttpGet("ByOrder/{orderId}")]
-        public async Task<ActionResult<IEnumerable<OrderItemDto>>> GetItemsByOrderId(int orderId)
+        public async Task<ActionResult<IEnumerable<OrderItemDto>>> GetByOrder(int orderId)
         {
             var items = await _context.OrderItems
                 .Include(o => o.Product)
@@ -50,7 +51,7 @@ namespace project.Controllers
                     ProductImageUrl = o.Product.ProductImages.FirstOrDefault().ImageURL
                 }).ToListAsync();
 
-            if (items == null || OrderItemExists(5))
+            if (items == null || items.Count == 0)
                 return NotFound($"No items found for Order ID {orderId}");
 
             return items;
