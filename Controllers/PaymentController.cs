@@ -62,22 +62,14 @@ public class PaymentController : ControllerBase
         // تحديث القيم
         payment.PaymentStatus = paymentDto.PaymentStatus ?? payment.PaymentStatus;
         payment.PaymentDate = paymentDto.PaymentDate ?? payment.PaymentDate;
+        payment.PaymentMethod = paymentDto.PaymentMethod ?? payment.PaymentMethod; // ✅ أضفنا هذا السطر
 
         _unitOfWork.PaymentRepository.Update(payment);
         await _unitOfWork.SaveAsync();
 
         return Ok(_mapper.Map<PaymentDto>(payment));
     }
-    // جلب دفعة حسب الـ ID
-    [HttpGet("{id}")]
-    public async Task<IActionResult> GetPaymentById(int id)
-    {
-        var payment = await _unitOfWork.PaymentRepository.GetPaymentByIdAsync(id);
-        if (payment == null)
-            return NotFound();
 
-        return Ok(_mapper.Map<PaymentDto>(payment));
-    }
 
     // معالجة الدفع باستخدام PayPal
     [HttpPost("process/{id}")]

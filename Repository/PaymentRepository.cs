@@ -94,14 +94,14 @@ public class PaymentRepository : IPaymentRepository
     {
         return await _context.Payments.ToListAsync();
     }
-
+    public Task<int> CountAsync()
+    {
+        throw new NotImplementedException();
+    }
     async public Task Save()
     {
         _context.SaveChanges();
     }
 
-    public Task<int> CountAsync()
-    {
-        throw new NotImplementedException();
-    }
+
 }

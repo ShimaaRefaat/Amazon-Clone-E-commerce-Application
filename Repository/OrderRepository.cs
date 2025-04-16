@@ -104,25 +104,37 @@ namespace project.Repository
                 ApplicationUserId = customerId,
                 OrderDate = DateTime.UtcNow,
                 OrderStatus = "Pending", // Default status
-                TotalAmount = cart.CartItems.Sum(ci => (ci.Quantity ?? 0) * (ci.Price ?? 0)), // Calculate total amount
+                TotalAmount = cart.CartItems.Sum(ci => (ci.Quantity ?? 0) * (ci.Price ?? 0)),
                 OrderItems = cart.CartItems.Select(ci => new OrderItem
                 {
                     ProductID = ci.ProductID,
                     Quantity = ci.Quantity,
                     SubTotal = (ci.Quantity ?? 0) * (ci.Price ?? 0),
-                    // Exclude ImgCover from the mapping
                 }).ToList()
             };
 
             // Add the order to the database
-            AddAsync(order);
+            await amazon.Orders.AddAsync(order);
+
+            // Save to generate OrderID
+            await amazon.SaveChangesAsync();
+
+            // Create related shipping record with the new OrderID
+            var shipping = new Shipping
+            {
+                OrderID = order.OrderID,
+                // باقي الحقول تفضل فاضية
+            };
+
+            await amazon.Shippings.AddAsync(shipping);
 
             // Clear the cart
             amazon.CartItems.RemoveRange(cart.CartItems);
 
-            // Save changes
+            // Save all changes
             await amazon.SaveChangesAsync();
         }
+
 
 
         public async Task<Order> GetCurrentOrderAsync(string customerId)

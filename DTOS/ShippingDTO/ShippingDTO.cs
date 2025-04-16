@@ -9,3 +9,4 @@ public class ShippingDTO
     public string ShippingStatus { get; set; }
     public int? OrderID { get; set; }
 }
+

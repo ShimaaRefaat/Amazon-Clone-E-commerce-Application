@@ -12,6 +12,7 @@ namespace project.MapperConfiguration
             CreateMap<Payment, PaymentDto>().ReverseMap();
             CreateMap<CreatePaymentDto, Payment>();
             CreateMap<Transaction, TransactionDto>().ReverseMap();
+            CreateMap<UpdatePaymentDto, Payment>();
         }
     }
 }
