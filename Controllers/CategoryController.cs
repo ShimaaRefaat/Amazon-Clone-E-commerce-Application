@@ -23,8 +23,8 @@ namespace project.Controllers
             mapper = _mapper;
             repository = _repository;
         }
+
         [HttpGet("GetAllCategories")]
-        //[Authorize]
         public async Task<IActionResult> GetAll()
         {
            var cat = await unit.CategoryRepository.GetAllAsync();

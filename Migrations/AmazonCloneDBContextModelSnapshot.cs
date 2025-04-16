@@ -1032,6 +1032,7 @@ namespace project.Migrations
                     b.HasOne("project.Models.Order", "Order")
                         .WithMany("Transactions")
                         .HasForeignKey("OrderID")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .HasConstraintName("FK_Transaction_Orders");
 
                     b.HasOne("project.Models.Payment", "Payment")

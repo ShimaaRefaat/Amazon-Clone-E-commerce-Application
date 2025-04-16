@@ -29,7 +29,7 @@ namespace project.Controllers
         {
             var subCategories = await unit.SubCategoryRepository.GetAllAsync();
             if (subCategories == null) return NotFound();
-           List <AddSubCategoryDTO> CategoryDtoList = mapper.Map<List<AddSubCategoryDTO>>(subCategories);
+           List <readSubcategoryDto> CategoryDtoList = mapper.Map<List<readSubcategoryDto>>(subCategories);
 
             return Ok(CategoryDtoList);
         }
@@ -37,10 +37,12 @@ namespace project.Controllers
         public async Task<IActionResult> GetById(int id)
         {
             SubCategory subCategory = await unit.SubCategoryRepository.GetByIdAsync(id);
+
             if (subCategory == null) return NotFound();
-            UpdateSubCategoryDTO CategoryDto =mapper.Map<UpdateSubCategoryDTO>(subCategory);
-           
-            return Ok(CategoryDto);
+
+            readSubcategoryDto categoryDto = mapper.Map<readSubcategoryDto>(subCategory);
+
+            return Ok(categoryDto);
         }
 
         [HttpGet("GetByName/{name}")]
@@ -61,27 +63,54 @@ namespace project.Controllers
             return Ok(subcategorydto);
         }
 
+        //[HttpPost]
+        //public async Task<IActionResult> Add(AddSubCategoryDTO subcategoryDto)
+        //{
+        //    if (subcategoryDto == null) return BadRequest();
+        //    if (!ModelState.IsValid) return BadRequest(ModelState);
+        //    SubCategory newSubCategory = mapper.Map<SubCategory>(subcategoryDto);
+        //    await unit.SubCategoryRepository.AddAsync(newSubCategory);
+        //    await unit.SaveAsync();
+        //    return Ok(newSubCategory);
+
+        //}
         [HttpPost]
         public async Task<IActionResult> Add(AddSubCategoryDTO subcategoryDto)
         {
             if (subcategoryDto == null) return BadRequest();
             if (!ModelState.IsValid) return BadRequest(ModelState);
+
             SubCategory newSubCategory = mapper.Map<SubCategory>(subcategoryDto);
             await unit.SubCategoryRepository.AddAsync(newSubCategory);
             await unit.SaveAsync();
-            return Ok(newSubCategory);
 
+            var category = await unit.CategoryRepository.GetByIdAsync(newSubCategory.CategoryID);
+
+            return Ok(new
+            {
+                title = newSubCategory.title,
+                categoryId = newSubCategory.CategoryID,
+                //categoryName = category?.CategoryName
+            });
         }
+
         [HttpPut("UpdateSubcategory/{id}")]
-        public async Task<IActionResult> Update(int id,UpdateSubCategoryDTO updateSubCategory)
+        public async Task<IActionResult> Update(int id, readSubcategoryDto updateSubCategory)
         {
             if (updateSubCategory == null) return BadRequest();
             if (!ModelState.IsValid) return BadRequest();
-            SubCategory updatedSubCategory = mapper.Map<SubCategory>(updateSubCategory);
-            await unit.SubCategoryRepository.UpdateAsync(updatedSubCategory);
-            await unit.SaveAsync();
-            return Ok(updateSubCategory);
 
+            var existingSubCategory = await unit.SubCategoryRepository.GetByIdAsync(id);
+            if (existingSubCategory == null) return NotFound();
+
+            // التحديث اليدوي للحقول
+            existingSubCategory.title = updateSubCategory.Title;
+            existingSubCategory.CategoryID = updateSubCategory.CategoryId;
+
+            await unit.SubCategoryRepository.UpdateAsync(existingSubCategory);
+            await unit.SaveAsync();
+
+            return Ok(updateSubCategory);
         }
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)

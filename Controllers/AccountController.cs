@@ -7,8 +7,10 @@ using Microsoft.IdentityModel.Tokens;
 using project.DTOS.AccountDTOS;
 using project.DTOS.EmailDTOS;
 using project.Models;
+using project.Repository;
 using project.Services;
 using project.Sharing;
+using project.UnitOfWorks;
 using System;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -26,20 +28,23 @@ namespace project.Controllers
         private readonly EmailService emailService;
         private readonly SignInManager<ApplicationUser> signInManager;
         private readonly RoleManager<IdentityRole> roleManager;
+        private readonly CartRepository cartrepo;
 
-        public AccountController(UserManager<ApplicationUser> _userManager, IConfiguration _configuration, EmailService _emailService, SignInManager<ApplicationUser> _signInManager, RoleManager<IdentityRole> _roleManager)
+        public AccountController(UserManager<ApplicationUser> _userManager, IConfiguration _configuration, EmailService _emailService, SignInManager<ApplicationUser> _signInManager, RoleManager<IdentityRole> _roleManager, CartRepository context)
         {
             userManager = _userManager;
             configuration = _configuration;
             emailService = _emailService;
             signInManager = _signInManager;
             roleManager = _roleManager;
+            cartrepo = context;
         }
 
         [HttpPost("register")]
         public async Task<IActionResult> Register(RegisterDTO registerDTO)
         {
-            if (registerDTO == null) return BadRequest(new { message = "Invalid request body" });
+            if (registerDTO == null)
+                return BadRequest(new { message = "Invalid request body" });
 
             if (await userManager.FindByNameAsync(registerDTO.UserName) is not null)
                 return BadRequest(new { message = "This username is already registered" });
@@ -58,6 +63,14 @@ namespace project.Controllers
                 var result = await userManager.CreateAsync(user, registerDTO.Password);
                 if (result.Succeeded)
                 {
+                    // ✅ إنشاء عربة للمستخدم
+                    var cart = new Cart
+                    {
+                        ApplicationUserId = user.Id
+                    };
+                    cartrepo.amazon.Carts.Add(cart);
+                    await cartrepo.amazon.SaveChangesAsync();
+
                     var roleResult = await userManager.AddToRoleAsync(user, "Customer");
                     if (roleResult.Succeeded)
                     {
@@ -76,7 +89,6 @@ namespace project.Controllers
             }
 
             return BadRequest(new { errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage) });
-
         }
 
 

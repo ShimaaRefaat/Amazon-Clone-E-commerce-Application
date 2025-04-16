@@ -4,11 +4,10 @@ namespace project.DTOS.RoleDTOS
 {
     public class UpdateRoleDTO
     {
-        [Required]
-        public string RoleName { get; set; }
-        [Required]
-        [EmailAddress]
-        public string Email { get; set; }
+      
 
+        public string Id { get; set; }  // ID الخاص بالمستخدم
+        public string RoleName { get; set; }  // اسم الدور الجديد
+        public string RoleId { get; set; }  // ID الخاص بالدور  
     }
 }

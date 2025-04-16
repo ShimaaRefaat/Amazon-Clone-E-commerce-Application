@@ -99,4 +99,9 @@ public class PaymentRepository : IPaymentRepository
     {
         _context.SaveChanges();
     }
+
+    public Task<int> CountAsync()
+    {
+        throw new NotImplementedException();
+    }
 }
