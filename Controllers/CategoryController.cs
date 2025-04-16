@@ -23,14 +23,14 @@ namespace project.Controllers
             mapper = _mapper;
             repository = _repository;
         }
+
         [HttpGet("GetAllCategories")]
-        //[Authorize]
         public async Task<IActionResult> GetAll()
         {
            var cat = await unit.CategoryRepository.GetAllAsync();
             if(cat == null) return NotFound();  
             List<UpdateCategoryDTO> catDto = mapper.Map<List<UpdateCategoryDTO>>(cat);
-            //if (catDto == null) return NotFound();
+            if (catDto == null) return NotFound();
             return Ok(catDto);
         }
 
@@ -68,9 +68,7 @@ namespace project.Controllers
         [HttpPut("UpdateCategory/{id}")]
         public async Task<IActionResult> Update(int id, UpdateCategoryDTO updateCategoryDTO)
         {
-            if (updateCategoryDTO == null) return BadRequest();
-            //Category category = await unit.CategoryRepository.GetByIdAsync(id);
-            
+            if (updateCategoryDTO == null) return BadRequest(); 
             if (!ModelState.IsValid) return BadRequest();
             updateCategoryDTO.CategoryID = id;
             Category newCategory = mapper.Map<Category>(updateCategoryDTO);

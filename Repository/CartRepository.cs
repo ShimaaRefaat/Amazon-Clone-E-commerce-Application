@@ -33,6 +33,18 @@ namespace project.Repository
                     .ThenInclude(i => i.Product)
                     .FirstOrDefaultAsync(c => c.ApplicationUserId == applicationUserId);
             }
+            if (cart == null)
+            {
+                var userExists = await amazon.Users.AnyAsync(u => u.Id == applicationUserId);
+                if (!userExists)
+                {
+                    throw new Exception("User not found. Cannot create cart.");
+                }
+
+                cart = new Cart { ApplicationUserId = applicationUserId };
+                amazon.Carts.Add(cart);
+                await amazon.SaveChangesAsync();
+            }
 
             bool changesMade = false;
 

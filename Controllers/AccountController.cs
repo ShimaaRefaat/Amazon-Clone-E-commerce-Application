@@ -6,8 +6,10 @@ using Microsoft.IdentityModel.Tokens;
 using project.DTOS.AccountDTOS;
 using project.DTOS.EmailDTOS;
 using project.Models;
+using project.Repository;
 using project.Services;
 using project.Sharing;
+using project.UnitOfWorks;
 using System;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -25,24 +27,30 @@ namespace project.Controllers
         private readonly EmailService emailService;
         private readonly SignInManager<ApplicationUser> signInManager;
         private readonly RoleManager<IdentityRole> roleManager;
+
+        private readonly CartRepository cartrepo;
+
         private static Dictionary<string, PendingUserData> pendingUsers = new();
 
         private static Dictionary<string, PendingResetPasswordData> pendingPasswordResets = new();
 
 
-        public AccountController(UserManager<ApplicationUser> _userManager, IConfiguration _configuration, EmailService _emailService, SignInManager<ApplicationUser> _signInManager, RoleManager<IdentityRole> _roleManager)
+
+        public AccountController(UserManager<ApplicationUser> _userManager, IConfiguration _configuration, EmailService _emailService, SignInManager<ApplicationUser> _signInManager, RoleManager<IdentityRole> _roleManager, CartRepository context)
         {
             userManager = _userManager;
             configuration = _configuration;
             emailService = _emailService;
             signInManager = _signInManager;
             roleManager = _roleManager;
+            cartrepo = context;
         }
 
         [HttpPost("register")]
         public async Task<IActionResult> Register(RegisterDTO registerDTO)
         {
-            if (registerDTO == null) return BadRequest(new { message = "Invalid request body" });
+            if (registerDTO == null)
+                return BadRequest(new { message = "Invalid request body" });
 
             if (pendingUsers.ContainsKey(registerDTO.Email))
                 return BadRequest(new { message = "This email is already in pending confirmation." });
@@ -62,7 +70,26 @@ namespace project.Controllers
                     ExpirationTime = DateTime.Now.AddMinutes(5)
                 };
 
+
+                var result = await userManager.CreateAsync(user, registerDTO.Password);
+                if (result.Succeeded)
+                {
+                    // ✅ إنشاء عربة للمستخدم
+                    var cart = new Cart
+                    {
+                        ApplicationUserId = user.Id
+                    };
+                    cartrepo.amazon.Carts.Add(cart);
+                    await cartrepo.amazon.SaveChangesAsync();
+
+                    var roleResult = await userManager.AddToRoleAsync(user, "Customer");
+                    if (roleResult.Succeeded)
+                    {
+                        string token = await userManager.GenerateEmailConfirmationTokenAsync(user);
+                        await SendEmail(user.Email, token, "active", "Active Email", "Please click on button to activate your email");
+
                 await SendEmail(registerDTO.Email, otp, "confirm", "Email Confirmation", $"Your OTP Code is: {otp}");
+
 
                 return Ok(new { message = "OTP sent to your email. Please confirm to complete registration." });
             }
@@ -87,6 +114,9 @@ namespace project.Controllers
                 return BadRequest(new { message = "OTP expired. Please register again." });
             }
 
+
+            return BadRequest(new { errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage) });
+
             if (data.OTP != dto.OTP)
                 return BadRequest(new { message = "Invalid OTP." });
 
@@ -104,6 +134,7 @@ namespace project.Controllers
             pendingUsers.Remove(dto.Email);
 
             return Ok(new { message = "Account confirmed and created successfully." });
+
         }
 
 
