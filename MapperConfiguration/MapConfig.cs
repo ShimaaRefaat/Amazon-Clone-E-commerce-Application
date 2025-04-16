@@ -37,7 +37,7 @@ namespace project.MapperConfiguration
             CreateMap<Review, ReadReviewsDTO>()
      .AfterMap((src, dest) =>
      {
-         =dest.UserName = src.ApplicationUser.UserName; 
+         dest.UserName = src.ApplicationUser.UserName; 
      })
      .ReverseMap();
 
