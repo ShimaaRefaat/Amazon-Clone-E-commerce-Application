@@ -63,17 +63,6 @@ namespace project.Controllers
             return Ok(subcategorydto);
         }
 
-        //[HttpPost]
-        //public async Task<IActionResult> Add(AddSubCategoryDTO subcategoryDto)
-        //{
-        //    if (subcategoryDto == null) return BadRequest();
-        //    if (!ModelState.IsValid) return BadRequest(ModelState);
-        //    SubCategory newSubCategory = mapper.Map<SubCategory>(subcategoryDto);
-        //    await unit.SubCategoryRepository.AddAsync(newSubCategory);
-        //    await unit.SaveAsync();
-        //    return Ok(newSubCategory);
-
-        //}
         [HttpPost]
         public async Task<IActionResult> Add(AddSubCategoryDTO subcategoryDto)
         {
@@ -103,7 +92,6 @@ namespace project.Controllers
             var existingSubCategory = await unit.SubCategoryRepository.GetByIdAsync(id);
             if (existingSubCategory == null) return NotFound();
 
-            // التحديث اليدوي للحقول
             existingSubCategory.title = updateSubCategory.Title;
             existingSubCategory.CategoryID = updateSubCategory.CategoryId;
 

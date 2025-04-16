@@ -62,55 +62,6 @@ namespace project.Controllers
             return Ok("Roles created successfully.");
         }
 
-        //[HttpPost("UpdateRole")]
-        //    public async Task<IActionResult> UpdateRole(UpdateRoleDTO model)
-
-        //    {
-        //        if(model == null) return BadRequest("Model is null.");
-        //        if(!ModelState.IsValid) return BadRequest("Model is invalid.");
-        //        var user = await userManager.FindByEmailAsync(model.Email);
-        //        if (user == null)
-        //            return NotFound("User not found.");
-
-        //        var roleExists = await roleManager.RoleExistsAsync(model.RoleName);
-        //        if (!roleExists)
-        //            return BadRequest($"Role '{model.RoleName}' does not exist.");
-
-
-
-        //        var oldRoles = await userManager.GetRolesAsync(user);
-
-        //        if (oldRoles.Contains(model.RoleName))
-        //            return BadRequest($"User already has the role '{model.RoleName}'.");
-
-
-        //        var removeResult = await userManager.RemoveFromRolesAsync(user, oldRoles);
-        //        if (!removeResult.Succeeded)
-        //            return BadRequest("Failed to remove old roles.");
-
-
-        //        var addResult = await userManager.AddToRoleAsync(user, model.RoleName);
-        //        if (!addResult.Succeeded)
-        //            return BadRequest("Failed to assign new role.");
-
-
-        //        return Ok($"User '{model.Email}' role updated to '{model.RoleName}'.");
-
-        //    }
-
-        //[HttpDelete]
-        //public async Task<IActionResult> DeleteUser(string email)
-        //{
-
-        //    if(email == null) return BadRequest("Email is required.");
-        //    var user = await userManager.FindByEmailAsync(email);
-        //    if (user == null)
-        //        return NotFound("User not found.");
-        //    var result = await userManager.DeleteAsync(user);
-        //    if (!result.Succeeded)
-        //        return BadRequest("Failed to delete user.");
-        //    return Ok("User deleted successfully.");
-        //}
         [HttpGet("UsersCount")]
         public async Task<IActionResult> UsersCount()
         {
@@ -156,20 +107,20 @@ namespace project.Controllers
             var user = await userRepository.GetByIdAsync(id);
             if (user == null) return NotFound();
 
-            var roles = await userManager.GetRolesAsync(user); // Get the roles of the user
-            var roleName = roles.FirstOrDefault(); // Get the first role if any
+            var roles = await userManager.GetRolesAsync(user); 
+            var roleName = roles.FirstOrDefault(); 
 
             if (roleName != null)
             {
-                var role = await roleManager.FindByNameAsync(roleName); // Get the Role entity by its name
-                var roleId = role?.Id; // Get the RoleId
+                var role = await roleManager.FindByNameAsync(roleName); 
+                var roleId = role?.Id; 
                 var userDto = new ReadUserDTO
                 {
                     Id = user.Id,
                     Email = user.Email,
                     UserName = user.UserName,
                     RoleName = roleName,
-                    RoleId = roleId // Assign the RoleId
+                    RoleId = roleId 
                 };
 
                 return Ok(userDto);
@@ -178,65 +129,10 @@ namespace project.Controllers
             return NotFound("Role not found for the user.");
         }
 
-
-
-        //[HttpPost("UpdateRole/{id}")]
-        //public async Task<IActionResult> UpdateRole(string id, [FromBody] UpdateRoleDTO model)
-        //{
-        //    if (model == null)
-        //        return BadRequest("Model is null.");
-
-        //    if (!ModelState.IsValid)
-        //        return BadRequest("Model is invalid.");
-
-        //    // تأكد إن الـ Id في الـ Body يطابق الـ Id في الـ Route
-        //    if (id != model.Id)
-        //        return BadRequest("ID mismatch between route and body.");
-
-        //    var user = await userManager.FindByIdAsync(model.Id);
-        //    if (user == null)
-        //        return NotFound("User not found.");
-
-        //    var roleExists = await roleManager.RoleExistsAsync(model.RoleName);
-        //    if (!roleExists)
-        //        return BadRequest($"Role '{model.RoleName}' does not exist.");
-
-        //    // تجد RoleId بناءً على RoleName
-        //    var role = await roleManager.FindByNameAsync(model.RoleName);
-        //    if (role == null)
-        //        return BadRequest($"Role '{model.RoleName}' is invalid.");
-
-        //    // هنا يمكنك استخدام RoleId من role الخاصة بـ RoleName
-        //    var roleId = role.Id;
-
-        //    var oldRoles = await userManager.GetRolesAsync(user);
-        //    if (oldRoles.Contains(model.RoleName))
-        //        return BadRequest($"User already has the role '{model.RoleName}'.");
-
-        //    var removeResult = await userManager.RemoveFromRolesAsync(user, oldRoles);
-        //    if (!removeResult.Succeeded)
-        //        return BadRequest("Failed to remove old roles.");
-
-        //    var addResult = await userManager.AddToRoleAsync(user, model.RoleName);
-        //    if (!addResult.Succeeded)
-        //        return BadRequest("Failed to assign new role.");
-
-        //    // تحديث الـ User entity بعد إضافة الدور
-        //    await userManager.UpdateAsync(user);
-
-        //    return Ok(new
-        //    {
-        //        message = $"User '{user.UserName}' role updated to '{model.RoleName}' with RoleId '{roleId}'",
-        //        userId = user.Id,
-        //        newRole = model.RoleName,
-        //        newRoleId = roleId // إرسال RoleId في الاستجابة بناءً على الـ RoleName
-        //    });
-        //}
-
         [HttpPut("UpdateRole/{id}")]
         public async Task<IActionResult> UpdateRole(string id, [FromBody] UpdateRoleDTO model)
         {
-            // تحقق من إذا كانت البيانات المرسلة موجودة وصحيحة
+         
             if (model == null)
                 return BadRequest("Model is null.");
 
@@ -246,12 +142,10 @@ namespace project.Controllers
             if (id != model.Id)
                 return BadRequest("ID mismatch between route and body.");
 
-            // البحث عن المستخدم
             var user = await userManager.FindByIdAsync(model.Id);
             if (user == null)
                 return NotFound("User not found.");
 
-            // التحقق من وجود الدور
             var roleExists = await roleManager.RoleExistsAsync(model.RoleName);
             if (!roleExists)
                 return BadRequest($"Role '{model.RoleName}' does not exist.");
@@ -260,29 +154,29 @@ namespace project.Controllers
             if (role == null)
                 return BadRequest($"Role '{model.RoleName}' is invalid.");
 
-            // التحقق من الأدوار الحالية للمستخدم
+           
             var oldRoles = await userManager.GetRolesAsync(user);
             if (oldRoles.Contains(model.RoleName))
                 return BadRequest($"User already has the role '{model.RoleName}'.");
 
-            // إزالة الأدوار القديمة
+            
             var removeResult = await userManager.RemoveFromRolesAsync(user, oldRoles);
             if (!removeResult.Succeeded)
             {
                 return BadRequest($"Failed to remove old roles. Errors: {string.Join(", ", removeResult.Errors.Select(e => e.Description))}");
             }
 
-            // إضافة الدور الجديد
+            
             var addResult = await userManager.AddToRoleAsync(user, model.RoleName);
             if (!addResult.Succeeded)
             {
                 return BadRequest($"Failed to assign new role. Errors: {string.Join(", ", addResult.Errors.Select(e => e.Description))}");
             }
 
-            // تحديث بيانات المستخدم
+            
             await userManager.UpdateAsync(user);
 
-            // إرجاع نتيجة النجاح مع المعلومات الجديدة
+           
             return Ok(new
             {
                 message = $"User '{user.UserName}' role updated to '{model.RoleName}'",
@@ -291,24 +185,6 @@ namespace project.Controllers
             });
         }
 
-
-
-
-
-        //[HttpDelete("DeleteUser/{id}")]
-
-        //public async Task<IActionResult> DeleteUser(string id)
-        //{
-
-        //    if (id == null) return BadRequest("Email is required.");
-        //    var user = await userManager.FindByIdAsync(id);
-        //    if (user == null)
-        //        return NotFound("User not found.");
-        //    var result = await userManager.DeleteAsync(user);
-        //    if (!result.Succeeded)
-        //        return BadRequest("Failed to delete user.");
-        //    return Ok("User deleted successfully.");
-        //}
         [HttpDelete("DeleteUser/{id}")]
         public async Task<IActionResult> DeleteUser(string id)
         {
@@ -318,7 +194,6 @@ namespace project.Controllers
                 if (user == null)
                     return NotFound(new { message = "User not found" });
 
-                // إزالة الـ roles من اليوزر
                 var roles = await userManager.GetRolesAsync(user);
                 if (roles.Any())
                 {
@@ -330,7 +205,6 @@ namespace project.Controllers
                     }
                 }
 
-                // حذف اليوزر بعد إزالة الـ roles
                 var result = await userManager.DeleteAsync(user);
                 if (!result.Succeeded)
                 {
@@ -351,38 +225,3 @@ namespace project.Controllers
     }
 }
     
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-//[HttpPost("AddRole")]
-//public async Task<IActionResult> AddRole(AddRoleDTO addRoleDTO)
-//{
-//    if (addRoleDTO == null)
-//    {
-//        return BadRequest();
-//    }
-//    if (ModelState.IsValid)
-//    {
-//        IdentityRole role = new IdentityRole();
-//        role.Name = addRoleDTO.RoleName;
-//        IdentityResult result = await _roleManager.CreateAsync(role);
-
-//    }
-//}

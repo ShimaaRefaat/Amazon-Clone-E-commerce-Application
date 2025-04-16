@@ -6,8 +6,8 @@ namespace project.DTOS.RoleDTOS
     {
       
 
-        public string Id { get; set; }  // ID الخاص بالمستخدم
-        public string RoleName { get; set; }  // اسم الدور الجديد
-        public string RoleId { get; set; }  // ID الخاص بالدور  
+        public string Id { get; set; }  
+        public string RoleName { get; set; }  
+        public string RoleId { get; set; }  
     }
 }

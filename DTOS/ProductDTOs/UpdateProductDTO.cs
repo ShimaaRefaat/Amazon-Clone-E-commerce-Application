@@ -6,18 +6,6 @@ namespace project.DTOS.ProductDTOs
     public class UpdateProductDTO : AddProductDTO
     {
         public int ProductID { get; set; }
-        //public string Name { get; set; }
-        //public decimal? Price { get; set; }
-        //public decimal? PriceAfterDiscount { get; set; }
-        //public string Descreption { get; set; }
-        //public int? StockQuantity { get; set; }
-        //public decimal? Rating { get; set; }
-        //public string ImgCover { get; set; }
        
-        //public ICollection<ReadProductImageDTO> ProductImages { get; set; } = new List<ReadProductImageDTO>();
-        //public ICollection<ReadProductAttributeDTO> product_Attributes { get; set; } = new List<ReadProductAttributeDTO>();
-
-
-
     }
 }
