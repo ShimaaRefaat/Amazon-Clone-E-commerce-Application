@@ -1,13 +1,17 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Razor.TagHelpers;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
 using project.DTO.CategoryDTO;
 using project.DTO.ProductDTOs;
 using project.DTOS.ProductDTOs;
 using project.Models;
 using project.Repository;
 using project.UnitOfWorks;
+using System.Text;
+using project.DTO.ReviewsDTO;
 using System.Threading.Tasks;
 
 
@@ -149,6 +153,88 @@ namespace project.Controllers
         {
             var count = await unit.ProductRepository.CountAsync();
             return Ok(count);
+        }
+        [HttpGet("Search/{term}")]
+        public async Task<IActionResult> Search(string term)
+        {
+            term = term.ToLower().Trim();
+
+            var products = await repository.GetProductsByFuzzyMatch(term);
+
+            if (!products.Any()) return NotFound();
+
+            var productDTO = mapper.Map<List<ReadProductDTO>>(products);
+            return Ok(productDTO);
+        }
+
+
+
+
+        [HttpPost("SearchByImage")]
+        public async Task<IActionResult> SearchByImage([FromForm] SearchByImageDTO model)
+        {
+            if (model.Image == null || model.Image.Length == 0)
+                return BadRequest("Image is required");
+
+            try
+            {
+                // 1. تحويل الصورة إلى Base64
+                string base64Image = await ImageHelper.ConvertToBase64Async(model.Image);
+
+                // 2. تجهيز طلب OpenAI باستخدام موديل gpt-4o (أحدث موديل)
+                var requestBody = new
+                {
+                    model = "gpt-4o", // موديل مدعوم
+                    messages = new[]
+                    {
+                new {
+                    role = "user",
+                    content = new object[]
+                    {
+                        new { type = "text", text = "Describe the main object in this image with one or two words." },
+                        new {
+                            type = "image_url",
+                            image_url = new {
+                                url = $"data:image/jpeg;base64,{base64Image}"
+                            }
+                        }
+                    }
+                }
+            },
+                    max_tokens = 100
+                };
+
+                var json = JsonConvert.SerializeObject(requestBody);
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                using var httpClient = new HttpClient();
+                httpClient.DefaultRequestHeaders.Authorization =
+                    new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", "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");
+
+                var response = await httpClient.PostAsync("https://api.openai.com/v1/chat/completions", content);
+                var responseString = await response.Content.ReadAsStringAsync();
+
+                if (!response.IsSuccessStatusCode)
+                    return StatusCode(500, $"OpenAI Error: {responseString}");
+
+                // 3. استخراج الكلمة من رد الموديل
+                dynamic result = JsonConvert.DeserializeObject(responseString);
+                string label = result?.choices?[0]?.message?.content?.ToString()?.ToLower()?.Trim();
+
+                if (string.IsNullOrWhiteSpace(label))
+                    return NotFound("Could not detect any label from the image.");
+
+                // 4. البحث عن منتجات بالاسم المتوقع
+                var matchingProducts = await repository.GetByNamedAsync(label);
+                var dto = mapper.Map<List<ReadProductDTO>>(matchingProducts);
+
+                return Ok(dto);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"SearchByImage Error: {ex.Message}");
+                return StatusCode(500, "Internal server error");
+            }
         }
     }
 }

@@ -60,6 +60,9 @@ namespace project
             });
 
             builder.Services.AddAuthorization();
+            builder.Services.AddSingleton<IConfiguration>(builder.Configuration);
+            builder.Services.AddHttpClient<ChatbotService>();
+
 
             // Add AutoMapper configurations
             builder.Services.AddAutoMapper(typeof(MapConfig));
@@ -70,6 +73,8 @@ namespace project
             builder.Services.AddControllers();
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
+            builder.Services.AddHttpClient();
+            builder.Services.AddScoped<ChatbotService>();
 
             // Add scoped services
             builder.Services.AddScoped<UnitOfWork>();
