@@ -130,7 +130,7 @@ namespace project.Controllers
                 return BadRequest(ModelState);
 
             ApplicationUser DBUser = await userManager.FindByNameAsync(loginDTO.EmailOrUserName)
-                                      ?? await userManager.FindByEmailAsync(loginDTO.EmailOrUserName);
+                                  ?? await userManager.FindByEmailAsync(loginDTO.EmailOrUserName);
 
             if (DBUser == null)
                 return BadRequest(new { message = "Invalid username, email, or password" });
@@ -140,11 +140,12 @@ namespace project.Controllers
                 return BadRequest(new { message = "Invalid username or password" });
 
             List<Claim> userClaims = new()
-            {
-                new Claim(ClaimTypes.NameIdentifier, DBUser.Id),
-                new Claim(ClaimTypes.Name, DBUser.UserName),
-                new Claim(JwtRegisteredClaimNames.Iat, DateTime.UtcNow.ToString())
-            };
+    {
+        new Claim(ClaimTypes.NameIdentifier, DBUser.Id),
+        new Claim(ClaimTypes.Name, DBUser.UserName),
+        new Claim("ApplicationUserId", DBUser.Id), // إضافة ID كمطالبة
+        new Claim(JwtRegisteredClaimNames.Iat, DateTime.UtcNow.ToString())
+    };
 
             var roles = await userManager.GetRolesAsync(DBUser);
             foreach (var role in roles)
@@ -164,11 +165,8 @@ namespace project.Controllers
             return Ok(new
             {
                 token = new JwtSecurityTokenHandler().WriteToken(token),
-                expiration = DateTime.Now.AddHours(5),
-                userName = DBUser.UserName,
-                email = DBUser.Email,
-                applicationUserId = DBUser.Id,
-                role=roles.FirstOrDefault()
+                expiration = token.ValidTo,
+                userName = DBUser.UserName
             });
         }
 
