@@ -60,15 +60,16 @@ namespace project.Controllers
             });
         }
 
-        //[HttpGet("GetAllProductsDesc")]
-        //public async Task<IActionResult> GetAllProductsDesc(int page, int pageSize)
-        //{
-        //    var products = await GetAllProducts(page, pageSize);
-        //    var productDTOs = products.OrderByDescending(x => x.Price).ToList();
+        [HttpGet("GetAllProductsDesc")]
+        public async Task<IActionResult> GetAllProductsDesc()
 
-        //    return Ok(productDTOs);
+        {
+            var products = await GetAllProducts();
+            var productDTOs = products.OrderByDescending(x => x.Price).ToList();
 
-        //}
+            return Ok(productDTOs);
+
+        }
         [HttpGet("GetByName/{name}")]
         public async Task<IActionResult> GetByNAme(string name)
         {

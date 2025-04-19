@@ -16,7 +16,7 @@ namespace project.DTOS.ProductDTOs
         public string SellerName { get; set; }
         public string SubCategoryName { get; set; }
         public ICollection<ReadProductImageDTO> ProductImages { get; set; } = new List<ReadProductImageDTO>();
-        public ICollection<ReadProductAttributeDTO> product_Attributes { get; set; } = new List<ReadProductAttributeDTO>();
+        //public ICollection<ReadProductAttributeDTO> product_Attributes { get; set; } = new List<ReadProductAttributeDTO>();
     }
 }
 
