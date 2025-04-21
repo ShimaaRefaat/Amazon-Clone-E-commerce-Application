@@ -60,36 +60,54 @@ namespace project.Repository
                     var name = p.Name?.ToLower() ?? "";
                     var category = p.Category?.CategoryName?.ToLower() ?? "";
                     var description = p.Descreption?.ToLower() ?? "";
-                    var tags = p.sub_category != null ? new List<string> { p.sub_category.title.ToLower() } : new List<string>();
+                    var tag = p.sub_category?.title?.ToLower() ?? "";
 
-                    var exactMatch = name.Equals(term) ||
-                                     tags.Contains(term) ||
-                                     name.Contains(term);
+                    var combinedText = $"{name} {category} {description} {tag}";
 
-                    var nameScore = Fuzz.PartialRatio(name, term) * 0.6;
-                    var tagScore = tags.Any() ? Fuzz.PartialRatio(string.Join(" ", tags), term) * 0.3 : 0;
-                    var categoryScore = Fuzz.PartialRatio(category, term) * 0.1;
+                    // تقييم كل كلمة مدخلة على اسم المنتج والتاج
+                    var nameScore = terms.Select(t => Fuzz.PartialRatio(name, t)).Max();
+                    var tagScore = terms.Select(t => Fuzz.PartialRatio(tag, t)).Max();
+                    var categoryScore = terms.Select(t => Fuzz.PartialRatio(category, t)).Max();
+                    var descriptionScore = terms.Select(t => Fuzz.PartialRatio(description, t)).Max();
 
-                    var fullTextScore = Math.Max(
-                        Math.Max(Fuzz.Ratio(name, term), Fuzz.PartialRatio(name, term)),
-                        Math.Max(Fuzz.TokenSetRatio(name, term), Fuzz.TokenSortRatio(name, term))
-                    );
+                    // وزن أعلى للاسم والتاج
+                    var weightedScore =
+                        nameScore * 0.6 +
+                        tagScore * 0.3 +
+                        categoryScore * 0.05 +
+                        descriptionScore * 0.05;
+
+                    // تطابق كامل أو شبه كامل
+                    var fullTextScore = Fuzz.TokenSetRatio(combinedText, term);
+
+                    // نعتبره مطابق لو واحد فيهم قوي
+                    bool isStrongMatch =
+                        nameScore >= 80 ||
+                        tagScore >= 80 ||
+                        fullTextScore >= 80;
 
                     return new
                     {
                         Product = p,
-                        IsExactMatch = exactMatch,
-                        WeightedScore = nameScore + tagScore + categoryScore,
-                        FullTextScore = fullTextScore
+                        WeightedScore = weightedScore,
+                        FullTextScore = fullTextScore,
+                        IsStrongMatch = isStrongMatch
                     };
                 })
-                .Where(p => p.IsExactMatch || p.WeightedScore >= 65 || p.FullTextScore >= 70)
-                .OrderByDescending(p => p.IsExactMatch)
+                .Where(p => p.WeightedScore >= 60 || p.IsStrongMatch)
+                .OrderByDescending(p => p.IsStrongMatch)
                 .ThenByDescending(p => p.WeightedScore)
                 .ThenByDescending(p => p.FullTextScore)
-                .Select(p => p.Product);
+                .Select(p => p.Product)
+                .ToList();
 
             return matchedProducts;
         }
+
+
+
+
+
+
     }
 }

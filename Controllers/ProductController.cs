@@ -154,18 +154,31 @@ namespace project.Controllers
             var count = await unit.ProductRepository.CountAsync();
             return Ok(count);
         }
+
+
+
+
+
+
         [HttpGet("Search/{term}")]
         public async Task<IActionResult> Search(string term)
         {
             term = term.ToLower().Trim();
-
             var products = await repository.GetProductsByFuzzyMatch(term);
 
-            if (!products.Any()) return NotFound();
-
+            // حتى لو مفيش منتجات دقيقة، نرجع List فاضية بدل NotFound
             var productDTO = mapper.Map<List<ReadProductDTO>>(products);
             return Ok(productDTO);
         }
+
+
+
+
+
+
+
+
+
 
 
 
