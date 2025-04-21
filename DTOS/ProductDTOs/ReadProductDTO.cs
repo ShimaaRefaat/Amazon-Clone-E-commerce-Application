@@ -12,6 +12,6 @@ namespace project.DTO.ProductDTOs
         public int ProductID { get; set; }
         public ICollection<ReadReviewsDTO> Reviews { get; set; } = new List<ReadReviewsDTO>();
 
-     
+        public dealsDTO Deal { get; set; }
     }
 }

@@ -67,7 +67,11 @@ namespace project.MapperConfiguration
 
        
             CreateMap<CartItemDto, CartItem>()
-                .ForMember(dest => dest.CartItemID, opt => opt.Ignore()); 
+                .ForMember(dest => dest.CartItemID, opt => opt.Ignore());
+
+            CreateMap<Deal, dealsDTO>();
+            CreateMap<Product, ReadProductDTO>()
+                .ForMember(dest => dest.Deal, opt => opt.MapFrom(src => src.Deal));
 
 
 
