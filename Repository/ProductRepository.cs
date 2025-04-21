@@ -24,20 +24,20 @@ namespace project.Repository
 
         public async Task<List<Product>> GetByNamedAsync(string name)
         {
-            List<Product> products = await amazon.Products.Where(x => x.Name.Contains(name)).ToListAsync();
+            List<Product> products = await amazon.Products.Where(x => x.Name.Contains(name)).Include(x => x.Deal).ToListAsync();
             return products;
         }
 
 
         public async Task<List<Product>> GetBySubCategoryAsync(string subcategory)
         {
-            List<Product> products = await amazon.Products.Where(x => x.sub_category.title.Contains(subcategory)).ToListAsync();
+            List<Product> products = await amazon.Products.Where(x => x.sub_category.title.Contains(subcategory)).Include(x => x.Deal).ToListAsync();
             return products;
         }
 
         public async Task<List<Product>> GetByCategoryAsync(string category)
         {
-            List<Product> products = await amazon.Products.Where(x => x.Category.CategoryName.Contains(category)).ToListAsync();
+            List<Product> products = await amazon.Products.Where(x => x.Category.CategoryName.Contains(category)).Include(x => x.Deal).ToListAsync();
             return products;
         }
 
