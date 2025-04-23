@@ -7,6 +7,8 @@ namespace project.DTO.ReviewsDTO
         //public int ImageID { get; set; }
 
         public string ImageURL { get; set; }
+         public bool? IsPrimary { get; set; }
+
 
 
     }

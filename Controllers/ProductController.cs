@@ -60,15 +60,16 @@ namespace project.Controllers
             });
         }
 
-        //[HttpGet("GetAllProductsDesc")]
-        //public async Task<IActionResult> GetAllProductsDesc(int page, int pageSize)
-        //{
-        //    var products = await GetAllProducts(page, pageSize);
-        //    var productDTOs = products.OrderByDescending(x => x.Price).ToList();
+        [HttpGet("GetAllProductsDesc")]
+        public async Task<IActionResult> GetAllProductsDesc()
 
-        //    return Ok(productDTOs);
+        {
+            var products = await GetAllProducts();
+            var productDTOs = products.OrderByDescending(x => x.Price).ToList();
 
-        //}
+            return Ok(productDTOs);
+
+        }
         [HttpGet("GetByName/{name}")]
         public async Task<IActionResult> GetByNAme(string name)
         {
@@ -154,18 +155,31 @@ namespace project.Controllers
             var count = await unit.ProductRepository.CountAsync();
             return Ok(count);
         }
+
+
+
+
+
+
         [HttpGet("Search/{term}")]
         public async Task<IActionResult> Search(string term)
         {
             term = term.ToLower().Trim();
-
             var products = await repository.GetProductsByFuzzyMatch(term);
 
-            if (!products.Any()) return NotFound();
-
+            // حتى لو مفيش منتجات دقيقة، نرجع List فاضية بدل NotFound
             var productDTO = mapper.Map<List<ReadProductDTO>>(products);
             return Ok(productDTO);
         }
+
+
+
+
+
+
+
+
+
 
 
 
