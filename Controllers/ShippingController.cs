@@ -73,4 +73,15 @@ public class ShippingController : ControllerBase
     }
 
 
+    [HttpGet("details/{shippingId}")]
+
+    public async Task<IActionResult> GetShippingDetails(int shippingId, string currentuserid)
+    {
+        var shippingDetails = await _shippingRepository.GetShippingDetailsAsync(shippingId, currentuserid);
+        if (shippingDetails == null)
+            return NotFound("Shipping details not found.");
+
+        return Ok(shippingDetails);
+    }
+
 }

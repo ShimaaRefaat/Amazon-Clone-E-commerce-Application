@@ -162,4 +162,45 @@ public class ShippingRepository : IShippingRepository
         await _context.SaveChangesAsync();
         return true;
     }
+    public async Task<ShippingDetailsDto?> GetShippingDetailsAsync(int shippingId, string currentUserId)
+    {
+        return await _context.Shippings
+            .Where(s => s.ShippingID == shippingId && s.Order.ApplicationUserId == currentUserId)
+            .Include(s => s.Order)
+                .ThenInclude(o => o.OrderItems)
+                    .ThenInclude(oi => oi.Product)
+            .Include(s => s.Order)
+                .ThenInclude(o => o.Payments)
+            .Select(s => new ShippingDetailsDto
+            {
+                ShippingId = s.ShippingID,
+                ShippingAddress = s.ShippingAddress,
+                ShippingDate = s.ShippingDate,
+                TrackingNumber = s.TrackingNumber,
+                ShippingStatus = s.ShippingStatus,
+
+                OrderId = s.Order.OrderID,
+                OrderDate = s.Order.OrderDate,
+                OrderStatus = s.Order.OrderStatus,
+                TotalAmount = s.Order.TotalAmount,
+
+                PaymentMethod = s.Order.Payments.FirstOrDefault()!.PaymentMethod,
+                PaymentStatus = s.Order.Payments.FirstOrDefault()!.PaymentStatus,
+                PaymentDate = s.Order.Payments.FirstOrDefault()!.PaymentDate,
+
+                Products = s.Order.OrderItems.Select(oi => new ShippingProductItemDto
+                {
+                    ProductId = oi.Product.ProductID,
+                    ProductName = oi.Product.Name,
+                    ProductImageUrl = oi.Product.ImgCover,
+                    Quantity = oi.Quantity ?? 0,
+                    Price = (decimal)oi.Product.Price!,
+                    SubTotal = oi.SubTotal ?? 0
+                }).ToList(),
+
+                ApplicationUserId = s.Order.ApplicationUserId
+            })
+            .AsNoTracking()
+            .FirstOrDefaultAsync();
+    }
 }
