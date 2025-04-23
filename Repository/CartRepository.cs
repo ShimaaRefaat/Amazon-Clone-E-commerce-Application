@@ -17,22 +17,10 @@ namespace project.Repository
         {
             var cart = await amazon.Carts
                 .Include(c => c.CartItems)
-                .ThenInclude(i => i.Product)
+                    .ThenInclude(i => i.Product)
+                        .ThenInclude(p => p.Deal)
                 .FirstOrDefaultAsync(c => c.ApplicationUserId == applicationUserId);
 
-            if (cart == null)
-            {
-                // إنشاء عربة جديدة إذا لم توجد
-                cart = new Cart { ApplicationUserId = applicationUserId };
-                amazon.Carts.Add(cart);
-                await amazon.SaveChangesAsync();
-
-                // إعادة تحميل العربة مع العناصر
-                cart = await amazon.Carts
-                    .Include(c => c.CartItems)
-                    .ThenInclude(i => i.Product)
-                    .FirstOrDefaultAsync(c => c.ApplicationUserId == applicationUserId);
-            }
             if (cart == null)
             {
                 var userExists = await amazon.Users.AnyAsync(u => u.Id == applicationUserId);
@@ -44,6 +32,12 @@ namespace project.Repository
                 cart = new Cart { ApplicationUserId = applicationUserId };
                 amazon.Carts.Add(cart);
                 await amazon.SaveChangesAsync();
+
+                cart = await amazon.Carts
+                    .Include(c => c.CartItems)
+                        .ThenInclude(i => i.Product)
+                            .ThenInclude(p => p.Deal)
+                    .FirstOrDefaultAsync(c => c.ApplicationUserId == applicationUserId);
             }
 
             bool changesMade = false;
@@ -60,6 +54,19 @@ namespace project.Repository
                     item.Quantity = item.Product.StockQuantity;
                     amazon.Entry(item).State = EntityState.Modified;
                     changesMade = true;
+                }
+
+ 
+               // حساب الخصم إن وُجد
+                if (item.Product.Deal != null)
+                {
+                    var now = DateTime.UtcNow;
+                    if (item.Product.Deal.StartDate <= now && item.Product.Deal.EndDate >= now)
+                    {
+                        var discount = item.Product.Price * (item.Product.Deal.DiscountPercentage / 100);
+                        var discountedPrice = item.Product.Price - discount;
+                        item.Product.Price = discountedPrice;
+                    }
                 }
             }
 

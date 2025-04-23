@@ -69,6 +69,30 @@ namespace project.MapperConfiguration
             CreateMap<CartItemDto, CartItem>()
                 .ForMember(dest => dest.CartItemID, opt => opt.Ignore());
 
+
+            CreateMap<CartItem, CartItemDto>()
+    .ForMember(dest => dest.DiscountPercentage, opt => opt.MapFrom(src =>
+        src.Product.Deal != null &&
+        src.Product.Deal.StartDate <= DateTime.Now &&
+        src.Product.Deal.EndDate >= DateTime.Now
+            ? src.Product.Deal.DiscountPercentage
+            : 0))
+
+    .ForMember(dest => dest.PriceAfterDiscount, opt => opt.MapFrom(src =>
+        src.Product.Deal != null &&
+        src.Product.Deal.StartDate <= DateTime.Now &&
+        src.Product.Deal.EndDate >= DateTime.Now
+            ? src.Product.Price - (src.Product.Price * src.Product.Deal.DiscountPercentage / 100)
+            : src.Product.Price))
+
+    .ForMember(dest => dest.TotalAfterDiscount, opt => opt.MapFrom(src =>
+        src.Product.Deal != null &&
+        src.Product.Deal.StartDate <= DateTime.Now &&
+        src.Product.Deal.EndDate >= DateTime.Now
+            ? (src.Product.Price - (src.Product.Price * src.Product.Deal.DiscountPercentage / 100)) * src.Quantity
+            : src.Product.Price * src.Quantity));
+
+
             CreateMap<Deal, dealsDTO>();
             CreateMap<Product, ReadProductDTO>()
                 .ForMember(dest => dest.Deal, opt => opt.MapFrom(src => src.Deal));
