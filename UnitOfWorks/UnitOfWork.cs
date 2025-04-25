@@ -45,11 +45,11 @@ namespace project.UnitOfWorks
             orderRepo = _orderRepo;
             reviewRepo = _reviewRepo;
         }
-       
+        public AmazonCloneDBContext AmazonContext => amazon;
         public ICategoryRepository CategoryRepository => _categoryRepository ??= new CategoryRepository(amazon);
         public IProductRepository ProductRepository => _productRepository ??= new ProductRepository(amazon);
         public IUserRepository UserRepository => _userRepository ??= new UserRepository(amazon);
-       
+        public IProductImageRepository ProductImageRepository => _productImageRepository ??= new ProductImageRepository(amazon);    
 
         public ISubCategoryRepository SubCategoryRepository => _subCategoryRepository ??= new SubCategoryRepository(amazon);
 
@@ -80,6 +80,7 @@ namespace project.UnitOfWorks
         private IProductRepository _productRepository;
         private ISubCategoryRepository _subCategoryRepository;
         private IUserRepository _userRepository;
+        private IProductImageRepository _productImageRepository;
 
         public async Task SaveAsync()
         {

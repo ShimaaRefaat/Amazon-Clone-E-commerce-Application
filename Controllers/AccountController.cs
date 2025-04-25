@@ -55,16 +55,17 @@ namespace project.Controllers
             if (registerDTO == null)
                 return BadRequest(new { message = "Invalid request body" });
 
-            if (pendingUsers.ContainsKey(registerDTO.Email))
-                return BadRequest(new { message = "This email is already in pending confirmation." });
-
             if (await userManager.FindByNameAsync(registerDTO.UserName) != null
                 || await userManager.FindByEmailAsync(registerDTO.Email) != null)
                 return BadRequest(new { message = "This username or email is already registered" });
 
             if (!ModelState.IsValid)
-                return BadRequest(ModelState);
+            {
+                var errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList();
+                return BadRequest(new { errors });
+            }
 
+            // Continue with OTP logic
             string otp = new Random().Next(100000, 999999).ToString();
 
             pendingUsers[registerDTO.Email] = new PendingUserData
@@ -78,6 +79,7 @@ namespace project.Controllers
 
             return Ok(new { message = "OTP sent to your email. Please confirm to complete registration." });
         }
+
 
         [HttpPost("confirm-otp")]
         public async Task<IActionResult> ConfirmOTP([FromBody] OTPVerificationDTO dto)
@@ -113,8 +115,8 @@ namespace project.Controllers
             cartrepo.amazon.Carts.Add(cart);
             await cartrepo.amazon.SaveChangesAsync();
 
-            string token = await userManager.GenerateEmailConfirmationTokenAsync(user);
-            await SendEmail(user.Email, token, "active", "Active Email", "Please click on button to activate your email");
+            //string token = await userManager.GenerateEmailConfirmationTokenAsync(user);
+            //await SendEmail(user.Email, token, "active", "Active Email", "Please click on button to activate your email");
 
             pendingUsers.Remove(dto.Email);
 
@@ -143,8 +145,10 @@ namespace project.Controllers
     {
         new Claim(ClaimTypes.NameIdentifier, DBUser.Id),
         new Claim(ClaimTypes.Name, DBUser.UserName),
-        new Claim("ApplicationUserId", DBUser.Id), // إضافة ID كمطالبة
-        new Claim(JwtRegisteredClaimNames.Iat, DateTime.UtcNow.ToString())
+        new Claim("ApplicationUserId", DBUser.Id),
+      new Claim(JwtRegisteredClaimNames.Iat,
+    new DateTimeOffset(DateTime.UtcNow).ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64)
+
     };
 
             var roles = await userManager.GetRolesAsync(DBUser);

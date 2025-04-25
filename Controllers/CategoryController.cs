@@ -33,6 +33,24 @@ namespace project.Controllers
             if (catDto == null) return NotFound();
             return Ok(catDto);
         }
+        [HttpGet("GetAllCategoriesPagination")]
+        public async Task<IActionResult> GetAll(int page,int pageSize)
+        {
+            var cat = await unit.CategoryRepository.GetAllAsync();
+            int totalCount = cat.Count();
+            int totalPages = (int)Math.Ceiling((decimal)totalCount / pageSize);
+            if (cat == null) return NotFound();
+            List<UpdateCategoryDTO> catDto = mapper.Map<List<UpdateCategoryDTO>>(cat).Skip((page - 1) * pageSize).Take(pageSize).ToList();
+            if (catDto == null) return NotFound();
+            return Ok(new
+            {
+                category = catDto,
+                totalCount = totalCount,
+                totalPages = totalPages,
+                currentPage = page
+            });
+        }
+
 
         [HttpGet("GetById/{id}")]
         public async Task<IActionResult> GetById(int id)

@@ -46,7 +46,7 @@ namespace project.Controllers
         [HttpGet("GetAllProductsPagination")]
         public async Task<IActionResult> GetAllProducts(int page, int pageSize)
         {
-            var products = await unit.ProductRepository.GetAllAsync(x => x.ProductImages, x => x.Reviews, x => x.product_Attributes);
+            var products = await unit.ProductRepository.GetAllAsync(x => x.ProductImages,x=>x.sub_category ,x => x.Reviews, x => x.product_Attributes);
             var totalCount = products.Count();
             int totalPages = (int)Math.Ceiling((decimal)totalCount / pageSize);
           
@@ -75,7 +75,9 @@ namespace project.Controllers
         {
             List<Product> products = await repository.GetByNamedAsync(name);
             if (products == null) return NotFound();
+
             List<ReadProductDTO> productDTO = mapper.Map<List<ReadProductDTO>>(products);
+
             return Ok(productDTO);
         }
 
@@ -84,7 +86,9 @@ namespace project.Controllers
         {
             Product product = await unit.ProductRepository.GetByIdAsync(id);
             if (product == null) return NotFound();
+          
             ReadProductDTO productDTO = mapper.Map<ReadProductDTO>(product);
+            //productDTO.SubCategoryName  = product.sub_category?.title;
             return Ok(productDTO);
         }
 
@@ -114,30 +118,145 @@ namespace project.Controllers
             List<ReadProductDTO> productDTO = mapper.Map<List<ReadProductDTO>>(products);
             return Ok(productDTO);
         }
+        [HttpGet("GetCategoriesAndSubCategories")]
+        public IActionResult GetCategoriesAndSubCategories()
+        {
+            var categories = unit.AmazonContext.Categories
+                                     .Select(c => new { c.CategoryID, c.CategoryName })
+                                     .ToList();
+
+            var subCategories = unit.AmazonContext.SubCategories
+                                         .Select(sc => new { sc.sub_categoryID, sc.title, sc.CategoryID,sc.Category.CategoryName })
+                                         .ToList();
+
+            var result = new
+            {
+                Categories = categories,
+                SubCategories = subCategories
+            };
+
+            return Ok(result);
+        }
+
 
         [HttpPost]
-        public async Task<IActionResult> AddProduct(AddProductDTO productDto)
+        public async Task<IActionResult> AddProduct([FromBody] AddProductDTO productDto)
         {
-            if (productDto == null) return BadRequest();
-            if (!ModelState.IsValid) return BadRequest(ModelState);
-            Product newProduct = mapper.Map<Product>(productDto);
-            await unit.ProductRepository.AddAsync(newProduct);
-            await unit.SaveAsync();
-            return Ok(productDto);
 
+            var category = unit.AmazonContext.Categories.FirstOrDefault(c => c.CategoryID == productDto.CategoryID);
+            var subCategory = await unit.AmazonContext.SubCategories
+     .FirstOrDefaultAsync(sc => sc.sub_categoryID == productDto.sub_categoryID
+                              && sc.CategoryID == productDto.CategoryID);
+
+            if (category == null )
+            {
+                return BadRequest("Invalid Category id");
+            }
+            if(subCategory == null)
+                return BadRequest("unmatched or invalid");
+
+            var product = new Product
+            {
+                Name = productDto.Name,
+                Price = productDto.Price,
+                PriceAfterDiscount = productDto.PriceAfterDiscount,
+                Descreption = productDto.Descreption,
+                StockQuantity = productDto.StockQuantity,
+                Rating = productDto.Rating,
+                ImgCover = productDto.ImgCover,
+                CategoryID = productDto.CategoryID,
+                sub_categoryID = productDto.sub_categoryID,
+              
+            };
+
+          await  unit.ProductRepository.AddAsync(product);
+          await  unit.SaveAsync();
+            foreach (var imgDto in productDto.ProductImages)
+            {
+                var image = new ProductImage
+                {
+                    ImageURL = imgDto.ImageURL,
+                    IsPrimary = imgDto.IsPrimary,
+                    ProductID = product.ProductID  
+                };
+                await unit.ProductImageRepository.AddAsync(image);
+            }
+
+            await unit.SaveAsync();
+
+            return Ok(productDto);
         }
 
         [HttpPut("UpdateProduct/{id}")]
-        public async Task<IActionResult> Update(int id,UpdateProductDTO updateProduct)
+        public async Task<IActionResult> Update(int id, [FromBody] UpdateProductDTO productDto)
         {
-            if (updateProduct == null) return BadRequest();
-            if (!ModelState.IsValid) return BadRequest();
-            Product newProduct = mapper.Map<Product>(updateProduct);
-            await unit.ProductRepository.UpdateAsync(newProduct);
-            await unit.SaveAsync();
-            return Ok(updateProduct);
+            if (productDto == null || !ModelState.IsValid)
+                return BadRequest();
 
+            var existingProduct = await repository.GetProductWithImagesAsync(id);
+            if (existingProduct == null)
+                return NotFound(new { message = "Product not found" });
+
+            
+            existingProduct.Name = productDto.Name;
+            existingProduct.Price = productDto.Price;
+            existingProduct.PriceAfterDiscount = productDto.PriceAfterDiscount;
+            existingProduct.Descreption = productDto.Descreption;
+            existingProduct.StockQuantity = productDto.StockQuantity;
+            existingProduct.Rating = productDto.Rating;
+            existingProduct.ImgCover = productDto.ImgCover;
+            existingProduct.CategoryID = productDto.CategoryID;
+            existingProduct.sub_categoryID = productDto.sub_categoryID;
+
+            
+            var newImageList = new List<ProductImage>();
+
+            foreach (var imgDto in productDto.ProductImages)
+            {
+                if (imgDto.ImageID.HasValue)
+                {
+                    
+                    var existingImage = existingProduct.ProductImages.FirstOrDefault(img => img.ImageID == imgDto.ImageID.Value);
+                    if (existingImage != null)
+                    {
+                        existingImage.ImageURL = imgDto.ImageURL;
+                        existingImage.IsPrimary = imgDto.IsPrimary;
+                        newImageList.Add(existingImage); 
+                    }
+                }
+                else
+                {
+                    
+                    var newImage = new ProductImage
+                    {
+                        ImageURL = imgDto.ImageURL,
+                        IsPrimary = imgDto.IsPrimary,
+                        ProductID = existingProduct.ProductID
+                    };
+                    newImageList.Add(newImage);
+                }
+            }
+
+            
+            var imagesToDelete = existingProduct.ProductImages
+                .Where(img => !productDto.ProductImages.Any(i => i.ImageID == img.ImageID))
+                .ToList();
+
+            foreach (var img in imagesToDelete)
+            {
+                await unit.ProductImageRepository.DeleteAsync(img.ImageID);
+            }
+
+            
+            existingProduct.ProductImages = newImageList;
+
+            await unit.ProductRepository.UpdateAsync(existingProduct);
+            await unit.SaveAsync();
+
+            return Ok(productDto);
         }
+
+
         [HttpDelete]
         public async Task<IActionResult> Delete(int id)
         {

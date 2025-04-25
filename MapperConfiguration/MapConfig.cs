@@ -25,10 +25,14 @@ namespace project.MapperConfiguration
 
 
             CreateMap<Product, ReadProductDTO>().ReverseMap();
-            CreateMap<Product, AddProductDTO>().AfterMap((src,dest)=>{ src.ApplicationUser.NormalizedUserName = dest.SellerName;
-            src.sub_category.title = dest.SubCategoryName;
+            CreateMap<Product, AddProductDTO>().AfterMap((src, dest) =>
+            {
+            
+
+
             }).ReverseMap();
-            CreateMap<Product, UpdateProductDTO>().AfterMap((src, dest) => { src.ApplicationUser.NormalizedUserName = dest.SellerName; }).ReverseMap();
+            //CreateMap<AddProductDTO, Product>().AfterMap((src, dest) => src.SubCategoryName = dest.sub_category.title);
+            CreateMap<Product, UpdateProductDTO>().ReverseMap();
 
 
             CreateMap<ProductImage, ReadProductImageDTO>().ReverseMap();

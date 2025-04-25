@@ -40,6 +40,12 @@ namespace project.Repository
             List<Product> products = await amazon.Products.Where(x => x.Category.CategoryName.Contains(category)).Include(x => x.Deal).ToListAsync();
             return products;
         }
+        public async Task<Product> GetProductWithImagesAsync(int id)
+        {
+            return await amazon.Products
+                .Include(p => p.ProductImages)
+                .FirstOrDefaultAsync(p => p.ProductID == id);
+        }
 
         public async Task<IEnumerable<Product>> GetProductsByFuzzyMatch(string term)
         {

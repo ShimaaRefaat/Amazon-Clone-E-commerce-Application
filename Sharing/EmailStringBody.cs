@@ -33,7 +33,7 @@
         {message}
     </h1>
     <hr><br>
-    <a class=""button"" href=""http://localhost:4200/login={email}&code={encodeToken}"">
+    <a class=""button"" href=""http://localhost:4200/login"">
       {message}
     </a>
 </body>
@@ -42,3 +42,4 @@
         }
     }
 }
+    //< a class= ""button"" href=""http://localhost:4200/login={email}&code={encodeToken}"">
