@@ -45,23 +45,45 @@ namespace project
                 options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
                 options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
                 options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
-            }).AddJwtBearer(options =>
-            {
-                options.SaveToken = true;
-                options.RequireHttpsMetadata = false;
-                options.TokenValidationParameters = new TokenValidationParameters
-                {
-                    ValidateIssuer = true,
-                    ValidIssuer = builder.Configuration["JWT:IssuerIP"],
-                    ValidateAudience = true,
-                    ValidAudience = builder.Configuration["JWT:AudianceIP"],
-                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["JWT:SecretKey"]))
-                };
-            });
+            })
+  .AddJwtBearer(options =>
+  {
+      options.SaveToken = true;
+      options.RequireHttpsMetadata = false;
+      options.TokenValidationParameters = new TokenValidationParameters
+      {
+          ValidateIssuer = true,
+          ValidIssuer = builder.Configuration["JWT:IssuerIP"],
+
+          ValidateAudience = true,
+          ValidAudience = builder.Configuration["JWT:AudianceIP"],
+
+          ValidateLifetime = true, // ✅ مهم عشان يتحقق من صلاحية التوكن
+
+          ValidateIssuerSigningKey = true, // ✅ مهم جدًا عشان يتحقق من التوقيع
+
+          IssuerSigningKey = new SymmetricSecurityKey(
+              Encoding.UTF8.GetBytes(builder.Configuration["JWT:SecretKey"])
+          ),
+
+          ClockSkew = TimeSpan.Zero, // ✅ يمنع التأخير اللي ممكن يسبب رفض التوكن
+             RoleClaimType = "http://schemas.microsoft.com/ws/2008/06/identity/claims/role"
+      };
+  });
+
 
             builder.Services.AddAuthorization();
             builder.Services.AddSingleton<IConfiguration>(builder.Configuration);
             builder.Services.AddHttpClient<ChatbotService>();
+            builder.Services.Configure<IISServerOptions>(options =>
+            {
+                options.MaxRequestBodySize = 104857600; // 100 MB
+            });
+
+            builder.WebHost.ConfigureKestrel(options =>
+            {
+                options.Limits.MaxRequestBodySize = 104857600; // 100 MB
+            });
 
 
             // Add AutoMapper configurations
@@ -82,6 +104,7 @@ namespace project
             builder.Services.AddScoped<ProductRepository>();
             builder.Services.AddScoped<SubCategoryRepository>();
             builder.Services.AddScoped<UserRepository>();
+            builder.Services.AddScoped<ProductImageRepository>();
             builder.Services.AddScoped<EmailService>();
             builder.Services.AddScoped<PaymentRepository>();
             builder.Services.AddScoped<PayPalService>();

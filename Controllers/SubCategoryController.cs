@@ -33,6 +33,24 @@ namespace project.Controllers
 
             return Ok(CategoryDtoList);
         }
+        [HttpGet("GetAllSubCategoriesPagination")]
+        public async Task<IActionResult> GetAllSubCategories(int page, int pageSize)
+        {
+            var subCategories = await unit.SubCategoryRepository.GetAllAsync();
+            var totalCount = subCategories.Count();
+            int totalPages = (int)Math.Ceiling((decimal)totalCount / pageSize);
+            if (subCategories == null) return NotFound();
+            List<readSubcategoryDto> CategoryDtoList = mapper.Map<List<readSubcategoryDto>>(subCategories).Skip((page - 1) * pageSize).Take(pageSize).ToList();
+
+            return Ok(new
+            {
+                category = CategoryDtoList,
+                totalCount = totalCount,
+                totalPages = totalPages,
+                currentPage = page
+            });
+        }
+
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {

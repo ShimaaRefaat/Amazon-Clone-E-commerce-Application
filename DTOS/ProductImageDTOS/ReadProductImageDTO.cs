@@ -4,10 +4,12 @@ namespace project.DTO.ReviewsDTO
 {
     public class ReadProductImageDTO
     {
-        //public int ImageID { get; set; }
 
+
+        public int? ImageID { get; set; }
         public string ImageURL { get; set; }
          public bool? IsPrimary { get; set; }
+        //public int? ProductID { get; set; }
 
 
 
