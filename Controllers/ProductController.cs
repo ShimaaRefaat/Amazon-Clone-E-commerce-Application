@@ -43,21 +43,32 @@ namespace project.Controllers
 
         }
 
-        [HttpGet("GetAllProductsPagination")]
-        public async Task<IActionResult> GetAllProducts(int page, int pageSize)
+        [HttpGet("GetAllProductsPagination/{ParentId}/{ChildId}/{pgNumber}/{pgSize}")]
+        public async Task<IActionResult> GetAllProducts(int ParentId,int ChildId,int pgNumber, int pgSize)
         {
-            var products = await unit.ProductRepository.GetAllAsync(x => x.ProductImages,x=>x.sub_category ,x => x.Reviews, x => x.product_Attributes);
-            var totalCount = products.Count();
-            int totalPages = (int)Math.Ceiling((decimal)totalCount / pageSize);
-          
-            var productDTOs = mapper.Map<List<ReadProductDTO>>(products).Skip((page - 1) * pageSize).Take(pageSize).ToList();
-            return Ok(new
-            {
-                data = productDTOs,
-                totalCount = totalCount,
-                totalPages = totalPages,
-                currentPage = page
-            });
+            //var products = await unit.ProductRepository.GetAllAsync(x => x.ProductImages, x => x.sub_category, x => x.Reviews, x => x.product_Attributes);
+            //var totalCount = products.Count();
+            //int totalPages = (int)Math.Ceiling((decimal)totalCount / pageSize);
+
+            //var productDTOs = mapper.Map<List<ReadProductDTO>>(products).Skip((page - 1) * pageSize).Take(pageSize).ToList();
+            //return Ok(new
+            //{
+            //    data = productDTOs,
+            //    totalCount = totalCount,
+            //    totalPages = totalPages,
+            //    currentPage = page
+            //});
+
+            var result = await repository.GetAllPaginatedProducts();
+            var mappedResult = mapper.Map<List<ReadProductDTO>>(result);
+            if (ParentId > 0)
+                mappedResult = mappedResult.Where(pc => pc.CategoryID == ParentId).ToList();
+            if (ChildId > 0)
+                mappedResult = mappedResult.Where(pc => pc.sub_categoryID == ChildId).ToList();
+
+            mappedResult = mappedResult.Skip((pgNumber - 1) * pgSize).Take(pgSize).ToList();
+
+            return Ok(mappedResult);
         }
 
         [HttpGet("GetAllProductsDesc")]
