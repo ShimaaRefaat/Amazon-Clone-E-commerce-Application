@@ -16,7 +16,7 @@ namespace project.Controllers
     [Route("api/[controller]")]
     [ApiController]
 
-    [Authorize(Roles = "Admin")]
+    //[Authorize(Roles = "Admin")]
     public class RolesController : ControllerBase
     {
         private readonly RoleManager<IdentityRole> roleManager;
@@ -38,7 +38,7 @@ namespace project.Controllers
         [HttpPost("CreateRoles")]
         public async Task<IActionResult> CreateRoles()
         {
-            string[] roles = { "Admin", "Seller", "Customer" };
+            string[] roles = { "Admin", "Seller", "Customer","Shipper" };
             bool allRolesExist = true;
 
             foreach (var role in roles)
