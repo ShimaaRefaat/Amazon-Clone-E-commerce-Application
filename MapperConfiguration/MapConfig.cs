@@ -39,12 +39,22 @@ namespace project.MapperConfiguration
 
 
             CreateMap<Product, ReadProductDTO>().ReverseMap();
-            CreateMap<Product, AddProductDTO>().AfterMap((src, dest) =>
+            CreateMap<Product, AddProductDTO>().AfterMap((src,dest) => {
+                dest.ProductImages = src.ProductImages.Select(x =>
             {
+                return new ReadProductImageDTO
+                {
+                    ImageID = x.ImageID,
+                    ImageURL = x.ImageURL,
 
-
-
+                };
+            }).ToList();
             }).ReverseMap();
+
+
+
+
+
             //CreateMap<AddProductDTO, Product>().AfterMap((src, dest) => src.SubCategoryName = dest.sub_category.title);
             CreateMap<Product, UpdateProductDTO>().ReverseMap();
 
