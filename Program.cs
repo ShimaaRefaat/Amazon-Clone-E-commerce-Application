@@ -10,6 +10,7 @@ using project.Repository;
 using project.Services;
 using project.UnitOfWorks;
 using System.Text;
+using System.Text.Json.Serialization;
 
 namespace project
 {
@@ -20,8 +21,17 @@ namespace project
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
+            //builder.Services.AddDbContext<AmazonCloneDBContext>(options =>
+            //    options.UseLazyLoadingProxies().UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
             builder.Services.AddDbContext<AmazonCloneDBContext>(options =>
-                options.UseLazyLoadingProxies().UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+            {
+                options.UseSqlServer(
+                    builder.Configuration.GetConnectionString("DefaultConnection"),
+                    sqlOptions => sqlOptions.CommandTimeout(300)
+                );
+
+            });
 
             // CORS configuration
             builder.Services.AddCors(options =>
@@ -86,11 +96,14 @@ namespace project
             });
 
 
-            // Add AutoMapper configurations
+            //// Add AutoMapper configurations
             builder.Services.AddAutoMapper(typeof(MapConfig));
             builder.Services.AddAutoMapper(typeof(PaymentMapConfig));
             builder.Services.AddAutoMapper(typeof(WishlistMapConfig), typeof(OrderMapConfig));
 
+
+            // Add AutoMapper configurations
+            //builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
             // Add controllers and Swagger
             builder.Services.AddControllers();
             builder.Services.AddEndpointsApiExplorer();

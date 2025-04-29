@@ -24,7 +24,7 @@ public partial class Shipping
     public int? TrackingNumber { get; set; }
 
     [StringLength(20)]
-    public string ShippingStatus { get; set; }
+    public string ShippingStatus { get; set; } // Pending - Success - ( Not Accept / Refund ) 
 
     public int? OrderID { get; set; }
 
