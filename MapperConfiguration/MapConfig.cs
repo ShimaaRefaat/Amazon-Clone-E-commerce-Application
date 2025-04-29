@@ -17,17 +17,31 @@ namespace project.MapperConfiguration
 {
     public class MapConfig : Profile
     {
-        public MapConfig() {
+        public MapConfig()
+        {
             CreateMap<Category, AddCategoryDto>().ReverseMap();
             CreateMap<Category, UpdateCategoryDTO>().ReverseMap();
-            CreateMap<Category,ReadCategoryDTO>().ReverseMap(); 
+            CreateMap<Category, ReadCategoryDTO>().ReverseMap();
 
+
+
+
+
+            //CreateMap<Product, ReadProductDTO>()
+            //    .ForMember(dest=>dest.ProductID,option=>option.MapFrom(src=>src.ProductID))
+            //    .ForMember(dest=>dest.Deal, option=>option.MapFrom(src=>src.Deal))
+            //    .ForMember(dest => dest.Reviews, opt => opt.MapFrom(src => src.Reviews != null ? src.Reviews : null))
+            //    .ReverseMap();
+
+
+            //CreateMap<Product, ReadProductDTO>()
+                
 
 
             CreateMap<Product, ReadProductDTO>().ReverseMap();
             CreateMap<Product, AddProductDTO>().AfterMap((src, dest) =>
             {
-            
+
 
 
             }).ReverseMap();
@@ -41,15 +55,15 @@ namespace project.MapperConfiguration
             CreateMap<Review, ReadReviewsDTO>()
      .AfterMap((src, dest) =>
      {
-         dest.UserName = src.ApplicationUser.UserName; 
+         dest.UserName = src.ApplicationUser.UserName;
      })
      .ReverseMap();
 
 
 
             CreateMap<product_Attribute, ReadProductAttributeDTO>().ReverseMap();
-            CreateMap<ApplicationUser, ReadUserDTO>().AfterMap((src,dest)=> { dest.Id = src.Id; });
-            
+            CreateMap<ApplicationUser, ReadUserDTO>().AfterMap((src, dest) => { dest.Id = src.Id; });
+
 
 
             CreateMap<SubCategory, AddSubCategoryDTO>();
@@ -61,15 +75,15 @@ namespace project.MapperConfiguration
             CreateMap<Cart, CartDto>()
                  .ForMember(dest => dest.Items, opt => opt.MapFrom(src => src.CartItems));
 
-           
+
             CreateMap<CartDto, Cart>()
-                .ForMember(dest => dest.CartID, opt => opt.Ignore()) 
+                .ForMember(dest => dest.CartID, opt => opt.Ignore())
                 .ForMember(dest => dest.CartItems, opt => opt.MapFrom(src => src.Items));
 
-       
+
             CreateMap<CartItem, CartItemDto>();
 
-       
+
             CreateMap<CartItemDto, CartItem>()
                 .ForMember(dest => dest.CartItemID, opt => opt.Ignore());
 

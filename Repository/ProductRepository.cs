@@ -112,6 +112,17 @@ namespace project.Repository
 
 
 
+        public async Task<List<Product>> GetAllPaginatedProducts()
+        {
+            var products = await amazon.Products
+                //.Include(sc=>sc.sub_category)
+                //.ThenInclude(pc=>pc.Category)
+                //.Include(c=>c.Category)
+                //.ThenInclude(sc=>sc.SubCategories)
+                .ToListAsync();
+            return products;
+        }
+
 
 
 
