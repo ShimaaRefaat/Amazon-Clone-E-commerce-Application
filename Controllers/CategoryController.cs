@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using project.DTO.CategoryDTO;
+using project.DTOS.CategoryDTO;
 using project.Models;
 using project.Repository;
 using project.UnitOfWorks;
@@ -110,6 +111,13 @@ namespace project.Controllers
         {
             var count = await unit.CategoryRepository.CountAsync();
             return Ok(count);
+        }
+        [HttpGet("GetCategoryDetails")]
+        public async Task<ActionResult> GetCategoryDetails()
+        {
+            var result = await repository.GetCategoryDetails();
+            var mappedResult=  mapper.Map<List<CategoryDetailsDTO>>(result);  
+            return Ok(mappedResult);
         }
     }
 }

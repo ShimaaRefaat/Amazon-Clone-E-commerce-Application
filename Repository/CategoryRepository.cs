@@ -17,5 +17,10 @@ namespace project.Repository
             return categories;
         }
 
+        public async Task<List<Category>> GetCategoryDetails()
+        {
+            return await amazon.Categories.Include(sc => sc.SubCategories).ToListAsync();
+        }
+
     }
 }
