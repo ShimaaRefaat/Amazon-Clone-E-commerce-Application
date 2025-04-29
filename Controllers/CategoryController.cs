@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using project.DTO.CategoryDTO;
+using project.DTOS.CategoryDTO;
 using project.Models;
 using project.Repository;
 using project.UnitOfWorks;
@@ -27,14 +28,14 @@ namespace project.Controllers
         [HttpGet("GetAllCategories")]
         public async Task<IActionResult> GetAll()
         {
-           var cat = await unit.CategoryRepository.GetAllAsync();
-            if(cat == null) return NotFound();  
+            var cat = await unit.CategoryRepository.GetAllAsync();
+            if (cat == null) return NotFound();
             List<UpdateCategoryDTO> catDto = mapper.Map<List<UpdateCategoryDTO>>(cat);
             if (catDto == null) return NotFound();
             return Ok(catDto);
         }
         [HttpGet("GetAllCategoriesPagination")]
-        public async Task<IActionResult> GetAll(int page,int pageSize)
+        public async Task<IActionResult> GetAll(int page, int pageSize)
         {
             var cat = await unit.CategoryRepository.GetAllAsync();
             int totalCount = cat.Count();
@@ -65,7 +66,7 @@ namespace project.Controllers
         [HttpGet("GetByName/{name}")]
         public async Task<IActionResult> GetByNAme(string name)
         {
-           List <Category> category = await repository.GetByNamedAsync(name);
+            List<Category> category = await repository.GetByNamedAsync(name);
             if (category == null) return NotFound();
             List<AddCategoryDto> categorydto = mapper.Map<List<AddCategoryDto>>(category);
             return Ok(categorydto);
@@ -77,8 +78,8 @@ namespace project.Controllers
             if (categoryDto == null) return BadRequest();
             if (!ModelState.IsValid) return BadRequest(ModelState);
             Category newCategory = mapper.Map<Category>(categoryDto);
-          await  unit.CategoryRepository.AddAsync(newCategory);
-           await unit.SaveAsync();
+            await unit.CategoryRepository.AddAsync(newCategory);
+            await unit.SaveAsync();
             return Ok(categoryDto);
 
         }
@@ -86,7 +87,7 @@ namespace project.Controllers
         [HttpPut("UpdateCategory/{id}")]
         public async Task<IActionResult> Update(int id, UpdateCategoryDTO updateCategoryDTO)
         {
-            if (updateCategoryDTO == null) return BadRequest(); 
+            if (updateCategoryDTO == null) return BadRequest();
             if (!ModelState.IsValid) return BadRequest();
             updateCategoryDTO.CategoryID = id;
             Category newCategory = mapper.Map<Category>(updateCategoryDTO);
@@ -96,12 +97,13 @@ namespace project.Controllers
 
         }
         [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id) { 
+        public async Task<IActionResult> Delete(int id)
+        {
 
-        Category category =await unit.CategoryRepository.GetByIdAsync(id); 
+            Category category = await unit.CategoryRepository.GetByIdAsync(id);
             if (category == null) return NotFound();
-          await  unit.CategoryRepository.DeleteAsync(id);
-         await   unit.SaveAsync();
+            await unit.CategoryRepository.DeleteAsync(id);
+            await unit.SaveAsync();
             return Ok(category);
         }
 
@@ -110,6 +112,13 @@ namespace project.Controllers
         {
             var count = await unit.CategoryRepository.CountAsync();
             return Ok(count);
+        }
+        [HttpGet("GetCategoryDetails")]
+        public async Task<ActionResult> GetCategoryDetails()
+        {
+            var result = await repository.GetCategoryDetails();
+            var mappedResult = mapper.Map<List<CategoryDetailsDTO>>(result);
+            return Ok(mappedResult);
         }
     }
 }
