@@ -117,7 +117,9 @@ namespace project.Controllers
         public async Task<ActionResult> GetCategoryDetails()
         {
             var result = await repository.GetCategoryDetails();
+
             var mappedResult = mapper.Map<List<CategoryDetailsDTO>>(result);
+
             return Ok(mappedResult);
         }
     }
