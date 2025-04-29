@@ -63,7 +63,9 @@ public partial class AmazonCloneDBContext : IdentityDbContext<ApplicationUser>
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
 
-                           => optionsBuilder.UseSqlServer("Server=db18197.public.databaseasp.net; Database=db18197; User Id=db18197; Password=mR_8@2Fkp+5J; Encrypt=False; MultipleActiveResultSets=True;");
+
+                           => optionsBuilder.UseSqlServer("Data Source=.;Initial Catalog=AmazonDB;Integrated Security=True;Trust Server Certificate=True");
+
 
 
 

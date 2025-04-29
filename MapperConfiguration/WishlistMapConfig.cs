@@ -24,9 +24,11 @@ namespace project.MapperConfiguration
 
             // Mapper For CategoriesDTO
             CreateMap<Category, CategoryDetailsDTO>()
-                .ForMember(dest => dest.ParentCategoryId, option => option.MapFrom(src=>src.CategoryID))
-                .ForMember(dest => dest.ParentCategoryName, option => option.MapFrom(src=>src.CategoryName))
-                .ForMember(dest => dest.SubCategoryDetails, option => option.MapFrom(src=>src.SubCategories))
+
+                .ForMember(dest => dest.ParentCategoryId, option => option.MapFrom(src => src.CategoryID))
+                .ForMember(dest => dest.ParentCategoryName, option => option.MapFrom(src => src.CategoryName))
+                .ForMember(dest => dest.SubCategoryDetails, option => option.MapFrom(src => src.SubCategories))
+
                 .ReverseMap();
 
             CreateMap<SubCategoryDetailsDTO, SubCategory>()
