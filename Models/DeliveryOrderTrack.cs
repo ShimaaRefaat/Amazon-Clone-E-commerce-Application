@@ -12,8 +12,13 @@ namespace project.Models
         [ForeignKey("OrderID")]
         public Order Order { get; set; }
         // Get User Id From Table ApplicationUser
-        public string DeliveryId { get; set; }
+        public string ? DeliveryId { get; set; }
         [ForeignKey("DeliveryId")]
         public ApplicationUser User { get; set; }
+
+
+          [StringLength(550)]
+  public string ClientMessege {get; set; }
     }
+
 }
