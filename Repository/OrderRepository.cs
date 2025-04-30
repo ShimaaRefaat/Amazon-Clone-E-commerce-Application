@@ -145,6 +145,83 @@ namespace project.Repository
                 .OrderByDescending(o => o.OrderDate)
                 .FirstOrDefaultAsync();
         }
+        public async Task<List<Order>> GetAllOrdersPagedAsync(int page, int pageSize)
+        {
+            return await amazon.Orders
+                .Include(o => o.OrderItems)
+                .ThenInclude(oi => oi.Product)
+                .OrderByDescending(o => o.OrderDate)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+        }
+
+        public async Task<int> GetTotalOrdersCountAsync()
+        {
+            return await amazon.Orders.CountAsync();
+        }
+
+        public async Task<List<ShipperDTO>> GetShipperById(string id)
+        {
+            var orders = await amazon.Orders
+                .Where(o => o.ApplicationUserId == id)
+                .Include(o => o.Shippings)
+                .Include(o => o.ApplicationUser)
+                .ToListAsync();
+
+            if (orders == null || orders.Count == 0)
+                return new List<ShipperDTO>();
+
+            var shipperList = new List<ShipperDTO>();
+
+            foreach (var order in orders)
+            {
+                foreach (var shipping in order.Shippings)
+                {
+                    shipperList.Add(new ShipperDTO
+                    {
+                        UserName = order.ApplicationUser.UserName,
+                        OrderStatus = order.OrderStatus,
+                        ShippingStatus = shipping.ShippingStatus,
+                        ShippingAddress = shipping.ShippingAddress
+                    });
+                }
+            }
+
+            return shipperList;
+        }
+
+        public async Task<List<ShipperDTO>> GetAllShippings()
+        {
+            var orders = await amazon.Orders
+               
+                .Include(o => o.Shippings)
+                .Include(o => o.ApplicationUser)
+                .ToListAsync();
+
+            if (orders == null || orders.Count == 0)
+                return new List<ShipperDTO>();
+
+            var shipperList = new List<ShipperDTO>();
+
+            foreach (var order in orders)
+            {
+                foreach (var shipping in order.Shippings)
+                {
+                    shipperList.Add(new ShipperDTO
+                    {
+                        UserName = order.ApplicationUser.UserName,
+                        OrderStatus = order.OrderStatus,
+                        ShippingStatus = shipping.ShippingStatus,
+                        ShippingAddress = shipping.ShippingAddress
+                    });
+                }
+            }
+
+            return shipperList;
+        }
+
+
 
         public async Task<List<ShipperDTO>> GetShipperById(string id)
         {
