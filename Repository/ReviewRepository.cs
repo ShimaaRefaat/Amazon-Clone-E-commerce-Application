@@ -14,29 +14,44 @@ namespace project.Repository
     {
         public ReviewRepository(AmazonCloneDBContext _amazon) : base(_amazon) { }
 
-        // إضافة مراجعة جديدة
-        public async Task AddReviewAsync(ReviewDTO reviewDto)
+        public async Task AddOrUpdateReviewAsync(ReviewDTO reviewDto)
         {
             if (reviewDto == null)
-                throw new ArgumentNullException(nameof(reviewDto), "Review data cannot be null.");
+                throw new ArgumentNullException(nameof(reviewDto));
 
-            // جلب اسم المستخدم تلقائيًا باستخدام ApplicationUserId
-            var user = await amazon.Users.FindAsync(reviewDto.ApplicationUserId);
-            if (user == null)
-                throw new ArgumentException("User not found with the given ApplicationUserId.");
+            var existingReview = await amazon.Reviews
+                .FirstOrDefaultAsync(r => r.ProductID == reviewDto.ProductID && r.ApplicationUserId == reviewDto.ApplicationUserId);
 
-            var review = new Review
+            if (existingReview != null)
             {
-                Rating = reviewDto.Rating <= 0 ? throw new ArgumentException("Rating must be greater than zero.") : reviewDto.Rating,
-                ReviewText = string.IsNullOrEmpty(reviewDto.ReviewText) ? throw new ArgumentException("Review text cannot be empty.") : reviewDto.ReviewText,
-                ReviewDate = reviewDto.ReviewDate == default ? DateTime.UtcNow : reviewDto.ReviewDate,
-                ProductID = reviewDto.ProductID <= 0 ? throw new ArgumentException("Invalid product ID.") : reviewDto.ProductID,
-                ApplicationUserId = reviewDto.ApplicationUserId
-            };
+                // تحديث التعليق القديم
+                existingReview.Rating = reviewDto.Rating;
+                existingReview.ReviewText = reviewDto.ReviewText;
+                existingReview.ReviewDate = DateTime.UtcNow;
+                amazon.Reviews.Update(existingReview);
+            }
+            else
+            {
+                // إضافة تعليق جديد
+                var user = await amazon.Users.FindAsync(reviewDto.ApplicationUserId);
+                if (user == null)
+                    throw new ArgumentException("User not found.");
 
-            await amazon.Reviews.AddAsync(review);
+                var newReview = new Review
+                {
+                    Rating = reviewDto.Rating,
+                    ReviewText = reviewDto.ReviewText,
+                    ReviewDate = DateTime.UtcNow,
+                    ProductID = reviewDto.ProductID,
+                    ApplicationUserId = reviewDto.ApplicationUserId
+                };
+
+                await amazon.Reviews.AddAsync(newReview);
+            }
+
             await amazon.SaveChangesAsync();
         }
+
 
         // جلب المراجعات حسب المنتج مع اسم المستخدم
         public async Task<List<ReadReviewsDTO>> GetReviewsByProductIdAsync(int productId)

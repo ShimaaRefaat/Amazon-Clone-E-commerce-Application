@@ -25,17 +25,17 @@ namespace project.Controllers
 
         }
 
-        // إضافة مراجعة جديدة
-        [HttpPost("add")]
-        public async Task<IActionResult> AddReview([FromBody] ReviewDTO reviewDto)
+        [HttpPost("add-or-update")]
+        public async Task<IActionResult> AddOrUpdateReview([FromBody] ReviewDTO reviewDto)
         {
             if (reviewDto == null)
                 return BadRequest("Invalid review data");
 
-            await unitOfWork.reviewRepo.AddReviewAsync(reviewDto);
-            await unitOfWork.SaveAsync(); // حفظ التغييرات
-            return Ok("Review added successfully");
+            await _repository.AddOrUpdateReviewAsync(reviewDto);
+            return Ok(new { message = "Review added or updated successfully" });
+
         }
+
 
         // جلب كل المراجعات لمنتج معين
         [HttpGet("{productId}")]

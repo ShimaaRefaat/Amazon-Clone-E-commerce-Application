@@ -6,7 +6,7 @@ namespace project.Interfaces
 {
     public interface IReviewRepository : IGenericRepository<Review>
     {
-        Task AddReviewAsync(ReviewDTO reviewDto);
+        Task AddOrUpdateReviewAsync(ReviewDTO reviewDto);
         Task<List<ReadReviewsDTO>> GetReviewsByProductIdAsync(int productId); // تعديل النوع هنا
     }
 }
