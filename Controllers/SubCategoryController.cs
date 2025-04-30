@@ -86,6 +86,11 @@ namespace project.Controllers
         {
             if (subcategoryDto == null) return BadRequest();
             if (!ModelState.IsValid) return BadRequest(ModelState);
+            var existingSubategory = await unit.SubCategoryRepository.GetAllAsync();
+            bool exists = existingSubategory.Any(c => c.title.ToLower() == subcategoryDto.Title.ToLower());
+
+            if (exists)
+                return BadRequest("Subcategory name already exists.");
 
             SubCategory newSubCategory = mapper.Map<SubCategory>(subcategoryDto);
             await unit.SubCategoryRepository.AddAsync(newSubCategory);
@@ -100,7 +105,6 @@ namespace project.Controllers
                 //categoryName = category?.CategoryName
             });
         }
-
         [HttpPut("UpdateSubcategory/{id}")]
         public async Task<IActionResult> Update(int id, readSubcategoryDto updateSubCategory)
         {

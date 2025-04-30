@@ -64,7 +64,7 @@ public partial class AmazonCloneDBContext : IdentityDbContext<ApplicationUser>
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
 
 
-                           => optionsBuilder.UseSqlServer("Data Source=.;Initial Catalog=AmazonDB1;Integrated Security=True;Trust Server Certificate=True");
+                           => optionsBuilder.UseSqlServer("Data Source=LAPTOP-2SL9KU4H\\SQLEXPRESS;Initial Catalog=AmazonDB;Integrated Security=True;Trust Server Certificate=True");
 
 
 
@@ -175,6 +175,8 @@ public partial class AmazonCloneDBContext : IdentityDbContext<ApplicationUser>
 
         modelBuilder.Entity<Shipping>(entity =>
         {
+            entity.HasOne(d => d.IdNavigation).WithMany(p => p.Shippings).HasConstraintName("FK_Shipper_Shipping");
+
             entity.HasOne(d => d.Order).WithMany(p => p.Shippings).HasConstraintName("FK_Shipping_Orders");
         });
 

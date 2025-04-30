@@ -77,11 +77,18 @@ namespace project.Controllers
         {
             if (categoryDto == null) return BadRequest();
             if (!ModelState.IsValid) return BadRequest(ModelState);
+
+
+            var existingCategory = await unit.CategoryRepository.GetAllAsync();
+            bool exists = existingCategory.Any(c => c.CategoryName.ToLower() == categoryDto.CategoryName.ToLower());
+
+            if (exists)
+                return BadRequest("Category name already exists.");
+
             Category newCategory = mapper.Map<Category>(categoryDto);
             await unit.CategoryRepository.AddAsync(newCategory);
             await unit.SaveAsync();
             return Ok(categoryDto);
-
         }
 
         [HttpPut("UpdateCategory/{id}")]

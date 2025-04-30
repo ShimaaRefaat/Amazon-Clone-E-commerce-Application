@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Pages.Manage;
+using project.DTO.ProductDTOs;
 using project.DTOS.RoleDTOS;
 using project.DTOS.UserDTOS;
 using project.Models;
@@ -221,6 +222,26 @@ namespace project.Controllers
         }
 
 
+
+
+        [HttpGet("GetProductsBySeller/{id}")]
+        public async Task<IActionResult> GetProducts(string id)
+        {
+            var user = await userRepository.GetByIdAsync(id);
+            if (user == null)
+                return NotFound("User not found.");
+
+            List<Product> userProducts = await unit.AmazonContext.Products
+                .Where(p => p.ApplicationUserId == id)
+                .ToListAsync();
+
+            if (!userProducts.Any())
+                return NotFound("No products found for this user.");
+
+            List<ReadProductDTO> userProductDTOs = mapper.Map<List<ReadProductDTO>>(userProducts);
+
+            return Ok(userProductDTOs);
+        }
 
     }
 }

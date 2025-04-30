@@ -31,4 +31,8 @@ public partial class Shipping
     [ForeignKey("OrderID")]
     [InverseProperty("Shippings")]
     public virtual Order Order { get; set; }
+
+    [ForeignKey("Id")]
+    [InverseProperty("Shippings")]
+    public virtual ApplicationUser IdNavigation { get; set; }
 }
