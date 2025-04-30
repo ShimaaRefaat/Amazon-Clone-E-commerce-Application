@@ -112,6 +112,38 @@ namespace project.Controllers
 
             var orderDto = _mapper.Map<OrderDto>(order);
             return Ok(orderDto);
+    
+        
+        
         }
+
+
+
+        [HttpGet("all")]
+        public async Task<IActionResult> GetAllOrders([FromQuery] int page = 1, [FromQuery] int pageSize = 10)
+        {
+            if (page < 1 || pageSize < 1)
+                return BadRequest(new { message = "Page and pageSize must be greater than 0." });
+
+            var orders = await _repository.GetAllOrdersPagedAsync(page, pageSize);
+            var totalOrders = await _repository.GetTotalOrdersCountAsync();
+
+            var orderDtos = _mapper.Map<List<OrderDto>>(orders);
+
+            return Ok(new
+            {
+                totalCount = totalOrders,
+                page,
+                pageSize,
+                data = orderDtos
+            });
+        }
+
+
     }
+
+
+
+
+
 }

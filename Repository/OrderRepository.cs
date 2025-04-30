@@ -144,6 +144,21 @@ namespace project.Repository
                 .OrderByDescending(o => o.OrderDate)
                 .FirstOrDefaultAsync();
         }
+        public async Task<List<Order>> GetAllOrdersPagedAsync(int page, int pageSize)
+        {
+            return await amazon.Orders
+                .Include(o => o.OrderItems)
+                .ThenInclude(oi => oi.Product)
+                .OrderByDescending(o => o.OrderDate)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+        }
+
+        public async Task<int> GetTotalOrdersCountAsync()
+        {
+            return await amazon.Orders.CountAsync();
+        }
 
     }
 }
