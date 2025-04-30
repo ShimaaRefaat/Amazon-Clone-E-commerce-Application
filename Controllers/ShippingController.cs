@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using NuGet.Protocol.Core.Types;
 using project.DTOS.ShippingDTO;
 using project.Interfaces;
 
@@ -29,6 +30,16 @@ public class ShippingController : ControllerBase
         var shipping = await _shippingRepository.GetShippingByIdAsync(id);
         if (shipping == null) return NotFound("Shipping not found.");
         return Ok(shipping);
+    }
+
+    [HttpGet("GetShipperById/{id}")]
+    public async Task<IActionResult> GetShipperById(string id)
+    {
+        var shipper = await _shippingRepository.GetShippingsByShipperId(id);
+        if (shipper == null)
+            return NotFound(new { message = "Shipper not found." });
+       
+        return Ok(shipper);
     }
 
     [HttpPost]

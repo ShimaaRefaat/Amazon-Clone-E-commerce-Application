@@ -15,17 +15,35 @@ public class ShippingRepository : IShippingRepository
         _context = context;
     }
 
-    public async Task<IEnumerable<ShippingDTO>> GetAllShippingsAsync()
+    public async Task<IEnumerable<ShipperDTO>> GetAllShippingsAsync()
     {
         return await _context.Shippings
-            .Select(s => new ShippingDTO
+            .Select(s => new ShipperDTO
             {
                 ShippingID = s.ShippingID,
                 ShippingAddress = s.ShippingAddress,
                 ShippingDate = s.ShippingDate,
                 TrackingNumber = s.TrackingNumber,
                 ShippingStatus = s.ShippingStatus,
-                OrderID = s.OrderID
+                OrderID = s.OrderID,
+                UserName = s.Order.ApplicationUser.UserName,
+                OrderStatus = s.Order.OrderStatus
+            }).ToListAsync();
+    }
+    public async Task<IEnumerable<ShipperDTO>> GetShippingsByShipperId(string userId)
+    {
+        return await _context.Shippings
+            .Where(s => s.Id == userId)
+            .Select(s => new ShipperDTO
+            {
+                ShippingID = s.ShippingID,
+                ShippingAddress = s.ShippingAddress,
+                ShippingDate = s.ShippingDate,
+                TrackingNumber = s.TrackingNumber,
+                ShippingStatus = s.ShippingStatus,
+                OrderID = s.OrderID,
+              UserName=  s.Order.ApplicationUser.UserName,
+              OrderStatus = s.Order.OrderStatus
             }).ToListAsync();
     }
 

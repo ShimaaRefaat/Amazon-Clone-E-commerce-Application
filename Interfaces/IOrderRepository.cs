@@ -1,4 +1,5 @@
 ﻿using System.Linq.Expressions;
+using project.DTOS.ShippingDTO;
 using project.Models;
 
 namespace project.Interfaces
@@ -20,6 +21,8 @@ namespace project.Interfaces
             Task DeleteOrderAsync(int orderId);
 
             Task<Order> CreateOrderFromCartAsync(string customerId);
+            //Task<List<ShipperDTO>> GetShipperById(string id);
+
         }
 
     }
