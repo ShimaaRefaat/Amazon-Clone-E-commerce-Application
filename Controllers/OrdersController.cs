@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
 using project.DTO.OrderDTO;
+using project.DTOS.ShippingDTO;
 using project.Models;
 using project.Repository;
 using project.UnitOfWorks;
@@ -117,6 +118,7 @@ namespace project.Controllers
         
         }
 
+<<<<<<< HEAD
 
 
         [HttpGet("all")]
@@ -139,6 +141,19 @@ namespace project.Controllers
             });
         }
 
+=======
+        //[HttpGet("GetShipperById/{id}")]
+        //public async Task<IActionResult> GetShipperById(string id)
+        //{
+        //    var shipper = await _repository.GetShipperById(id);
+        //    if (shipper == null)
+        //        return NotFound(new { message = "Shipper not found." });
+        //    var shipperDto = _mapper.Map<List<ShipperDTO>>(shipper);
+        //    return Ok(shipperDto);
+        //}
+
+      
+>>>>>>> 4c08d57985d899fb9a14dd0ae4d0c48c61c97b9d
 
     }
 
