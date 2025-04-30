@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using project.DTO.OrderDTO;
+using project.DTOS.ShippingDTO;
 using project.Models;
 
 namespace project.MapperConfiguration
@@ -25,6 +26,8 @@ namespace project.MapperConfiguration
             // Reverse mapping from OrderItemDto to OrderItem (ignore OrderItemID)
             CreateMap<OrderItemDto, OrderItem>()
                 .ForMember(dest => dest.OrderitemId, opt => opt.Ignore()); // Ignore OrderItemID
+
+            CreateMap<Shipping, ShipperDTO>();                     
         }
     }
 }

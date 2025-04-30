@@ -6,7 +6,7 @@ namespace project.Interfaces;
 
 public interface IShippingRepository
 {
-    Task<IEnumerable<ShippingDTO>> GetAllShippingsAsync();
+    Task<IEnumerable<ShipperDTO>> GetAllShippingsAsync();
     Task<ShippingDTO> GetShippingByIdAsync(int id);
     Task<ShippingDTO> CreateShippingAsync(CreateShippingDTO shippingDto);
     Task<bool> DeleteShippingAsync(int id);
@@ -14,6 +14,8 @@ public interface IShippingRepository
     Task<ShippingDTO> GetShippingByOrderIdAsync(int orderId);
     Task<ShippingDTO> CreateOrUpdateShippingAsync(CreateShippingDTO shippingDto);
     Task<ShippingDetailsDto> GetShippingDetailsAsync(int shippingId, string currentUserId);
+    Task<IEnumerable<ShipperDTO>> GetShippingsByShipperId(string id);
+
 
 
 

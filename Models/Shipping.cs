@@ -27,6 +27,7 @@ public partial class Shipping
     public string ShippingStatus { get; set; } // Pending - Success - ( Not Accept / Refund ) 
 
     public int? OrderID { get; set; }
+    public string Id { get; set; }
 
     [ForeignKey("OrderID")]
     [InverseProperty("Shippings")]
