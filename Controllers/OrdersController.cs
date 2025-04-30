@@ -118,7 +118,6 @@ namespace project.Controllers
         
         }
 
-<<<<<<< HEAD
 
 
         [HttpGet("all")]
@@ -141,7 +140,7 @@ namespace project.Controllers
             });
         }
 
-=======
+
         //[HttpGet("GetShipperById/{id}")]
         //public async Task<IActionResult> GetShipperById(string id)
         //{
@@ -153,7 +152,7 @@ namespace project.Controllers
         //}
 
       
->>>>>>> 4c08d57985d899fb9a14dd0ae4d0c48c61c97b9d
+
 
     }
 
