@@ -73,28 +73,26 @@ namespace project.Controllers
             var result = await deliveryRepository.CancelDeliveryAsync(orderTrackId);
             if (!result)
                 return NotFound("Delivery track not found or order missing.");
-
             return Ok("Order, shipping, and payment statuses updated to canceled/refund.");
         }
 
-
         [HttpGet("GetDeliveryNull")]
-        public async Task<IActionResult> GetDeliveryNull(){
+        public async Task<IActionResult> GetDeliveryNull()
+        {
             var result = await deliveryRepository.GetAllDeliveryTracksAsyncNull();
             if (result == null)
                 return NotFound("No deliveries found.");
             return Ok(result);
-    }
-
+        }
         [HttpGet("GetDelivery")]
         public async Task<IActionResult> GetDelivery()
         {
             var result = await deliveryRepository.GetAllDeliveryTracksAsync();
             if (result == null)
                 return NotFound("No deliveries found.");
+            return Ok(result);
 
-
-
+        }
         [HttpPut("cancel-order-by-id/{orderId}")]
         public async Task<IActionResult> CancelOrderById(int orderId)
         {
