@@ -32,5 +32,17 @@ namespace project.Repositories
         {
             return await _context.Transactions.FindAsync(id);
         }
+
+        public async Task<Transaction> GetByPayPalPaymentIdAsync(string payPalPaymentId)
+        {
+            return await _context.Transactions
+                .FirstOrDefaultAsync(t => t.PayPalPaymentId == payPalPaymentId);
+        }
+
+        public void Update(Transaction entity)
+        {
+            _context.Set<Transaction>().Attach(entity);
+            _context.Entry(entity).State = EntityState.Modified;
+        }
     }
 }

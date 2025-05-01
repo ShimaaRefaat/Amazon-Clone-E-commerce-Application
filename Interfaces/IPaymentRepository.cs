@@ -12,6 +12,10 @@ namespace project.Interfaces
         Task Update(Payment payment);
         Task<Payment?> GetPaymentByOrderIdAsync(int orderId);
 
+
+        Task<Payment> GetPaymentByPayPalIdAsync(string payPalPaymentId);
+        Task<Payment> GetPaymentByPayPalToken(string token);
+        Task<Payment> GetPaymentByPayPalId(string payPalPaymentId);
         Task Save();
 
 

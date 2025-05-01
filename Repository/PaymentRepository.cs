@@ -59,10 +59,13 @@ public class PaymentRepository : IPaymentRepository
     {
         return await _context.Set<Payment>().ToListAsync();
     }
-    public Task<Payment> GetByIdAsync(int id)
+    public async Task<Payment> GetByIdAsync(int id)
     {
-        throw new NotImplementedException();
+        return await _context.Payments
+                             .Include(p => p.Order) // لو بتحب تضمّن الطلب
+                             .FirstOrDefaultAsync(p => p.PaymentId == id);
     }
+
 
     public Task AddAsync(Payment entity)
     {
@@ -103,5 +106,21 @@ public class PaymentRepository : IPaymentRepository
         _context.SaveChanges();
     }
 
+    public async Task<Payment> GetPaymentByPayPalIdAsync(string payPalPaymentId)
+    {
+        return await _context.Payments
+            .Include(p => p.Transactions)
+            .FirstOrDefaultAsync(p => p.Transactions.Any(t => t.PayPalPaymentId == payPalPaymentId));
+    }
+    public async Task<Payment> GetPaymentByPayPalToken(string token)
+    {
+        return await _context.Payments
+            .FirstOrDefaultAsync(p => p.PayPalToken == token);
+    }
 
+    public async Task<Payment> GetPaymentByPayPalId(string payPalPaymentId)
+    {
+        return await _context.Payments
+            .FirstOrDefaultAsync(p => p.PayPalPaymentId == payPalPaymentId);
+    }
 }

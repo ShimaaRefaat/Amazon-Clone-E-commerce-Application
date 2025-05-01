@@ -9,5 +9,9 @@ namespace project.Interfaces
         Task<IEnumerable<Transaction>> GetAllAsync();
         Task<Transaction> GetByIdAsync(int id);
         Task InsertAsync(Transaction entity);
+        Task<Transaction> GetByPayPalPaymentIdAsync(string payPalPaymentId);
+        void Update(Transaction transaction);
+
+
     }
 }
