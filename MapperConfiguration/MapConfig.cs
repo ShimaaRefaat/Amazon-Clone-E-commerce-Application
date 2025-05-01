@@ -1,9 +1,10 @@
-﻿using AutoMapper;
+using AutoMapper;
 using project.DTO.CartDTOs;
 using project.DTO.CategoryDTO;
 using project.DTO.ProductDTOs;
 using project.DTO.ReviewsDTO;
 using project.DTOS.CategoryDTO;
+using project.DTOS.DeliveryDTO;
 using project.DTOS.ProductAttribute;
 using project.DTOS.ProductDTOs;
 using project.DTOS.ReviewsDTOS;
@@ -23,22 +24,22 @@ namespace project.MapperConfiguration
             CreateMap<Category, UpdateCategoryDTO>().ReverseMap();
             CreateMap<Category, ReadCategoryDTO>().ReverseMap();
 
+         CreateMap<DeliveryOrderTrack,DeliveryTrackDTO>().ReverseMap();  
 
 
 
-
-            //CreateMap<Product, ReadProductDTO>()
-            //    .ForMember(dest=>dest.ProductID,option=>option.MapFrom(src=>src.ProductID))
-            //    .ForMember(dest=>dest.Deal, option=>option.MapFrom(src=>src.Deal))
-            //    .ForMember(dest => dest.Reviews, opt => opt.MapFrom(src => src.Reviews != null ? src.Reviews : null))
-            //    .ReverseMap();
-
-
-            //CreateMap<Product, ReadProductDTO>()
-                
+      //CreateMap<Product, ReadProductDTO>()
+      //    .ForMember(dest=>dest.ProductID,option=>option.MapFrom(src=>src.ProductID))
+      //    .ForMember(dest=>dest.Deal, option=>option.MapFrom(src=>src.Deal))
+      //    .ForMember(dest => dest.Reviews, opt => opt.MapFrom(src => src.Reviews != null ? src.Reviews : null))
+      //    .ReverseMap();
 
 
-            CreateMap<Product, ReadProductDTO>().ReverseMap();
+      //CreateMap<Product, ReadProductDTO>()
+
+
+
+      CreateMap<Product, ReadProductDTO>().ReverseMap();
             CreateMap<Product, AddProductDTO>().AfterMap((src,dest) => {
                 dest.ProductImages = src.ProductImages.Select(x =>
             {

@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace project.Models
@@ -10,11 +10,11 @@ namespace project.Models
         // Get Order Id From Table Orders
         public int OrderID { get; set; }
         [ForeignKey("OrderID")]
-        public Order Order { get; set; }
+        public virtual Order Order { get; set; }
         // Get User Id From Table ApplicationUser
         public string ? DeliveryId { get; set; }
         [ForeignKey("DeliveryId")]
-        public ApplicationUser User { get; set; }
+        public virtual ApplicationUser User { get; set; }
 
 
           [StringLength(550)]

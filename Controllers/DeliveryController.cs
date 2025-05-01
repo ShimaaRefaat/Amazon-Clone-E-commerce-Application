@@ -1,0 +1,52 @@
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using NuGet.Protocol.Core.Types;
+using project.DTOS.DeliveryDTO;
+using project.Models;
+using project.Repository;
+
+namespace project.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class DeliveryController : ControllerBase
+    {
+    public readonly DeliveryRepository deliveryRepository;
+    public DeliveryController(DeliveryRepository _deliveryRepository) {
+      deliveryRepository = _deliveryRepository;
+
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> AddDeliveryTrack([FromBody] DeliveryTrackDTO deliveryOrderTrack)
+    {
+      if (deliveryOrderTrack == null)
+        return BadRequest("Invalid Delivery Data .");
+     
+      var result = await deliveryRepository.AddDeliveryTrackAsync(deliveryOrderTrack);
+
+      return Ok(result);
+    }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> UpdateDeliveryTrack(int id, [FromBody] UpdateDeliveryTrack deliveryOrderTrack)
+    {
+      if (deliveryOrderTrack == null)
+        return BadRequest("Invalid Delivery Data .");
+      var result = await deliveryRepository.UpdateDeliveryTrackAsync(deliveryOrderTrack);
+      if (!result)
+        return NotFound("Delivery not found.");
+      return Ok("Delivery updated successfully.");
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteDeliveryTrack(int id)
+    {
+      var result = await deliveryRepository.DeleteDeliveryTrackAsync(id);
+      if (!result)
+        return NotFound("Delivery not found.");
+      return Ok("Delivery deleted successfully.");
+    }
+
+  }
+}

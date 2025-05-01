@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -110,9 +110,10 @@ namespace project
             builder.Services.AddSwaggerGen();
             builder.Services.AddHttpClient();
             builder.Services.AddScoped<ChatbotService>();
+      builder.Services.AddScoped<DeliveryRepository>();
 
-            // Add scoped services
-            builder.Services.AddScoped<UnitOfWork>();
+      // Add scoped services
+      builder.Services.AddScoped<UnitOfWork>();
             builder.Services.AddScoped<CategoryRepository>();
             builder.Services.AddScoped<ProductRepository>();
             builder.Services.AddScoped<SubCategoryRepository>();

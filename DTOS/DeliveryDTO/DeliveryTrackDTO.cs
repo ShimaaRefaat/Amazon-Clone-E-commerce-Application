@@ -1,0 +1,17 @@
+using project.Models;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations;
+
+namespace project.DTOS.DeliveryDTO
+{
+  public class DeliveryTrackDTO
+  {
+
+    public int OrderID { get; set; }
+   
+    public string? DeliveryId { get; set; }
+  
+    [StringLength(550)]
+    public string ClientMessege { get; set; }
+  }
+}
