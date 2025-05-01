@@ -15,6 +15,7 @@ namespace project.DTOS.DeliveryDTO
     public string ClientMessege { get; set; }
 
 
-        public int RequestType { get; set; } = 0;
+        public int RequestType { get; set; }
+
     }
 }

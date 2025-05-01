@@ -78,6 +78,22 @@ namespace project.Controllers
         }
 
 
+        [HttpGet("GetDeliveryNull")]
+        public async Task<IActionResult> GetDeliveryNull(){
+            var result = await deliveryRepository.GetAllDeliveryTracksAsyncNull();
+            if (result == null)
+                return NotFound("No deliveries found.");
+            return Ok(result);
+    }
+
+        [HttpGet("GetDelivery")]
+        public async Task<IActionResult> GetDelivery()
+        {
+            var result = await deliveryRepository.GetAllDeliveryTracksAsync();
+            if (result == null)
+                return NotFound("No deliveries found.");
+
+
 
         [HttpPut("cancel-order-by-id/{orderId}")]
         public async Task<IActionResult> CancelOrderById(int orderId)
@@ -97,6 +113,7 @@ namespace project.Controllers
             var result = await deliveryRepository.CreateDeliveryTrackByOrderIdAsync(orderId);
             if (result == null)
                 return NotFound("Order not found.");
+
 
             return Ok(result);
         }
