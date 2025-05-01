@@ -39,4 +39,9 @@ public partial class Payment
 
     [InverseProperty("Payment")]
     public virtual ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
+
+
+    public string PayPalPaymentId { get; set; } // PAYID-XXXXXXX
+    public string PayPalToken { get; set; } // EC-XXXXXXX
+    public string PayerId { get; set; } // EZFDQYWUZ9N3W
 }

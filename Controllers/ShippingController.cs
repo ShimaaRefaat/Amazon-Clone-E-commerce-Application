@@ -95,4 +95,14 @@ public class ShippingController : ControllerBase
         return Ok(shippingDetails);
     }
 
+    [HttpGet("user-shippings/{userId}")]
+    public async Task<IActionResult> GetUserShippingAddresses(string userId)
+    {
+        var addresses = await _shippingRepository.GetUserShippingAddressesAsync(userId);
+        if (addresses == null || !addresses.Any())
+            return NotFound("No shipping addresses found for this user.");
+
+        return Ok(addresses);
+    }
+
 }
