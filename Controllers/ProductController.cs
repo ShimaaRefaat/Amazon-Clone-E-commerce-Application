@@ -383,5 +383,36 @@ namespace project.Controllers
                 return StatusCode(500, "Internal server error");
             }
         }
+        [HttpGet("GetTopSellingProducts")]
+        public async Task<IActionResult> GetTopSellingProducts()
+        {
+            var orderItems = await unit.AmazonContext.OrderItems
+                .Include(oi => oi.Order)
+                .Include(oi => oi.Product)
+                    .ThenInclude(p => p.ProductImages)
+                .Where(oi => oi.Order != null && oi.Order.OrderStatus == "Success")
+                .ToListAsync();
+
+            var grouped = orderItems
+                .Where(oi => oi.Product != null)
+                .GroupBy(oi => new
+                {
+                    oi.ProductID,
+                    ProductName = oi.Product.Name,
+                    ProductImageUrl = oi.Product.ProductImages.FirstOrDefault()?.ImageURL
+                })
+                .Select(g => new
+                {
+                    ProductID = g.Key.ProductID,
+                    ProductName = g.Key.ProductName,
+                    ProductImageUrl = g.Key.ProductImageUrl,
+                    TotalSold = g.Sum(oi => oi.Quantity ?? 0)
+                })
+                .OrderByDescending(x => x.TotalSold)
+                .Take(10)
+                .ToList();
+
+            return Ok(grouped);
+        }
     }
 }

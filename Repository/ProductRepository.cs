@@ -3,8 +3,10 @@ using FuzzySharp;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using project.DTO.ProductDTOs;
+using project.DTOS.ProductDTOs;
 using project.Interfaces;
 using project.Models;
+using project.DTOS.OrderItemsDto;
 
 namespace project.Repository
 {
@@ -122,7 +124,25 @@ namespace project.Repository
                 .ToListAsync();
             return products;
         }
+        public async Task<List<BestSellerProductDto>> GetBestSellingProductsAsync(int top)
+        {
+            var bestSellers = await amazon.OrderItems
+                .Where(oi => oi.ProductID.HasValue)
+                .Include(oi => oi.Product)
+                .GroupBy(oi => oi.ProductID)
+                .Select(g => new BestSellerProductDto
+                {
+                    ProductID = g.Key.Value,
+                    ProductName = g.First().Product.Name,
+                    ProductImageUrl = g.First().Product.ImgCover,
+                    TotalQuantitySold = g.Sum(x => x.Quantity ?? 0)
+                })
+                .OrderByDescending(p => p.TotalQuantitySold)
+                .Take(top)
+                .ToListAsync();
 
+            return bestSellers;
+        }
 
 
 
