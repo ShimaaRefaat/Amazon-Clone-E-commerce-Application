@@ -13,6 +13,7 @@ using project.UnitOfWorks;
 using System.Text;
 using project.DTO.ReviewsDTO;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 
 namespace project.Controllers
@@ -26,69 +27,59 @@ namespace project.Controllers
         ProductRepository repository;
         public ProductController(UnitOfWork _unit, IMapper _mapper, ProductRepository _repository)
         {
-
             unit = _unit;
             mapper = _mapper;
             repository = _repository;
         }
-
         [HttpGet("GetAllProducts")]
         public async Task<List<ReadProductDTO>> GetAllProducts()
         {
             var products = await unit.ProductRepository.GetAllAsync(x => x.ProductImages, x => x.Reviews, x => x.product_Attributes);
-           
             var productDTOs = mapper.Map<List<ReadProductDTO>>(products).ToList();
             return (productDTOs);
-
-
         }
+
+        [HttpGet("GetTotalPagesByCategory/{ParentId}/{ChildId}")]
+        public async Task<int> GetTotalPagesByCategory(int ParentId , int ChildId)
+        {
+            var products = await repository.GetAllPaginatedProducts();
+            var mappedResult = mapper.Map<List<ReadProductDTO>>(products);
+            if (ParentId > 0)
+                mappedResult = mappedResult.Where(pc => pc.CategoryID == ParentId).ToList();
+            if (ChildId > 0)
+                mappedResult = mappedResult.Where(pc => pc.sub_categoryID == ChildId).ToList();
+            var totalCount = mappedResult.Count();
+            var pgSize = 16;
+            var totalPages = (int)Math.Ceiling((double)totalCount / pgSize);
+            return totalPages;  
+        }
+
 
         [HttpGet("GetAllProductsPagination/{ParentId}/{ChildId}/{pgNumber}/{pgSize}")]
         public async Task<IActionResult> GetAllProducts(int ParentId,int ChildId,int pgNumber, int pgSize)
         {
-            //var products = await unit.ProductRepository.GetAllAsync(x => x.ProductImages, x => x.sub_category, x => x.Reviews, x => x.product_Attributes);
-            //var totalCount = products.Count();
-            //int totalPages = (int)Math.Ceiling((decimal)totalCount / pageSize);
-
-            //var productDTOs = mapper.Map<List<ReadProductDTO>>(products).Skip((page - 1) * pageSize).Take(pageSize).ToList();
-            //return Ok(new
-            //{
-            //    data = productDTOs,
-            //    totalCount = totalCount,
-            //    totalPages = totalPages,
-            //    currentPage = page
-            //});
-
             var result = await repository.GetAllPaginatedProducts();
             var mappedResult = mapper.Map<List<ReadProductDTO>>(result);
             if (ParentId > 0)
                 mappedResult = mappedResult.Where(pc => pc.CategoryID == ParentId).ToList();
             if (ChildId > 0)
                 mappedResult = mappedResult.Where(pc => pc.sub_categoryID == ChildId).ToList();
-
             mappedResult = mappedResult.Skip((pgNumber - 1) * pgSize).Take(pgSize).ToList();
-
             return Ok(mappedResult);
         }
-
         [HttpGet("GetAllProductsDesc")]
         public async Task<IActionResult> GetAllProductsDesc()
-
         {
             var products = await GetAllProducts();
             var productDTOs = products.OrderByDescending(x => x.Price).ToList();
-
             return Ok(productDTOs);
-
         }
         [HttpGet("GetByName/{name}")]
         public async Task<IActionResult> GetByNAme(string name)
         {
             List<Product> products = await repository.GetByNamedAsync(name);
             if (products == null) return NotFound();
-
             List<ReadProductDTO> productDTO = mapper.Map<List<ReadProductDTO>>(products);
-
             return Ok(productDTO);
         }
 
@@ -97,12 +88,9 @@ namespace project.Controllers
         {
             Product product = await unit.ProductRepository.GetByIdAsync(id);
             if (product == null) return NotFound();
-          
             ReadProductDTO productDTO = mapper.Map<ReadProductDTO>(product);
-           
             return Ok(productDTO);
         }
-
         [HttpGet("GetBySubCategory/{subCategory}")]
         public async Task<IActionResult> GetBySubCategory(string subCategory)
         {
@@ -111,7 +99,6 @@ namespace project.Controllers
             List<ReadProductDTO> productDTO = mapper.Map<List<ReadProductDTO>>(products);
             return Ok(productDTO);
         }
-
         [HttpGet("GetByCategory/{categoryName}")]
         public async Task<IActionResult> GetByCategory(string categoryName)
         {
@@ -120,7 +107,6 @@ namespace project.Controllers
             List<ReadProductDTO> productDTO = mapper.Map<List<ReadProductDTO>>(products);
             return Ok(productDTO);
         }
-
         [HttpGet("GetProductBasedOnPrice/{price}")]
         public async Task<IActionResult> GetProductsBasedOnPrice(int price)
         {

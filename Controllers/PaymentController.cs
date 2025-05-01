@@ -93,12 +93,20 @@ public class PaymentController : ControllerBase
             _unitOfWork.PaymentRepository.Update(payment);
             await _unitOfWork.SaveAsync();
 
+
+
+
             return Ok(new { RedirectUrl = result.ApprovalUrl });
         }
         catch (Exception ex)
         {
             return StatusCode(500, new { message = ex.Message });
         }
+
+
+        
+
+
     }
 
     [HttpGet("confirm")]
