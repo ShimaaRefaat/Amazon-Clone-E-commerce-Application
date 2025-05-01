@@ -7,4 +7,5 @@ public class CreateShippingDTO
     public int? TrackingNumber { get; set; }
     public string ShippingStatus { get; set; }
     public int? OrderID { get; set; }
+   
 }

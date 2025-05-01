@@ -161,97 +161,35 @@ namespace project.Repository
             return await amazon.Orders.CountAsync();
         }
 
-        public async Task<List<ShipperDTO>> GetShipperById(string id)
-        {
-            var orders = await amazon.Orders
-                .Where(o => o.ApplicationUserId == id)
-                .Include(o => o.Shippings)
-                .Include(o => o.ApplicationUser)
-                .ToListAsync();
+        //public async Task<List<ShipperDTO>> GetShipperById(string id)
+        //{
+        //    var orders = await amazon.Orders
+        //        .Where(o => o.ApplicationUserId == id)
+        //        .Include(o => o.Shippings)
+        //        .Include(o => o.ApplicationUser)
+        //        .ToListAsync();
 
-            if (orders == null || orders.Count == 0)
-                return new List<ShipperDTO>();
+        //    if (orders == null || orders.Count == 0)
+        //        return new List<ShipperDTO>();
 
-            var shipperList = new List<ShipperDTO>();
+        //    var shipperList = new List<ShipperDTO>();
 
-            foreach (var order in orders)
-            {
-                foreach (var shipping in order.Shippings)
-                {
-                    shipperList.Add(new ShipperDTO
-                    {
-                        UserName = order.ApplicationUser.UserName,
-                        OrderStatus = order.OrderStatus,
-                        ShippingStatus = shipping.ShippingStatus,
-                        ShippingAddress = shipping.ShippingAddress
-                    });
-                }
-            }
+        //    foreach (var order in orders)
+        //    {
+        //        foreach (var shipping in order.Shippings)
+        //        {
+        //            shipperList.Add(new ShipperDTO
+        //            {
+        //                UserName = order.ApplicationUser.UserName,
+        //                OrderStatus = order.OrderStatus,
+        //                ShippingStatus = shipping.ShippingStatus,
+        //                ShippingAddress = shipping.ShippingAddress
+        //            });
+        //        }
+        //    }
 
-            return shipperList;
-        }
-
-        public async Task<List<ShipperDTO>> GetAllShippings()
-        {
-            var orders = await amazon.Orders
-               
-                .Include(o => o.Shippings)
-                .Include(o => o.ApplicationUser)
-                .ToListAsync();
-
-            if (orders == null || orders.Count == 0)
-                return new List<ShipperDTO>();
-
-            var shipperList = new List<ShipperDTO>();
-
-            foreach (var order in orders)
-            {
-                foreach (var shipping in order.Shippings)
-                {
-                    shipperList.Add(new ShipperDTO
-                    {
-                        UserName = order.ApplicationUser.UserName,
-                        OrderStatus = order.OrderStatus,
-                        ShippingStatus = shipping.ShippingStatus,
-                        ShippingAddress = shipping.ShippingAddress
-                    });
-                }
-            }
-
-            return shipperList;
-        }
-
-
-
-        public async Task<List<ShipperDTO>> GetShipperById(string id)
-        {
-            var orders = await amazon.Orders
-                .Where(o => o.ApplicationUserId == id)
-                .Include(o => o.Shippings)
-                .Include(o => o.ApplicationUser)
-                .ToListAsync();
-
-            if (orders == null || orders.Count == 0)
-                return new List<ShipperDTO>();
-
-            var shipperList = new List<ShipperDTO>();
-
-            foreach (var order in orders)
-            {
-                foreach (var shipping in order.Shippings)
-                {
-                    shipperList.Add(new ShipperDTO
-                    {
-                        UserName = order.ApplicationUser.UserName,
-                        OrderStatus = order.OrderStatus,
-                        ShippingStatus = shipping.ShippingStatus,
-                        ShippingAddress = shipping.ShippingAddress
-                    });
-                }
-            }
-
-            return shipperList;
-        }
+        //    return shipperList;
+        //}
 
         public async Task<List<ShipperDTO>> GetAllShippings()
         {
@@ -283,6 +221,40 @@ namespace project.Repository
             return shipperList;
         }
 
+
+
+        public async Task<List<ShipperDTO>> GetShipperById(string id)
+        {
+            var orders = await amazon.Orders
+                .Where(o => o.ApplicationUserId == id)
+                .Include(o => o.Shippings)
+                .Include(o => o.ApplicationUser)
+                .ToListAsync();
+
+            if (orders == null || orders.Count == 0)
+                return new List<ShipperDTO>();
+
+            var shipperList = new List<ShipperDTO>();
+
+            foreach (var order in orders)
+            {
+                foreach (var shipping in order.Shippings)
+                {
+                    shipperList.Add(new ShipperDTO
+                    {
+                        UserName = order.ApplicationUser.UserName,
+                        OrderStatus = order.OrderStatus,
+                        ShippingStatus = shipping.ShippingStatus,
+                        ShippingAddress = shipping.ShippingAddress,
+                        ShippingDate = shipping.ShippingDate,
+                    });
+                }
+            }
+
+            return shipperList;
+        }
+
+    
 
 
     }

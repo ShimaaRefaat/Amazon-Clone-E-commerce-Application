@@ -56,7 +56,5 @@ public partial class ApplicationUser : IdentityUser
     [InverseProperty("ApplicationUser")]
     public virtual ICollection<wishlist> wishlists { get; set; } = new List<wishlist>();
 
-    [InverseProperty("IdNavigation")]
-    public virtual ICollection<Shipping> Shippings { get; set; } = new List<Shipping>();
 
 }

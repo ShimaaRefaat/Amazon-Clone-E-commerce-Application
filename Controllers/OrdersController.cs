@@ -141,17 +141,17 @@ namespace project.Controllers
         }
 
 
-        //[HttpGet("GetShipperById/{id}")]
-        //public async Task<IActionResult> GetShipperById(string id)
-        //{
-        //    var shipper = await _repository.GetShipperById(id);
-        //    if (shipper == null)
-        //        return NotFound(new { message = "Shipper not found." });
-        //    var shipperDto = _mapper.Map<List<ShipperDTO>>(shipper);
-        //    return Ok(shipperDto);
-        //}
+        [HttpGet("GetShipperById/{id}")]
+        public async Task<IActionResult> GetShipperById(string id)
+        {
+            var shipper = await _repository.GetShipperById(id);
+            if (shipper == null)
+                return NotFound(new { message = "Shipper not found." });
+            var shipperDto = _mapper.Map<List<ShipperDTO>>(shipper);
+            return Ok(shipperDto);
+        }
 
-      
+
 
 
     }

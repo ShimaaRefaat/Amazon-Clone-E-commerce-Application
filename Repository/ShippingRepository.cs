@@ -30,72 +30,81 @@ public class ShippingRepository : IShippingRepository
                 OrderStatus = s.Order.OrderStatus
             }).ToListAsync();
     }
-    public async Task<IEnumerable<ShipperDTO>> GetShippingsByShipperId(string userId)
-    {
-        return await _context.Shippings
-            .Where(s => s.Id == userId)
-            .Select(s => new ShipperDTO
-            {
-                ShippingID = s.ShippingID,
-                ShippingAddress = s.ShippingAddress,
-                ShippingDate = s.ShippingDate,
-                TrackingNumber = s.TrackingNumber,
-                ShippingStatus = s.ShippingStatus,
-                OrderID = s.OrderID,
-              UserName=  s.Order.ApplicationUser.UserName,
-              OrderStatus = s.Order.OrderStatus
-            }).ToListAsync();
-    }
+    //public async Task<IEnumerable<ShipperDTO>> GetShippingsByShipperId(string userId)
+    //{
+    //    return await _context.Shippings
+    //        .Where(s => s.Id == userId)
+    //        .Select(s => new ShipperDTO
+    //        {
+    //            ShippingID = s.ShippingID,
+    //            ShippingAddress = s.ShippingAddress,
+    //            ShippingDate = s.ShippingDate,
+    //            TrackingNumber = s.TrackingNumber,
+    //            ShippingStatus = s.ShippingStatus,
+    //            OrderID = s.OrderID,
+    //          UserName=  s.Order.ApplicationUser.UserName,
+    //          OrderStatus = s.Order.OrderStatus
+    //        }).ToListAsync();
+    //}
 
     public async Task<ShippingDTO> CreateOrUpdateShippingAsync(CreateShippingDTO shippingDto)
     {
-        var existingShipping = await _context.Shippings
-            .FirstOrDefaultAsync(s => s.OrderID == shippingDto.OrderID);
-
-        if (existingShipping != null)
+        try
         {
-            // Update
-            existingShipping.ShippingAddress = shippingDto.ShippingAddress;
-            existingShipping.ShippingDate = shippingDto.ShippingDate;
-            existingShipping.TrackingNumber = shippingDto.TrackingNumber;
-            existingShipping.ShippingStatus = shippingDto.ShippingStatus;
+            var existingShipping = await _context.Shippings
+                .FirstOrDefaultAsync(s => s.OrderID == shippingDto.OrderID);
 
-            await _context.SaveChangesAsync();
-            return new ShippingDTO
+            if (existingShipping != null)
             {
-                ShippingID = existingShipping.ShippingID,
-                ShippingAddress = existingShipping.ShippingAddress,
-                ShippingDate = existingShipping.ShippingDate,
-                TrackingNumber = existingShipping.TrackingNumber,
-                ShippingStatus = existingShipping.ShippingStatus,
-                OrderID = existingShipping.OrderID
+                // Update existing  
+                existingShipping.ShippingAddress = shippingDto.ShippingAddress;
+                existingShipping.ShippingDate = shippingDto.ShippingDate; // No parsing needed for DateTime?  
+                existingShipping.TrackingNumber = shippingDto.TrackingNumber;
+                existingShipping.ShippingStatus = shippingDto.ShippingStatus;
+
+                await _context.SaveChangesAsync();
+
+                return MapToDto(existingShipping);
+            }
+
+            // Fix for CS0019: Operator '??' cannot be applied to operands of type 'int?' and 'string'  
+            // The issue occurs because `TrackingNumber` is of type `int?`, and `Guid.NewGuid().ToString()` is a string.  
+            // To fix this, we need to ensure that the fallback value is of the same type as `TrackingNumber`.  
+
+            var newShipping = new Shipping
+            {
+                ShippingAddress = shippingDto.ShippingAddress,
+                ShippingDate = shippingDto.ShippingDate,
+                TrackingNumber = shippingDto.TrackingNumber ?? 0, // Use a default integer value (e.g., 0) for `TrackingNumber`  
+                ShippingStatus = shippingDto.ShippingStatus,
+                OrderID = shippingDto.OrderID,
+                
             };
+
+            _context.Shippings.Add(newShipping);
+            await _context.SaveChangesAsync();
+
+            return MapToDto(newShipping);
         }
-
-        // Insert
-        var newShipping = new Shipping
+        catch (Exception ex)
         {
-            ShippingAddress = shippingDto.ShippingAddress,
-            ShippingDate = shippingDto.ShippingDate,
-            TrackingNumber = shippingDto.TrackingNumber,
-            ShippingStatus = shippingDto.ShippingStatus,
-            OrderID = shippingDto.OrderID
-        };
-
-        _context.Shippings.Add(newShipping);
-        await _context.SaveChangesAsync();
-
-        return new ShippingDTO
-        {
-            ShippingID = newShipping.ShippingID,
-            ShippingAddress = newShipping.ShippingAddress,
-            ShippingDate = newShipping.ShippingDate,
-            TrackingNumber = newShipping.TrackingNumber,
-            ShippingStatus = newShipping.ShippingStatus,
-            OrderID = newShipping.OrderID
-        };
+            Console.WriteLine($"Repository error: {ex}");
+            throw;
+        }
     }
 
+    private ShippingDTO MapToDto(Shipping shipping)
+    {
+        return new ShippingDTO
+        {
+            ShippingID = shipping.ShippingID,
+            ShippingAddress = shipping.ShippingAddress,
+            ShippingDate = shipping.ShippingDate,
+            TrackingNumber = shipping.TrackingNumber,
+            ShippingStatus = shipping.ShippingStatus,
+            OrderID = shipping.OrderID
+        };
+    }
     public async Task<ShippingDTO> GetShippingByOrderIdAsync(int orderId)
     {
         var shipping = await _context.Shippings
@@ -166,6 +175,7 @@ public class ShippingRepository : IShippingRepository
         shipping.ShippingStatus = shippingDto.ShippingStatus;
         shipping.OrderID = shippingDto.OrderID;
 
+
         await _context.SaveChangesAsync();
         return true;
     }
@@ -220,5 +230,22 @@ public class ShippingRepository : IShippingRepository
             })
             .AsNoTracking()
             .FirstOrDefaultAsync();
+    }
+
+    public async Task<IEnumerable<ShipperDTO>> GetShippingsByShipperId(string userId)
+    {
+        return await _context.Shippings
+            .Where(s => s.Order.ApplicationUserId == userId)
+            .Select(s => new ShipperDTO
+            {
+                ShippingID = s.ShippingID,
+                ShippingAddress = s.ShippingAddress,
+                ShippingDate = s.ShippingDate,
+                TrackingNumber = s.TrackingNumber,
+                ShippingStatus = s.ShippingStatus,
+                OrderID = s.OrderID,
+                UserName = s.Order.ApplicationUser.UserName,
+                OrderStatus = s.Order.OrderStatus
+            }).ToListAsync();
     }
 }
