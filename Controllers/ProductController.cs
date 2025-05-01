@@ -99,7 +99,7 @@ namespace project.Controllers
             if (product == null) return NotFound();
           
             ReadProductDTO productDTO = mapper.Map<ReadProductDTO>(product);
-            //productDTO.SubCategoryName  = product.sub_category?.title;
+           
             return Ok(productDTO);
         }
 
@@ -180,7 +180,7 @@ namespace project.Controllers
                 ImgCover = productDto.ImgCover,
                 CategoryID = productDto.CategoryID,
                 sub_categoryID = productDto.sub_categoryID,
-              
+                ApplicationUserId=productDto.ApplicationUserId
             };
 
           await  unit.ProductRepository.AddAsync(product);

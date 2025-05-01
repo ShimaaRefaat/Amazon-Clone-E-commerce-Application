@@ -15,7 +15,7 @@ namespace project.DTOS.ProductDTOs
 
         public int? sub_categoryID { get; set; }
         public int? CategoryID { get; set; }
-
+        public string ApplicationUserId { get; set; }
 
         //public string SubCategoryName { get; set; }
         public ICollection<ReadProductImageDTO> ProductImages { get; set; } = new List<ReadProductImageDTO>();
