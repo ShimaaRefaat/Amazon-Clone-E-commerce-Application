@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using NuGet.Protocol.Core.Types;
 using project.DTOS.DeliveryDTO;
 using project.Models;
@@ -12,9 +13,12 @@ namespace project.Controllers
     public class DeliveryController : ControllerBase
     {
         public readonly DeliveryRepository deliveryRepository;
-        public DeliveryController(DeliveryRepository _deliveryRepository)
+        private readonly AmazonCloneDBContext _amazon;
+
+        public DeliveryController(DeliveryRepository _deliveryRepository , AmazonCloneDBContext amazon)
         {
             deliveryRepository = _deliveryRepository;
+            _amazon = amazon;
         }
 
         [HttpPost]
@@ -101,8 +105,8 @@ namespace project.Controllers
         }
 
 
-        [HttpPut("assign-delivery")]
-        public async Task<IActionResult> AssignDelivery([FromQuery] int orderId, [FromQuery] string deliveryId)
+        [HttpPut("assign-delivery/{orderId}/{deliveryId}")]
+        public async Task<IActionResult> AssignDelivery( int orderId,  string deliveryId)
         {
             var success = await deliveryRepository.AssignDeliveryToOrderAsync(orderId, deliveryId);
             if (!success)
@@ -110,6 +114,13 @@ namespace project.Controllers
 
             return Ok("Delivery assigned and statuses updated to 'Shipped'.");
         }
+
+
+
+
+
+
+
         [HttpPost("create-track/{orderId}")]
         public async Task<IActionResult> CreateTrackForOrder(int orderId)
         {
@@ -153,6 +164,90 @@ namespace project.Controllers
             return Ok();
 
         }
+
+
+
+        [HttpPost("cash-request/{orderId}")]
+        public async Task<IActionResult> ClientCashOrderRequest(int orderId, [FromBody] string clientMessage)
+        {
+            try
+            {
+                await deliveryRepository.CancelationOrderCash(orderId, clientMessage);
+                return Ok("Your cancellation request for cash order has been processed.");
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "An error occurred while processing your request.", details = ex.Message });
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        [HttpPost("client-request")]
+        public async Task<IActionResult> HandleClientOrderRequest(int orderId, string clientMessage)
+        {
+            var order = await _amazon.Orders
+               .Include(o => o.Payments)
+                .FirstOrDefaultAsync(o => o.OrderID == orderId);
+
+            if (order == null)
+                return NotFound("Order not found.");
+
+            var payment = order.Payments.FirstOrDefault();
+
+            if (payment == null)
+                return BadRequest("Payment not found.");
+
+            // تحديد إذا الدفع عند الاستلام
+            if (payment.PaymentMethod?.Equals("CashOnDelivery", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                await deliveryRepository. CancelationOrderCash(orderId, clientMessage);
+                return Ok("Cash order handled.");
+            }
+
+            // غير كاش → استدعاء دالة الأونلاين
+            var result = await deliveryRepository.HandleClientOrderRequestAsync(orderId, clientMessage);
+            return Ok(result);
+        }
+
+
+
+
+
+
+
+
+
+
+
     }
 }
 
