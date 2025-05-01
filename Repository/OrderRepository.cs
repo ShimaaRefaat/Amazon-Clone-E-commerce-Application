@@ -59,8 +59,8 @@ namespace project.Repository
                     {
                         OrderTrackId = newTrackId,
                         OrderID = orderId,
-                        DeliveryId = "48a9690c-c8a5-43fd-b591-61dd0e38983e",
-                        ClientMessege = ""
+                        RequestType = 0
+
                     };
 
                     await amazon.DeliveryOrderTrack.AddAsync(deliveryTrack);
