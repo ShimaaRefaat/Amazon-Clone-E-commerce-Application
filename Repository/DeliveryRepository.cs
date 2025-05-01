@@ -22,6 +22,7 @@ namespace project.Repository
         OrderID = deliveryOrderTrackDto.OrderID,
         DeliveryId = deliveryOrderTrackDto.DeliveryId,
         ClientMessege = deliveryOrderTrackDto.ClientMessege
+
        
       };
 
@@ -148,7 +149,36 @@ namespace project.Repository
             return await _amazon.SaveChangesAsync() > 0;
         }
 
+        public async Task<List<DeliveryTrackDTO>> GetAllDeliveryTracksAsyncNull()
+        {
+            var deliveryTracks = await _amazon.DeliveryOrderTrack
+                .Where(dt => dt.DeliveryId == null)
+                .ToListAsync();
 
+            return deliveryTracks.Select(dt => new DeliveryTrackDTO
+            {
+                OrderID = dt.OrderID,
+                DeliveryId = dt.DeliveryId,
+                ClientMessege = dt.ClientMessege,
+                RequestType = dt.RequestType
+            }).ToList();
+        }
+
+
+        public async Task<List<DeliveryTrackDTO>> GetAllDeliveryTracksAsync()
+        {
+            var deliveryTracks = await _amazon.DeliveryOrderTrack
+                .Where(dt => dt.DeliveryId != null)
+                .Where(dt=> dt.Order.OrderStatus =="Shipped")
+                .ToListAsync();
+            return deliveryTracks.Select(dt => new DeliveryTrackDTO
+            {
+                OrderID = dt.OrderID,
+                DeliveryId = dt.DeliveryId,
+                ClientMessege = dt.ClientMessege
+                , RequestType = dt.RequestType
+            }).ToList();
+        }
 
 
 
