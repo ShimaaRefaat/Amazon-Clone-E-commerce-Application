@@ -1,3 +1,4 @@
+using AutoMapper;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -9,6 +10,7 @@ namespace project.Repository
   public class DeliveryRepository
   {
     private readonly AmazonCloneDBContext _amazon;
+        private readonly IMapper _mapper;
     public DeliveryRepository(AmazonCloneDBContext amazon)
     {
       _amazon = amazon;
@@ -271,6 +273,7 @@ namespace project.Repository
             }).ToList();
         }
 
+
         public async Task<bool> AssignDeliveryToOrderAsync(int orderId, string deliveryId)
         {
             var deliveryTrack = await _amazon.DeliveryOrderTrack
@@ -296,6 +299,47 @@ namespace project.Repository
         }
 
 
+
+      public async Task UpdateShippingStatus(int orderId , int id,string clientMsg)
+        {
+            var order= await _amazon.Orders.Include(o => o.Shippings).FirstOrDefaultAsync(o => o.OrderID == orderId);
+            if(order != null)
+            {
+                if (id == 0)
+                {
+                    //Completed Shipping
+                    order.OrderStatus = "Completed";
+                    var shippings = order.Shippings;
+                    foreach (var shipping in shippings)
+                    {
+                        shipping.ShippingStatus = "Completed";
+                    }
+                    var deliveryData = await _amazon.DeliveryOrderTrack.FirstOrDefaultAsync(x => x.OrderID == orderId);
+                    if (deliveryData != null)
+                    {
+                        _amazon.Remove(deliveryData);
+                    }
+                    await _amazon.SaveChangesAsync();
+                }
+                else
+                {
+                    //Incomplete Shipping
+                    order.OrderStatus = "Shipped";
+                    var shippings = order.Shippings;
+                    foreach(var shipping in shippings)
+                    {
+                        shipping.ShippingStatus = "Shipped";
+                    }
+                    var deliveryData = await _amazon.DeliveryOrderTrack.FirstOrDefaultAsync(x => x.OrderID == orderId);
+                    if (deliveryData != null)
+                    {
+                        deliveryData.RequestType = 1;
+                        deliveryData.ClientMessege = clientMsg;
+                    }
+                    await _amazon.SaveChangesAsync();
+                }
+            }
+        } 
 
     }
 }
