@@ -11,6 +11,8 @@ namespace project.Interfaces
         Task InsertAsync(Transaction entity);
         Task<Transaction> GetByPayPalPaymentIdAsync(string payPalPaymentId);
         void Update(Transaction transaction);
+        Task<Transaction> GetByOrderIdAsync(int orderId);
+
 
 
     }

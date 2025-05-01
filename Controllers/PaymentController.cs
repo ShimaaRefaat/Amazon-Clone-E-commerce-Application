@@ -152,6 +152,7 @@ public class PaymentController : ControllerBase
                 transaction = new Transaction
                 {
                     PaymentID = payment.PaymentId,
+                    OrderID = payment.OrderID,
                     PayPalPaymentId = paymentId,
                     TransactionState = "Success",
                     PayPalSaleId = saleId,
@@ -248,6 +249,97 @@ public class PaymentController : ControllerBase
             });
         }
     }
+
+    [HttpPost("refund/order/{orderId}")]
+    public async Task<IActionResult> RefundByOrderId(int orderId)
+    {
+        try
+        {
+            // 1. Get the order
+            var order = await _unitOfWork.OrderRepository.GetByIdAsync(orderId);
+            if (order == null)
+                return NotFound(new { message = "Order not found." });
+
+            // 2. Get the payment associated with this order
+            var payment = await _unitOfWork.PaymentRepository.GetPaymentByOrderIdAsync(orderId);
+            if (payment == null)
+                return NotFound(new { message = "Payment not found for this order." });
+
+            // 3. Get the transaction (create if doesn't exist)
+            var transaction = await _unitOfWork.TransactionRepository.GetByOrderIdAsync(orderId);
+            if (transaction == null)
+            {
+                // Create new transaction if one doesn't exist
+                transaction = new Transaction
+                {
+                    PaymentID = payment.PaymentId,
+                    OrderID = orderId,
+                    PayPalPaymentId = payment.PayPalPaymentId,
+                    TransactionState = "Refunded",
+                    TransactionDate = DateTime.UtcNow,
+                    Amount = order.TotalAmount
+                };
+                await _unitOfWork.TransactionRepository.InsertAsync(transaction);
+            }
+            else
+            {
+                // Update existing transaction
+                transaction.TransactionState = "Refunded";
+                transaction.TransactionDate = DateTime.UtcNow;
+                _unitOfWork.TransactionRepository.Update(transaction);
+            }
+
+            // 4. Process refund with PayPal if payment was via PayPal
+            if (payment.PaymentMethod == "PayPal" && !string.IsNullOrEmpty(payment.PayPalPaymentId))
+            {
+                var saleId = transaction.PayPalSaleId;
+                if (string.IsNullOrEmpty(saleId))
+                {
+                    // If we don't have a saleId, try to get it from PayPal
+                    var paymentDetails = await _payPalService.GetPaymentDetails(payment.PayPalPaymentId);
+                    saleId = paymentDetails.transactions[0].related_resources[0].sale.id.ToString();
+                    transaction.PayPalSaleId = saleId;
+                }
+
+                var refundResult = await _payPalService.ProcessRefund(saleId, order.TotalAmount, "USD");
+                if (!refundResult)
+                    return BadRequest(new { message = "PayPal refund failed." });
+            }
+
+            // 5. Update payment status
+            payment.PaymentStatus = "Refunded";
+            _unitOfWork.PaymentRepository.Update(payment);
+
+            // 6. Restore product stock quantities
+            foreach (var item in order.OrderItems)
+            {
+                if (item.Product != null && item.Quantity.HasValue)
+                {
+                    item.Product.StockQuantity += item.Quantity.Value;
+                    _unitOfWork.ProductRepository.UpdateAsync(item.Product);
+                }
+            }
+
+            await _unitOfWork.SaveAsync();
+
+            return Ok(new
+            {
+                message = "Refund processed successfully.",
+                orderId,
+                refundAmount = order.TotalAmount,
+                currency = "USD"
+            });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new
+            {
+                message = "Refund processing failed",
+                error = ex.Message
+            });
+        }
+    }
+
 
     [HttpGet("order/{orderId}")]
     public async Task<IActionResult> GetPaymentByOrderId(int orderId)
