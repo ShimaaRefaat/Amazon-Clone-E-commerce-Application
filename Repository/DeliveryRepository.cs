@@ -65,5 +65,93 @@ namespace project.Repository
       return await _amazon.SaveChangesAsync() > 0;
     }
 
-  }
+
+
+
+
+        public async Task<bool> CompleteDeliveryAsync(int orderTrackId)
+        {
+            // Fetch the specified delivery track  
+            var deliveryTrack = await _amazon.DeliveryOrderTrack
+                .Include(dt => dt.Order) // Ensure the order is included  
+                    .ThenInclude(o => o.Shippings)
+                .Include(dt => dt.Order)
+                    .ThenInclude(o => o.Payments)
+                .FirstOrDefaultAsync(x => x.OrderTrackId == orderTrackId);
+
+            if (deliveryTrack == null || deliveryTrack.Order == null)
+                return false;
+
+            // Update shipping status  
+            if (deliveryTrack.Order.Shippings != null)
+            {
+                foreach (var shipping in deliveryTrack.Order.Shippings)
+                {
+                    shipping.ShippingStatus = "Complete";
+                }
+            }
+
+            // If the payment method is "Cash on Delivery"  
+            if (deliveryTrack.Order.Payments != null)
+            {
+                foreach (var payment in deliveryTrack.Order.Payments)
+                {
+                    if (payment.PaymentMethod == "CashOnDelivery")
+                    {
+                        payment.PaymentStatus = "Complete";
+                    }
+                }
+            }
+
+            return await _amazon.SaveChangesAsync() > 0;
+        }
+
+
+
+
+
+        public async Task<bool> CancelDeliveryAsync(int orderTrackId)
+        {
+            var deliveryTrack = await _amazon.DeliveryOrderTrack
+                .Include(dt => dt.Order)
+                    .ThenInclude(o => o.Shippings)
+                .Include(dt => dt.Order)
+                    .ThenInclude(o => o.Payments)
+                .FirstOrDefaultAsync(x => x.OrderTrackId == orderTrackId);
+
+            if (deliveryTrack == null || deliveryTrack.Order == null)
+                return false;
+
+            // 1. Cancel the order
+            deliveryTrack.Order.OrderStatus = "Canceled";
+
+            // 2. Cancel shipping
+            if (deliveryTrack.Order.Shippings != null)
+            {
+                foreach (var shipping in deliveryTrack.Order.Shippings)
+                {
+                    shipping.ShippingStatus = "Canceled";
+                }
+            }
+
+            // 3. Cancel or refund payment
+            if (deliveryTrack.Order.Payments != null)
+            {
+                foreach (var payment in deliveryTrack.Order.Payments)
+                {
+                    payment.PaymentStatus = payment.PaymentMethod == "CashOnDelivery"
+                        ? "Canceled"
+                        : "Refund";
+                }
+            }
+
+            return await _amazon.SaveChangesAsync() > 0;
+        }
+
+
+
+
+
+
+    }
 }

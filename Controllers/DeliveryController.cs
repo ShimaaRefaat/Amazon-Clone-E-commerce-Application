@@ -11,42 +11,70 @@ namespace project.Controllers
     [ApiController]
     public class DeliveryController : ControllerBase
     {
-    public readonly DeliveryRepository deliveryRepository;
-    public DeliveryController(DeliveryRepository _deliveryRepository) {
-      deliveryRepository = _deliveryRepository;
+        public readonly DeliveryRepository deliveryRepository;
+        public DeliveryController(DeliveryRepository _deliveryRepository)
+        {
+            deliveryRepository = _deliveryRepository;
+        }
 
+        [HttpPost]
+        public async Task<IActionResult> AddDeliveryTrack([FromBody] DeliveryTrackDTO deliveryOrderTrack)
+        {
+            if (deliveryOrderTrack == null)
+                return BadRequest("Invalid Delivery Data .");
+
+            var result = await deliveryRepository.AddDeliveryTrackAsync(deliveryOrderTrack);
+
+            return Ok(result);
+        }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateDeliveryTrack(int id, [FromBody] UpdateDeliveryTrack deliveryOrderTrack)
+        {
+            if (deliveryOrderTrack == null)
+                return BadRequest("Invalid Delivery Data .");
+            var result = await deliveryRepository.UpdateDeliveryTrackAsync(deliveryOrderTrack);
+            if (!result)
+                return NotFound("Delivery not found.");
+            return Ok("Delivery updated successfully.");
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteDeliveryTrack(int id)
+        {
+            var result = await deliveryRepository.DeleteDeliveryTrackAsync(id);
+            if (!result)
+                return NotFound("Delivery not found.");
+            return Ok("Delivery deleted successfully.");
+        }
+
+        [HttpPut("complete-delivery/{orderTrackId}")]
+        public async Task<IActionResult> CompleteDelivery(int orderTrackId)
+        {
+            var result = await deliveryRepository.CompleteDeliveryAsync(orderTrackId);
+            if (!result)
+                return NotFound("Delivery track not found or order missing.");
+
+            return Ok("Delivery and related statuses updated to Complete.");
+        }
+
+
+
+
+
+
+
+
+
+
+        [HttpPut("cancel-delivery/{orderTrackId}")]
+        public async Task<IActionResult> CancelDelivery(int orderTrackId)
+        {
+            var result = await deliveryRepository.CancelDeliveryAsync(orderTrackId);
+            if (!result)
+                return NotFound("Delivery track not found or order missing.");
+
+            return Ok("Order, shipping, and payment statuses updated to canceled/refund.");
+        }
     }
-
-    [HttpPost]
-    public async Task<IActionResult> AddDeliveryTrack([FromBody] DeliveryTrackDTO deliveryOrderTrack)
-    {
-      if (deliveryOrderTrack == null)
-        return BadRequest("Invalid Delivery Data .");
-     
-      var result = await deliveryRepository.AddDeliveryTrackAsync(deliveryOrderTrack);
-
-      return Ok(result);
-    }
-
-    [HttpPut("{id}")]
-    public async Task<IActionResult> UpdateDeliveryTrack(int id, [FromBody] UpdateDeliveryTrack deliveryOrderTrack)
-    {
-      if (deliveryOrderTrack == null)
-        return BadRequest("Invalid Delivery Data .");
-      var result = await deliveryRepository.UpdateDeliveryTrackAsync(deliveryOrderTrack);
-      if (!result)
-        return NotFound("Delivery not found.");
-      return Ok("Delivery updated successfully.");
-    }
-
-    [HttpDelete("{id}")]
-    public async Task<IActionResult> DeleteDeliveryTrack(int id)
-    {
-      var result = await deliveryRepository.DeleteDeliveryTrackAsync(id);
-      if (!result)
-        return NotFound("Delivery not found.");
-      return Ok("Delivery deleted successfully.");
-    }
-
-  }
 }

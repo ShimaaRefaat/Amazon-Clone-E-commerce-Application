@@ -42,10 +42,33 @@ namespace project.Repository
             if (order != null)
             {
                 order.OrderStatus = status;
-                UpdateAsync(order);
+                UpdateAsync(order); // Assuming this updates the tracking state
                 await amazon.SaveChangesAsync();
+
+                // ✅ لو الطلب اتحول لـ Success أضف Track جديد
+                if (status == "Success")
+                {
+                    // توليد ID يدوي للـ Track
+                    int newTrackId = 1;
+                    if (await amazon.DeliveryOrderTrack.AnyAsync())
+                    {
+                        newTrackId = await amazon.DeliveryOrderTrack.MaxAsync(x => x.OrderTrackId) + 1;
+                    }
+
+                    var deliveryTrack = new DeliveryOrderTrack
+                    {
+                        OrderTrackId = newTrackId,
+                        OrderID = orderId,
+                        DeliveryId = "48a9690c-c8a5-43fd-b591-61dd0e38983e",
+                        ClientMessege = ""
+                    };
+
+                    await amazon.DeliveryOrderTrack.AddAsync(deliveryTrack);
+                    await amazon.SaveChangesAsync();
+                }
             }
         }
+
 
         public async Task DeleteOrderAsync(int orderId)
         {
