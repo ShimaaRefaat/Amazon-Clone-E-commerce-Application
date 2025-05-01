@@ -88,24 +88,26 @@ namespace project.Repository
                 throw new ArgumentException("Product not found.", nameof(productId));
             }
 
+            var maxAllowedQuantity = product.StockQuantity / 2;
+
+            if (maxAllowedQuantity < 1)
+            {
+                throw new Exception("This product is limited and cannot be added to the cart.");
+            }
+
             var existingItem = cart.CartItems.FirstOrDefault(i => i.ProductID == productId);
 
             if (existingItem != null)
             {
-                if (existingItem.Quantity + 1 > product.StockQuantity)
+                if (existingItem.Quantity + 1 > maxAllowedQuantity)
                 {
-                    throw new Exception("Out of stock. You cannot add more than the available stock.");
+                    throw new Exception($"Limit exceeded. You cannot add more than {maxAllowedQuantity} of this product.");
                 }
                 existingItem.Quantity += 1;
                 amazon.Entry(existingItem).State = EntityState.Modified;
             }
             else
             {
-                if (product.StockQuantity < 1)
-                {
-                    throw new Exception("Out of stock. This product is no longer available.");
-                }
-
                 var newItem = new CartItem
                 {
                     ProductID = productId,
@@ -114,23 +116,14 @@ namespace project.Repository
                     ImgCover = product.ImgCover,
                     CartID = cart.CartID
                 };
+
                 amazon.CartItems.Add(newItem);
             }
 
             await amazon.SaveChangesAsync();
         }
 
-        public async Task RemoveFromCartAsync(string applicationUserId, int productId)
-        {
-            var cart = await GetCartByUserIdAsync(applicationUserId);
-            var item = cart.CartItems.FirstOrDefault(i => i.ProductID == productId);
 
-            if (item != null)
-            {
-                amazon.CartItems.Remove(item);
-                await amazon.SaveChangesAsync();
-            }
-        }
 
         public async Task IncreaseQuantityAsync(string applicationUserId, int productId)
         {
@@ -142,6 +135,13 @@ namespace project.Repository
                 throw new ArgumentException("Product not found.", nameof(productId));
             }
 
+            var maxAllowedQuantity = product.StockQuantity / 2;
+
+            if (maxAllowedQuantity < 1)
+            {
+                throw new Exception("This product is limited and cannot be increased in the cart.");
+            }
+
             var existingItem = cart.CartItems.FirstOrDefault(i => i.ProductID == productId);
 
             if (existingItem == null)
@@ -149,15 +149,16 @@ namespace project.Repository
                 throw new Exception("Product not found in cart.");
             }
 
-            if (existingItem.Quantity + 1 > product.StockQuantity)
+            if (existingItem.Quantity + 1 > maxAllowedQuantity)
             {
-                throw new Exception("Out of stock. You cannot add more than the available stock.");
+                throw new Exception($"Limit exceeded. You cannot add more than {maxAllowedQuantity} of this product.");
             }
 
             existingItem.Quantity += 1;
             amazon.Entry(existingItem).State = EntityState.Modified;
             await amazon.SaveChangesAsync();
         }
+
 
         public async Task DecreaseQuantityAsync(string applicationUserId, int productId)
         {
@@ -180,6 +181,21 @@ namespace project.Repository
             }
 
             await amazon.SaveChangesAsync();
+        }
+
+
+
+
+        public async Task RemoveFromCartAsync(string applicationUserId, int productId)
+        {
+            var cart = await GetCartByUserIdAsync(applicationUserId);
+            var item = cart.CartItems.FirstOrDefault(i => i.ProductID == productId);
+
+            if (item != null)
+            {
+                amazon.CartItems.Remove(item);
+                await amazon.SaveChangesAsync();
+            }
         }
 
         public async Task MergeGuestCartWithUserCart(string guestCartId, string userId)
