@@ -14,6 +14,7 @@ namespace project.DTOS.DeliveryDTO
     [StringLength(550)]
     public string ClientMessege { get; set; }
 
+
         public int RequestType { get; set; }
 
     }
