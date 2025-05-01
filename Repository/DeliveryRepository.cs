@@ -1,3 +1,4 @@
+using AutoMapper;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -9,6 +10,7 @@ namespace project.Repository
   public class DeliveryRepository
   {
     private readonly AmazonCloneDBContext _amazon;
+        private readonly IMapper _mapper;
     public DeliveryRepository(AmazonCloneDBContext amazon)
     {
       _amazon = amazon;
@@ -271,7 +273,22 @@ namespace project.Repository
             }).ToList();
         }
 
+      public async Task UpdateShippingStatus(int orderId , int id,string )
+        {
+         
+            var order= await _amazon.Orders
+                .Include(o => o.Shippings)
+                .FirstOrDefaultAsync(o => o.OrderID == orderId);
+            if(id == 0)
+            {
+                order.OrderStatus = "Completed";
+                order.Shippings.FirstOrDefault().ShippingStatus = "Completed";
+                DeliveryOrderTrack deliveryData = await _amazon.DeliveryOrderTrack.FirstOrDefaultAsync(x => x.OrderID == orderId);
+                _amazon.Remove(deliveryData);
+                await _amazon.SaveChangesAsync();
 
+            }
+        } 
 
 
     }
