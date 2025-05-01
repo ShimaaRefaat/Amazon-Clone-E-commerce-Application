@@ -199,38 +199,43 @@ namespace project.Repository
 
 
 
-        public async Task<DeliveryTrackDTO?> CreateDeliveryTrackByOrderIdAsync(int orderId)
-        {
-            // تأكد من أن الأوردر موجود
-            var order = await _amazon.Orders.FindAsync(orderId);
-            if (order == null)
-                return null;
+   public async Task<DeliveryTrackDTO?> CreateDeliveryTrackByOrderIdAsync(int orderId)
+   {
+       var order = await _amazon.Orders.FindAsync(orderId);
+       if (order == null)
+           return null;
 
-            int newTrackId = 1;
-            if (await _amazon.DeliveryOrderTrack.AnyAsync())
-            {
-                newTrackId = await _amazon.DeliveryOrderTrack.MaxAsync(x => x.OrderTrackId) + 1;
-            }
+       // ✅ تأكد إن الأوردر ملوش Track بالفعل
+       bool alreadyTracked = await _amazon.DeliveryOrderTrack.AnyAsync(x => x.OrderID == orderId);
+       if (alreadyTracked)
+           return null;
 
-            var deliveryTrack = new DeliveryOrderTrack
-            {
-                OrderTrackId = newTrackId,
-                OrderID = orderId,
-              
-                RequestType = 0
-            };
+       int newTrackId = 1;
+       if (await _amazon.DeliveryOrderTrack.AnyAsync())
+       {
+           newTrackId = await _amazon.DeliveryOrderTrack.MaxAsync(x => x.OrderTrackId) + 1;
+       }
 
-            await _amazon.DeliveryOrderTrack.AddAsync(deliveryTrack);
-            await _amazon.SaveChangesAsync();
+       var deliveryTrack = new DeliveryOrderTrack
+       {
+           OrderTrackId = newTrackId,
+           OrderID = orderId,
+         
+           RequestType = 0
+       };
 
-            return new DeliveryTrackDTO
-            {
-                OrderID = deliveryTrack.OrderID,
-                DeliveryId = deliveryTrack.DeliveryId,
-                ClientMessege = deliveryTrack.ClientMessege,
-                RequestType = deliveryTrack.RequestType
-            };
-        }
+       await _amazon.DeliveryOrderTrack.AddAsync(deliveryTrack);
+       await _amazon.SaveChangesAsync();
+
+       return new DeliveryTrackDTO
+       {
+           OrderID = deliveryTrack.OrderID,
+           DeliveryId = deliveryTrack.DeliveryId,
+           ClientMessege = deliveryTrack.ClientMessege,
+           RequestType = deliveryTrack.RequestType
+       };
+   }
+
 
 
 
