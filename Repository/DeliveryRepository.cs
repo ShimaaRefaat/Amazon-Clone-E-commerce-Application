@@ -339,7 +339,123 @@ namespace project.Repository
                     await _amazon.SaveChangesAsync();
                 }
             }
-        } 
+        }
+
+
+
+
+
+
+
+
+        public async Task<string> HandleClientOrderRequestAsync(int orderId, string clientMessage)
+        {
+            // 1. جلب الطلب مع الشحنات والمدفوعات والمعاملات
+            var order = await _amazon.Orders
+                .Include(o => o.Shippings)
+                .Include(o => o.Payments)
+                .Include(o => o.Transactions)
+                .FirstOrDefaultAsync(o => o.OrderID == orderId);
+
+            if (order == null)
+                return "Order not found.";
+
+            // 2. التحقق باستخدام حالة الدفع (PaymentStatus)
+            var payment = order.Payments.FirstOrDefault();
+            if (payment == null ||
+                payment.PaymentStatus.Equals("CashOnDelivery", StringComparison.OrdinalIgnoreCase))
+            {
+                return "This action is only for online paid orders.";
+            }
+
+            var status = order.OrderStatus?.ToLower();
+
+            // 3. جلب كافة سجلات التتبع المرتبطة
+            var tracks = await _amazon.DeliveryOrderTrack
+                .Where(dt => dt.OrderID == orderId)
+                .ToListAsync();
+
+            // 4. حالة الطلب "pending" ➜ hard delete لكل شيء مع حذف المعاملات أولًا
+            if (status == "pending")
+            {
+
+                if (status == "pending")
+                {
+                    // حذف OrderItems
+                    if (order.OrderItems.Any())
+                        _amazon.OrderItems.RemoveRange(order.OrderItems);
+
+                    // حذف Shippings
+                    if (order.Shippings.Any())
+                        _amazon.Shippings.RemoveRange(order.Shippings);
+
+                    // حذف Transactions
+                    if (order.Transactions.Any())
+                        _amazon.Transactions.RemoveRange(order.Transactions);
+
+                    // حذف Payment بعد ضبط حالة Refund
+                    payment.PaymentStatus = "Refund";
+                    _amazon.Payments.Remove(payment);
+
+                    // حذف DeliveryOrderTrack
+                    if (tracks.Any())
+                        _amazon.DeliveryOrderTrack.RemoveRange(tracks);
+
+                    // حذف الأوردر نفسه
+                    _amazon.Orders.Remove(order);
+
+                    await _amazon.SaveChangesAsync();
+                    return "Order and all related data deleted (refund issued).";
+                }
+            }
+
+            // 5. حالة الطلب "shipped" ➜ تعديل سجل التتبع الأول
+            if (status == "shipped")
+            {
+                var track = tracks.FirstOrDefault();
+                if (track != null)
+                {
+                    track.RequestType = 1;
+                    track.ClientMessege = clientMessage;
+                    await _amazon.SaveChangesAsync();
+                    return "Cancellation requested on shipped order.";
+                }
+                return "No delivery track found to modify.";
+            }
+
+            // 6. حالة الطلب "completed" ➜ طلب استرجاع (مرة واحدة فقط)
+            if (status == "completed")
+            {
+                // إذا هناك سجل إرجاع سابق، نتجنّب الإدراج مجددًا
+                if (tracks.Any(t => t.RequestType == 1))
+                    return "Return request already exists for this order.";
+
+                // خلاف ذلك، نضيف سجل إرجاع جديد
+                int newId = 1;
+                if (tracks.Any())
+                    newId = tracks.Max(t => t.OrderTrackId) + 1;
+
+                var returnTrack = new DeliveryOrderTrack
+                {
+                    OrderTrackId = newId,
+                    OrderID = orderId,
+                    RequestType = 1,
+                    ClientMessege = clientMessage,
+                    DeliveryId = null
+                };
+
+
+                await _amazon.DeliveryOrderTrack.AddAsync(returnTrack);
+                await _amazon.SaveChangesAsync();
+                return "Return request created for completed order.";
+            }
+
+            return "Order status not eligible for client request.";
+        }
+
+
+
 
     }
+
 }
