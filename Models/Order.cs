@@ -18,7 +18,7 @@ public partial class Order
     public DateTime? OrderDate { get; set; }
 
     [StringLength(20)]
-    public string OrderStatus { get; set; } // Pending - Success - ( Not Accept / Refund ) 
+    public string ?OrderStatus { get; set; } // Pending - Success - ( Not Accept / Refund ) 
 
     [Column(TypeName = "decimal(10, 2)")]
     public decimal TotalAmount { get; set; }
