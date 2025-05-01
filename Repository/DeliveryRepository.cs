@@ -151,10 +151,31 @@ namespace project.Repository
             return await _amazon.SaveChangesAsync() > 0;
         }
 
+        public async Task<List<DeliveryTrackDTO>> GetAllDeliveryTracksAsync()
+        {
+            var deliveryTracks = await _amazon.DeliveryOrderTrack
+                .Include(o => o.Order)
+                .ThenInclude(u => u.ApplicationUser)
+                .Where(dt => dt.DeliveryId != null)
+                .Where(dt => dt.Order.OrderStatus == "Shipped")
+                .ToListAsync();
+            return deliveryTracks.Select(dt => new DeliveryTrackDTO
+            {
+                OrderID = dt.OrderID,
+                DeliveryId = dt.DeliveryId,
+                ClientMessege = dt.ClientMessege,
+                RequestType = dt.RequestType,
+                OrderDate = dt.Order.OrderDate,
+                ClientName = dt.Order.ApplicationUser.UserName,
+                TotalPrice = dt.Order.TotalAmount,
+            }).ToList();
+        }
 
         public async Task<List<DeliveryTrackDTO>> GetAllDeliveryTracksAsyncNull()
         {
             var deliveryTracks = await _amazon.DeliveryOrderTrack
+                .Include(o => o.Order)
+                .ThenInclude(u => u.ApplicationUser)
                 .Where(dt => dt.DeliveryId == null)
                 .ToListAsync();
 
@@ -163,7 +184,10 @@ namespace project.Repository
                 OrderID = dt.OrderID,
                 DeliveryId = dt.DeliveryId,
                 ClientMessege = dt.ClientMessege,
-                RequestType = dt.RequestType
+                RequestType = dt.RequestType,
+                OrderDate = dt.Order.OrderDate,
+                ClientName = dt.Order.ApplicationUser.UserName,
+                TotalPrice = dt.Order.TotalAmount,
             }).ToList();
         }
 
@@ -251,27 +275,17 @@ namespace project.Repository
            OrderID = deliveryTrack.OrderID,
            DeliveryId = deliveryTrack.DeliveryId,
            ClientMessege = deliveryTrack.ClientMessege,
-           RequestType = deliveryTrack.RequestType
+           RequestType = deliveryTrack.RequestType,
+            OrderDate = deliveryTrack.Order.OrderDate,
+           ClientName = deliveryTrack.Order.ApplicationUser.Name,
+           TotalPrice = deliveryTrack.Order.TotalAmount,
        };
    }
 
 
 
 
-        public async Task<List<DeliveryTrackDTO>> GetAllDeliveryTracksAsync()
-        {
-            var deliveryTracks = await _amazon.DeliveryOrderTrack
-                .Where(dt => dt.DeliveryId != null)
-                .Where(dt=> dt.Order.OrderStatus =="Shipped")
-                .ToListAsync();
-            return deliveryTracks.Select(dt => new DeliveryTrackDTO
-            {
-                OrderID = dt.OrderID,
-                DeliveryId = dt.DeliveryId,
-                ClientMessege = dt.ClientMessege
-                , RequestType = dt.RequestType
-            }).ToList();
-        }
+        
 
 
         public async Task<bool> AssignDeliveryToOrderAsync(int orderId, string deliveryId)

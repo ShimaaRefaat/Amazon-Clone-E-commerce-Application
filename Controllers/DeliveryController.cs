@@ -126,6 +126,7 @@ namespace project.Controllers
 
 
 
+
         [HttpPost("client-request/{orderId}")]
         public async Task<IActionResult> ClientRequest(int orderId, [FromBody] string clientMessage)
         {
@@ -137,6 +138,20 @@ namespace project.Controllers
                 return BadRequest(resultMessage);
 
             return Ok(resultMessage);
+            }
+            
+            
+            
+            
+
+        [HttpPut("UpdateOrderTrackStatus/{OrderId}/{Id}/{ClientMsg}")]
+        public async Task<ActionResult> UpdateOrderTrackStatus(int OrderId, int Id ,string ClientMsg)
+        {
+            if (OrderId == 0)
+                return BadRequest(new { Message = "Invalid Order Id" });
+            await deliveryRepository.UpdateShippingStatus(OrderId, Id, ClientMsg);
+            return Ok();
+
         }
     }
 }

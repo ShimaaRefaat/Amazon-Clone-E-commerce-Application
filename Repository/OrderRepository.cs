@@ -122,6 +122,12 @@ namespace project.Repository
                 throw new ArgumentException("Cart not found for the customer.", nameof(customerId));
             }
 
+            foreach (var item in cart.CartItems)
+            {
+                var product = item.Product;
+                product.StockQuantity -= item.Quantity ?? 0;
+            }
+
             // Create a new order
             var order = new Order
             {
