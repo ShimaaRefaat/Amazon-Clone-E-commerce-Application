@@ -35,4 +35,12 @@ public partial class Transaction
     [ForeignKey("PaymentID")]
     [InverseProperty("Transactions")]
     public virtual Payment Payment { get; set; }
+
+    public string PayPalSaleId { get; set; }
+    public string PayPalTransactionId { get; set; }
+
+
+    public string PayPalPaymentId { get; set; } // PAYID-XXXXXXX
+    public string PayPalToken { get; set; } // EC-XXXXXXX
+    public string PayerId { get; set; } // EZFDQYWUZ9N3W
 }

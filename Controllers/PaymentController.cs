@@ -4,6 +4,7 @@ using project.DTOS.PaymentDto;
 using project.Models;
 using project.Services;
 using project.UnitOfWorks;
+using System.Linq;
 
 [Route("api/payments")]
 [ApiController]
@@ -24,22 +25,19 @@ public class PaymentController : ControllerBase
     [HttpPost("create")]
     public async Task<IActionResult> CreatePayment([FromBody] CreatePaymentDto paymentDto)
     {
-        // جلب الطلب باستخدام OrderID
         var order = await _unitOfWork.OrderRepository.GetByIdAsync(paymentDto.OrderID);
         if (order == null)
             return NotFound(new { message = "Order not found." });
 
-
-        // إنشاء دفعة جديدة
         var payment = _mapper.Map<Payment>(paymentDto);
-        payment.PaymentStatus = "Pending"; // تعيين حالة الدفع إلى "Pending"
-        payment.PaymentDate = DateTime.UtcNow; // تعيين تاريخ الدفع
-        payment.ApplicationUserId = order.ApplicationUserId; // تعيين CustomerID من الطلب
+        payment.PaymentStatus = "Pending";
+        payment.PaymentDate = DateTime.UtcNow;
+        payment.ApplicationUserId = order.ApplicationUserId;
 
         await _unitOfWork.PaymentRepository.InsertAsync(payment);
-        await _unitOfWork.SaveAsync(); // تأكد من استخدام SaveAsync هنا
+        await _unitOfWork.SaveAsync();
 
-        return Ok(_mapper.Map<PaymentDto>(payment)); // الرجوع بالدفعة
+        return Ok(_mapper.Map<PaymentDto>(payment));
     }
 
     // جلب جميع المدفوعات
@@ -49,6 +47,7 @@ public class PaymentController : ControllerBase
         var payments = await _unitOfWork.PaymentRepository.GetAllAsync();
         return Ok(_mapper.Map<IEnumerable<PaymentDto>>(payments));
     }
+
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdatePayment(int id, [FromBody] UpdatePaymentDto paymentDto)
     {
@@ -59,17 +58,15 @@ public class PaymentController : ControllerBase
         if (payment == null)
             return NotFound(new { message = "Payment not found." });
 
-        // تحديث القيم
         payment.PaymentStatus = paymentDto.PaymentStatus ?? payment.PaymentStatus;
         payment.PaymentDate = paymentDto.PaymentDate ?? payment.PaymentDate;
-        payment.PaymentMethod = paymentDto.PaymentMethod ?? payment.PaymentMethod; // ✅ أضفنا هذا السطر
+        payment.PaymentMethod = paymentDto.PaymentMethod ?? payment.PaymentMethod;
 
         _unitOfWork.PaymentRepository.Update(payment);
         await _unitOfWork.SaveAsync();
 
         return Ok(_mapper.Map<PaymentDto>(payment));
     }
-
 
     // معالجة الدفع باستخدام PayPal
     [HttpPost("process/{id}")]
@@ -83,52 +80,175 @@ public class PaymentController : ControllerBase
         if (order == null)
             return NotFound("Order not found.");
 
-        decimal totalAmount = order.TotalAmount;
-
         try
         {
-            // إنشاء معاملة الدفع على PayPal
-            var paymentUrl = await _payPalService.CreatePayPalPayment(totalAmount, "USD", "http://localhost:4200/thank-you", "https://yourapp.com/cancel");
+            var result = await _payPalService.CreatePayPalPayment(
+                order.TotalAmount,
+                "USD",
+                $"http://localhost:4200/thankyou?paymentId={payment.PaymentId}",
+                "http://localhost:4200/payment-canceled");
 
-            // تحديث حالة الدفع إلى "Completed"
-            payment.PaymentStatus = "Completed";
+            payment.PayPalToken = result.Token;
+            payment.PayPalPaymentId = result.PaymentId;
             _unitOfWork.PaymentRepository.Update(payment);
-            await _unitOfWork.SaveAsync(); // تأكد من استخدام SaveAsync هنا
+            await _unitOfWork.SaveAsync();
 
-            // تسجيل المعاملة في قاعدة البيانات
-            var transaction = new Transaction
-            {
-                Amount = totalAmount,
-                TransactionDate = DateTime.UtcNow,
-                OrderID = order.OrderID,
-                PaymentID = payment.PaymentId,
-                TransactionState = "Success" // تعيين حالة المعاملة
-            };
-
-            await _unitOfWork.TransactionRepository.InsertAsync(transaction);
-            await _unitOfWork.SaveAsync(); // تأكد من استخدام SaveAsync هنا
-
-            return Ok(new { RedirectUrl = paymentUrl });
+            return Ok(new { RedirectUrl = result.ApprovalUrl });
         }
         catch (Exception ex)
         {
-            // في حالة فشل الدفع، يتم تسجيل المعاملة كـ "Failed"
-            var failedTransaction = new Transaction
-            {
-                Amount = totalAmount,
-                TransactionDate = DateTime.UtcNow,
-                OrderID = order.OrderID,
-                PaymentID = payment.PaymentId,
-                TransactionState = "Failed" // تعيين حالة المعاملة
-            };
-
-            await _unitOfWork.TransactionRepository.InsertAsync(failedTransaction);
-            await _unitOfWork.SaveAsync(); // تأكد من استخدام SaveAsync هنا
-
-            return StatusCode(500, new { message = "Payment processing failed", error = ex.Message });
+            return StatusCode(500, new { message = ex.Message });
         }
     }
-    // جلب دفعة باستخدام OrderID
+
+    [HttpGet("confirm")]
+    public async Task<IActionResult> ConfirmPayment(
+    [FromQuery] string paymentId,
+    [FromQuery] string token,
+    [FromQuery] string PayerID)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(paymentId) || string.IsNullOrEmpty(token) || string.IsNullOrEmpty(PayerID))
+                return BadRequest(new { message = "Missing required parameters." });
+
+            // 1. تنفيذ الدفع في PayPal
+            var executionResult = await _payPalService.ExecutePayment(paymentId, PayerID);
+            if (!executionResult.IsSuccess)
+                return BadRequest(new { message = "Payment execution failed.", error = executionResult.ErrorMessage });
+
+            // 2. جلب تفاصيل الدفع
+            var paymentDetails = await _payPalService.GetPaymentDetails(paymentId);
+            if (paymentDetails.state.ToString().ToLower() != "approved")
+                return BadRequest(new { message = "Payment not approved after execution." });
+
+            // 3. البحث عن الدفع في قاعدة البيانات
+            var payment = await _unitOfWork.PaymentRepository.GetPaymentByPayPalToken(token);
+            if (payment == null)
+                return NotFound(new { message = "Payment not found in our system." });
+
+            // 4. جلب الطلب المرتبط
+            var order = await _unitOfWork.OrderRepository.GetByIdAsync(payment.OrderID);
+            if (order == null)
+                return NotFound(new { message = "Order not found." });
+
+            // 5. التحقق من تطابق المبالغ
+            var transactionAmount = decimal.Parse(paymentDetails.transactions[0].amount.total.ToString());
+            if (order.TotalAmount != transactionAmount)
+                return BadRequest(new { message = "Payment amount does not match order amount." });
+
+            // 6. تحديث الدفع
+            payment.PayPalPaymentId = paymentId;
+            payment.PaymentStatus = "Completed";
+            payment.PaymentMethod = "PayPal";
+            _unitOfWork.PaymentRepository.Update(payment);
+
+            // 7. تحديث أو إنشاء سجل المعاملة
+            var transaction = await _unitOfWork.TransactionRepository.GetByPayPalPaymentIdAsync(paymentId);
+            var saleId = paymentDetails.transactions[0].related_resources[0].sale.id.ToString();
+
+            if (transaction == null)
+            {
+                transaction = new Transaction
+                {
+                    PaymentID = payment.PaymentId,
+                    PayPalPaymentId = paymentId,
+                    TransactionState = "Success",
+                    PayPalSaleId = saleId,
+                    TransactionDate = DateTime.UtcNow,
+                    Amount = transactionAmount
+                };
+
+                await _unitOfWork.TransactionRepository.InsertAsync(transaction);
+            }
+            else
+            {
+                transaction.TransactionState = "Success";
+                transaction.PayPalSaleId = saleId;
+                transaction.TransactionDate = DateTime.UtcNow;
+                _unitOfWork.TransactionRepository.Update(transaction);
+            }
+
+            await _unitOfWork.SaveAsync();
+
+            return Ok(new
+            {
+                message = "Payment verified and completed successfully.",
+                paymentId = payment.PaymentId,
+                paypalPaymentId = paymentId,
+                amount = order.TotalAmount
+            });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new
+            {
+                message = "Payment verification failed",
+                error = ex.Message,
+                stackTrace = ex.StackTrace
+            });
+        }
+    }
+
+
+    [HttpPost("refund/{paymentId}")]
+    public async Task<IActionResult> RefundPayment(string paymentId)
+    {
+        try
+        {
+            var transaction = await _unitOfWork.TransactionRepository.GetByPayPalPaymentIdAsync(paymentId);
+            if (transaction == null)
+                return NotFound(new { message = "Transaction not found." });
+
+            // الحصول على تفاصيل البيع من PayPal
+            var saleId = transaction.PayPalSaleId;
+            var refundResult = await _payPalService.ProcessRefund(saleId, transaction.Amount.Value, "USD");
+            if (!refundResult)
+                return BadRequest(new { message = "Refund failed." });
+
+            var payment = await _unitOfWork.PaymentRepository.GetByIdAsync(transaction.PaymentID);
+            if (payment == null)
+                return NotFound(new { message = "Payment not found." });
+
+            payment.PaymentStatus = "Refunded";
+            _unitOfWork.PaymentRepository.Update(payment);
+
+            transaction.TransactionState = "Refunded";
+            _unitOfWork.TransactionRepository.Update(transaction);
+
+            var order = await _unitOfWork.OrderRepository.GetByIdAsync(payment.OrderID);
+            if (order != null)
+            {
+                foreach (var item in order.OrderItems)
+                {
+                    if (item.Product != null && item.Quantity.HasValue)
+                    {
+                        item.Product.StockQuantity += item.Quantity.Value;
+                        _unitOfWork.ProductRepository.UpdateAsync(item.Product);
+                    }
+                }
+            }
+
+            await _unitOfWork.SaveAsync();
+
+            return Ok(new
+            {
+                message = "Refund processed successfully.",
+                refundAmount = transaction.Amount,
+                currency = "USD"
+            });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new
+            {
+                message = "Refund processing failed",
+                error = ex.Message,
+                stackTrace = ex.StackTrace
+            });
+        }
+    }
+
     [HttpGet("order/{orderId}")]
     public async Task<IActionResult> GetPaymentByOrderId(int orderId)
     {
@@ -138,6 +258,4 @@ public class PaymentController : ControllerBase
 
         return Ok(_mapper.Map<PaymentDto>(payment));
     }
-
-
 }

@@ -248,4 +248,23 @@ public class ShippingRepository : IShippingRepository
                 OrderStatus = s.Order.OrderStatus
             }).ToListAsync();
     }
+
+
+
+
+
+
+    public async Task<IEnumerable<object>> GetUserShippingAddressesAsync(string userId)
+    {
+        var addresses = await _context.Shippings
+            .Where(s => s.Order.ApplicationUserId == userId)
+            .Select(s => new
+            {
+                s.ShippingAddress,
+
+            })
+            .ToListAsync();
+
+        return addresses;
+    }
 }

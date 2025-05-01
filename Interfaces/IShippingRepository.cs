@@ -15,6 +15,7 @@ public interface IShippingRepository
     Task<ShippingDTO> CreateOrUpdateShippingAsync(CreateShippingDTO shippingDto);
     Task<ShippingDetailsDto> GetShippingDetailsAsync(int shippingId, string currentUserId);
     Task<IEnumerable<ShipperDTO>> GetShippingsByShipperId(string id);
+    Task<IEnumerable<object>> GetUserShippingAddressesAsync(string userId);
 
 
 
