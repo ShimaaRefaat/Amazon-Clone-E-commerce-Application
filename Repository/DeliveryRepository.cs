@@ -148,6 +148,89 @@ namespace project.Repository
             return await _amazon.SaveChangesAsync() > 0;
         }
 
+        public async Task<bool> CancelOrderAndMarkReturnRequestByOrderIdAsync(int orderId)
+        {
+            var deliveryTrack = await _amazon.DeliveryOrderTrack
+                .Include(dt => dt.Order)
+                    .ThenInclude(o => o.Shippings)
+                .Include(dt => dt.Order)
+                    .ThenInclude(o => o.Payments)
+                .FirstOrDefaultAsync(x => x.OrderID == orderId);
+
+            if (deliveryTrack == null || deliveryTrack.Order == null)
+                return false;
+
+            // 1. تحديث حالة الطلب إلى Canceled
+            deliveryTrack.Order.OrderStatus = "Canceled";
+
+            // 2. تعديل نوع الطلب ليكون "إرجاع"
+            deliveryTrack.RequestType = 1;
+
+            // 3. تغيير حالة الشحن إلى "Canceled"
+            if (deliveryTrack.Order.Shippings != null)
+            {
+                foreach (var shipping in deliveryTrack.Order.Shippings)
+                {
+                    shipping.ShippingStatus = "Canceled";
+                }
+            }
+
+            // 4. تحديث حالة الدفع
+            if (deliveryTrack.Order.Payments != null)
+            {
+                foreach (var payment in deliveryTrack.Order.Payments)
+                {
+                    if (payment.PaymentMethod == "CashOnDelivery")
+                    {
+                        bool isShippingComplete = deliveryTrack.Order.Shippings?.Any(s => s.ShippingStatus == "Complete") == true;
+                        payment.PaymentStatus = isShippingComplete ? "Refund" : "Canceled";
+                    }
+                    else
+                    {
+                        payment.PaymentStatus = "Refund";
+                    }
+                }
+            }
+
+            return await _amazon.SaveChangesAsync() > 0;
+        }
+
+
+
+
+
+        public async Task<DeliveryTrackDTO?> CreateDeliveryTrackByOrderIdAsync(int orderId)
+        {
+            // تأكد من أن الأوردر موجود
+            var order = await _amazon.Orders.FindAsync(orderId);
+            if (order == null)
+                return null;
+
+            int newTrackId = 1;
+            if (await _amazon.DeliveryOrderTrack.AnyAsync())
+            {
+                newTrackId = await _amazon.DeliveryOrderTrack.MaxAsync(x => x.OrderTrackId) + 1;
+            }
+
+            var deliveryTrack = new DeliveryOrderTrack
+            {
+                OrderTrackId = newTrackId,
+                OrderID = orderId,
+              
+                RequestType = 0
+            };
+
+            await _amazon.DeliveryOrderTrack.AddAsync(deliveryTrack);
+            await _amazon.SaveChangesAsync();
+
+            return new DeliveryTrackDTO
+            {
+                OrderID = deliveryTrack.OrderID,
+                DeliveryId = deliveryTrack.DeliveryId,
+                ClientMessege = deliveryTrack.ClientMessege,
+                RequestType = deliveryTrack.RequestType
+            };
+        }
 
 
 
