@@ -25,10 +25,24 @@ public class PaymentController : ControllerBase
     [HttpPost("create")]
     public async Task<IActionResult> CreatePayment([FromBody] CreatePaymentDto paymentDto)
     {
+        // 1. التحقق من وجود الطلب
         var order = await _unitOfWork.OrderRepository.GetByIdAsync(paymentDto.OrderID);
         if (order == null)
             return NotFound(new { message = "Order not found." });
 
+        // 2. التحقق من عدم وجود دفعة سابقة لهذا الطلب
+        var existingPayment = await _unitOfWork.PaymentRepository.GetPaymentByOrderIdAsync(paymentDto.OrderID);
+        if (existingPayment != null)
+        {
+            return Conflict(new
+            {
+                message = "Payment already exists for this order.",
+                existingPaymentId = existingPayment.PaymentId,
+                existingPaymentStatus = existingPayment.PaymentStatus
+            });
+        }
+
+        // 3. إنشاء الدفعة الجديدة
         var payment = _mapper.Map<Payment>(paymentDto);
         payment.PaymentStatus = "Pending";
         payment.PaymentDate = DateTime.UtcNow;
@@ -39,7 +53,6 @@ public class PaymentController : ControllerBase
 
         return Ok(_mapper.Map<PaymentDto>(payment));
     }
-
     // جلب جميع المدفوعات
     [HttpGet]
     public async Task<IActionResult> GetPayments()
