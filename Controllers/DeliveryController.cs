@@ -59,14 +59,6 @@ namespace project.Controllers
         }
 
 
-
-
-
-
-
-
-
-
         [HttpPut("cancel-delivery/{orderTrackId}")]
         public async Task<IActionResult> CancelDelivery(int orderTrackId)
         {
@@ -98,29 +90,15 @@ namespace project.Controllers
         }
 
 
-            [HttpPut("cancel-order-by-id/{orderId}")]
-            public async Task<IActionResult> CancelOrderById(int orderId)
-            {
-                var result = await deliveryRepository.CancelOrderAndMarkReturnRequestByOrderIdAsync(orderId);
-                if (!result)
-                    return NotFound("No delivery track or order found for the given order ID.");
-                return Ok("Order cancelled and marked as return request.");
-               
-            }
+        [HttpPut("cancel-order-by-id/{orderId}")]
+        public async Task<IActionResult> CancelOrderById(int orderId)
+        {
+            var result = await deliveryRepository.CancelOrderAndMarkReturnRequestByOrderIdAsync(orderId);
+            if (!result)
+                return NotFound("No delivery track or order found for the given order ID.");
+            return Ok("Order cancelled and marked as return request.");
 
-
-        //[HttpPut("cancel-order-by-id/{orderId}")]
-        //public async Task<IActionResult> CancelOrderById(int orderId)
-        //{
-        //    var result = await deliveryRepository.CancelOrderAndMarkReturnRequestByOrderIdAsync(orderId);
-        //    if (!result)
-        //        return NotFound("No delivery track or order found for the given order ID.");
-        //    return Ok("Order cancelled and marked as return request.");
-        //}
-
-
-
-
+        }
 
 
         [HttpPut("assign-delivery")]
@@ -132,21 +110,17 @@ namespace project.Controllers
 
             return Ok("Delivery assigned and statuses updated to 'Shipped'.");
         }
+        [HttpPost("create-track/{orderId}")]
+        public async Task<IActionResult> CreateTrackForOrder(int orderId)
+        {
+            var result = await deliveryRepository.CreateDeliveryTrackByOrderIdAsync(orderId);
+            if (result == null)
+                return NotFound("Order not found.");
+
+
+            return Ok(result);
+        }
 
     }
 }
-
-            [HttpPost("create-track/{orderId}")]
-            public async Task<IActionResult> CreateTrackForOrder(int orderId)
-            {
-                var result = await deliveryRepository.CreateDeliveryTrackByOrderIdAsync(orderId);
-                if (result == null)
-                    return NotFound("Order not found.");
-
-
-                return Ok(result);
-            }
-
-        }
-    } 
 
