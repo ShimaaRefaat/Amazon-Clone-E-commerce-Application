@@ -44,5 +44,15 @@ namespace project.Repositories
             _context.Set<Transaction>().Attach(entity);
             _context.Entry(entity).State = EntityState.Modified;
         }
+
+        public async Task<Transaction> GetByOrderIdAsync(int orderId)
+        {
+            return await _context.Transactions
+                .FirstOrDefaultAsync(t => t.OrderID == orderId);
+        }
+
+     
     }
+
+
 }
