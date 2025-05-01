@@ -273,6 +273,33 @@ namespace project.Repository
             }).ToList();
         }
 
+
+        public async Task<bool> AssignDeliveryToOrderAsync(int orderId, string deliveryId)
+        {
+            var deliveryTrack = await _amazon.DeliveryOrderTrack
+                .Include(dt => dt.Order)
+                    .ThenInclude(o => o.Shippings)
+                .FirstOrDefaultAsync(dt => dt.OrderID == orderId);
+
+            if (deliveryTrack == null || deliveryTrack.Order == null)
+                return false;
+
+            deliveryTrack.DeliveryId = deliveryId;
+            deliveryTrack.Order.OrderStatus = "Shipped";
+
+          
+            
+                foreach (var shipping in deliveryTrack.Order.Shippings)
+                {
+                    shipping.ShippingStatus = "Shipped";
+                }
+            
+
+            return await _amazon.SaveChangesAsync() > 0;
+        }
+
+
+
       public async Task UpdateShippingStatus(int orderId , int id,string clientMsg)
         {
             var order= await _amazon.Orders.Include(o => o.Shippings).FirstOrDefaultAsync(o => o.OrderID == orderId);
@@ -313,5 +340,6 @@ namespace project.Repository
                 }
             }
         } 
+
     }
 }

@@ -12,7 +12,7 @@ namespace project.DTOS.DeliveryDTO
     public string? DeliveryId { get; set; }
   
     [StringLength(550)]
-    public string ClientMessege { get; set; }
+    public string? ClientMessege { get; set; }
 
 
         public int RequestType { get; set; }
