@@ -109,14 +109,14 @@ namespace project.Controllers
             }
 
 
-        [HttpPut("cancel-order-by-id/{orderId}")]
-        public async Task<IActionResult> CancelOrderById(int orderId)
-        {
-            var result = await deliveryRepository.CancelOrderAndMarkReturnRequestByOrderIdAsync(orderId);
-            if (!result)
-                return NotFound("No delivery track or order found for the given order ID.");
-            return Ok("Order cancelled and marked as return request.");
-        }
+        //[HttpPut("cancel-order-by-id/{orderId}")]
+        //public async Task<IActionResult> CancelOrderById(int orderId)
+        //{
+        //    var result = await deliveryRepository.CancelOrderAndMarkReturnRequestByOrderIdAsync(orderId);
+        //    if (!result)
+        //        return NotFound("No delivery track or order found for the given order ID.");
+        //    return Ok("Order cancelled and marked as return request.");
+        //}
 
 
 
