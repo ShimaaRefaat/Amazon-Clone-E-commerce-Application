@@ -25,10 +25,15 @@ namespace project.Repository
         {
             return await amazon.Orders
                 .Include(o => o.OrderItems)
-                .ThenInclude(oi => oi.Product)
-                .Where(o => o.ApplicationUserId == customerId)
+                    .ThenInclude(oi => oi.Product)
+                .Where(o => o.ApplicationUserId == customerId &&
+                            amazon.DeliveryOrderTrack
+                                .Where(dot => dot.OrderID == o.OrderID)
+                                .All(dot => dot.RequestType == 0))
                 .ToListAsync();
         }
+
+
 
         public async Task CreateOrderAsync(Order order)
         {

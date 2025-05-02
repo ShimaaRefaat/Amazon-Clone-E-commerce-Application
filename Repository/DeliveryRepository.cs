@@ -321,7 +321,7 @@ namespace project.Repository
 
       public async Task UpdateShippingStatus(int orderId , int id,string clientMsg)
         {
-            var order= await _amazon.Orders.Include(o => o.Shippings).FirstOrDefaultAsync(o => o.OrderID == orderId);
+            var order= await _amazon.Orders.Include(o => o.Shippings).Include(o => o.Payments).FirstOrDefaultAsync(o => o.OrderID == orderId);
             if(order != null)
             {
                 if (id == 0)
@@ -343,7 +343,14 @@ namespace project.Repository
                 else
                 {
                     //Incomplete Shipping
-                    var refundResult = await _refundService.ProcessRefundAsync(orderId);
+                    var payment = order.Payments.FirstOrDefault();
+                    if (payment != null &&
+                        !payment.PaymentStatus.Equals("CashOnDelivery", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var refundResult = await _refundService.ProcessRefundAsync(orderId);
+                        // يمكن التعامل مع النتيجة هنا إذا لزم الأمر
+                    }
+
                     order.OrderStatus = "Shipped";
                     var shippings = order.Shippings;
                     foreach(var shipping in shippings)

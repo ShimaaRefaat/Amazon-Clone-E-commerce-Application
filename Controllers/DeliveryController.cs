@@ -212,30 +212,53 @@ namespace project.Controllers
 
 
         [HttpPost("client-request/{orderId}/{clientMessage}")]
-        public async Task<IActionResult> HandleClientOrderRequest(int orderId, string clientMessage)
+        public async Task<IActionResult> HandleClientOrderRequest(
+    [FromRoute] int orderId,
+    [FromRoute] string clientMessage)
         {
-            var order = await _amazon.Orders
-               .Include(o => o.Payments)
-                .FirstOrDefaultAsync(o => o.OrderID == orderId);
-
-            if (order == null)
-                return NotFound("Order not found.");
-
-            var payment = order.Payments.FirstOrDefault();
-
-            if (payment == null)
-                return BadRequest("Payment not found.");
-
-            // تحديد إذا الدفع عند الاستلام
-            if (payment.PaymentMethod?.Equals("CashOnDelivery", StringComparison.OrdinalIgnoreCase) == true)
+            try
             {
-                await deliveryRepository. CancelationOrderCash(orderId, clientMessage);
-                return Ok("Cash order handled.");
-            }
+                var decodedMessage = Uri.UnescapeDataString(clientMessage);
 
-            // غير كاش → استدعاء دالة الأونلاين
-            var result = await deliveryRepository.HandleClientOrderRequestAsync(orderId, clientMessage);
-            return Ok(result);
+                var order = await _amazon.Orders
+                   .Include(o => o.Payments)
+                    .FirstOrDefaultAsync(o => o.OrderID == orderId);
+
+                if (order == null)
+                    return NotFound(new { success = false, message = "Order not found." });
+
+                var payment = order.Payments.FirstOrDefault();
+
+                if (payment == null)
+                    return BadRequest(new { success = false, message = "Payment not found." });
+
+                if (payment.PaymentMethod?.Equals("CashOnDelivery", StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    await deliveryRepository.CancelationOrderCash(orderId, decodedMessage);
+                    return Ok(new
+                    {
+                        success = true,
+                        message = "Cash order handled successfully",
+                        data = new { orderId }
+                    });
+                }
+
+                var result = await deliveryRepository.HandleClientOrderRequestAsync(orderId, decodedMessage);
+                return Ok(new
+                {
+                    success = true,
+                    message = "Refund request processed successfully",
+                    data = result
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
         }
 
 
