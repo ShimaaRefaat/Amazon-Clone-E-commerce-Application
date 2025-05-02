@@ -38,13 +38,13 @@ public class PaymentController : ControllerBase
             {
                 message = "Payment already exists for this order.",
                 existingPaymentId = existingPayment.PaymentId,
-                existingPaymentStatus = existingPayment.PaymentStatus
+                //existingPaymentStatus = existingPayment.PaymentStatus
             });
         }
 
         // 3. إنشاء الدفعة الجديدة
         var payment = _mapper.Map<Payment>(paymentDto);
-        payment.PaymentStatus = "Pending";
+        //payment.PaymentStatus = null;
         payment.PaymentDate = DateTime.UtcNow;
         payment.ApplicationUserId = order.ApplicationUserId;
 
@@ -71,7 +71,7 @@ public class PaymentController : ControllerBase
         if (payment == null)
             return NotFound(new { message = "Payment not found." });
 
-        payment.PaymentStatus = paymentDto.PaymentStatus ?? payment.PaymentStatus;
+        //payment.PaymentStatus = paymentDto.PaymentStatus ?? payment.PaymentStatus;
         payment.PaymentDate = paymentDto.PaymentDate ?? payment.PaymentDate;
         payment.PaymentMethod = paymentDto.PaymentMethod ?? payment.PaymentMethod;
 
