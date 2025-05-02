@@ -106,19 +106,16 @@ namespace project.Controllers
 
 
         [HttpPut("assign-delivery/{orderId}/{deliveryId}")]
-        public async Task<IActionResult> AssignDelivery( int orderId,  string deliveryId)
+
+        public async Task<IActionResult> AssignDelivery(int orderId, string deliveryId)
+
         {
             var success = await deliveryRepository.AssignDeliveryToOrderAsync(orderId, deliveryId);
             if (!success)
                 return NotFound("Order or delivery track not found.");
 
-            return Ok("Delivery assigned and statuses updated to 'Shipped'.");
+            return Ok( new { message = "Delivery assigned and statuses updated to 'Shipped'." } );
         }
-
-
-
-
-
 
 
         [HttpPost("create-track/{orderId}")]
