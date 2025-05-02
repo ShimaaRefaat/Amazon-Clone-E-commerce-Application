@@ -544,22 +544,22 @@ namespace project.Repository
 
 
 
-        public async Task CancelOrderPaied(int OrderId,string clientMessage)
+        public async Task CancelOrderPaied(int OrderId, string clientMessage)
         {
             var order = await _amazon.Orders
-                .Include(p=>p.Payments)
-                .Include(s=>s.Shippings)
-                .Include(t=>t.Transactions)
+                .Include(p => p.Payments)
+                .Include(s => s.Shippings)
+                .Include(t => t.Transactions)
+                .Include(i => i.OrderItems)
                 .FirstOrDefaultAsync(o => o.OrderID == OrderId);
+
             var track = await _amazon.DeliveryOrderTrack.FirstOrDefaultAsync(t => t.OrderID == OrderId);
 
-            var refundResult = await _refundService.ProcessRefundAsync(OrderId);
             if (order != null)
             {
                 switch (order.OrderStatus)
                 {
                     case "Pending":
-                        //Refund
                         if (order.OrderItems.Any())
                             _amazon.OrderItems.RemoveRange(order.OrderItems);
                         if (order.Shippings.Any())
@@ -568,15 +568,21 @@ namespace project.Repository
                             _amazon.Transactions.RemoveRange(order.Transactions);
                         if (order.Payments.Any())
                             _amazon.Payments.RemoveRange(order.Payments);
-                        if(track != null)
-                            _amazon.DeliveryOrderTrack.Remove(track);   
+                        if (track != null)
+                            _amazon.DeliveryOrderTrack.Remove(track);
+                        _amazon.Orders.Remove(order);
                         await _amazon.SaveChangesAsync();
                         break;
+
                     case "Shipped":
-                        var deliveryOrder = await _amazon.DeliveryOrderTrack.FirstOrDefaultAsync(odt=>odt.OrderID == OrderId);  
-                        deliveryOrder.RequestType = 1;
-                        await _amazon.SaveChangesAsync();   
+                        var deliveryOrder = await _amazon.DeliveryOrderTrack.FirstOrDefaultAsync(odt => odt.OrderID == OrderId);
+                        if (deliveryOrder != null)
+                        {
+                            deliveryOrder.RequestType = 1;
+                            await _amazon.SaveChangesAsync();
+                        }
                         break;
+
                     case "Completed":
                         DeliveryOrderTrack newTrack = new DeliveryOrderTrack()
                         {
@@ -588,8 +594,6 @@ namespace project.Repository
                         };
                         await _amazon.DeliveryOrderTrack.AddAsync(newTrack);
                         await _amazon.SaveChangesAsync();
-                        break;
-                    default:
                         break;
                 }
             }
@@ -621,17 +625,21 @@ namespace project.Repository
         public async Task HandleClientOrderRequestAsync(int OrderId, string clientMessage)
         {
             var order = await _amazon.Orders
-           .Include(p => p.Payments)
-           .Include(s => s.Shippings)
-           .Include(t => t.Transactions)
-           .FirstOrDefaultAsync(o => o.OrderID == OrderId);
+                .Include(p => p.Payments)
+                .Include(s => s.Shippings)
+                .Include(t => t.Transactions)
+                .Include(i => i.OrderItems)
+                .FirstOrDefaultAsync(o => o.OrderID == OrderId);
+
             var track = await _amazon.DeliveryOrderTrack.FirstOrDefaultAsync(t => t.OrderID == OrderId);
+
+            var refundResult = await _refundService.ProcessRefundAsync(OrderId);
+
             if (order != null)
             {
                 switch (order.OrderStatus)
                 {
                     case "Pending":
-                        //Refund
                         if (order.OrderItems.Any())
                             _amazon.OrderItems.RemoveRange(order.OrderItems);
                         if (order.Shippings.Any())
@@ -642,13 +650,19 @@ namespace project.Repository
                             _amazon.Payments.RemoveRange(order.Payments);
                         if (track != null)
                             _amazon.DeliveryOrderTrack.Remove(track);
+                        _amazon.Orders.Remove(order);
                         await _amazon.SaveChangesAsync();
                         break;
+
                     case "Shipped":
                         var deliveryOrder = await _amazon.DeliveryOrderTrack.FirstOrDefaultAsync(odt => odt.OrderID == OrderId);
-                        deliveryOrder.RequestType = 1;
-                        await _amazon.SaveChangesAsync();
+                        if (deliveryOrder != null)
+                        {
+                            deliveryOrder.RequestType = 1;
+                            await _amazon.SaveChangesAsync();
+                        }
                         break;
+
                     case "Completed":
                         DeliveryOrderTrack newTrack = new DeliveryOrderTrack()
                         {
@@ -660,8 +674,6 @@ namespace project.Repository
                         };
                         await _amazon.DeliveryOrderTrack.AddAsync(newTrack);
                         await _amazon.SaveChangesAsync();
-                        break;
-                    default:
                         break;
                 }
             }

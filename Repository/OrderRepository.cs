@@ -150,11 +150,11 @@ namespace project.Repository
             await amazon.SaveChangesAsync();
 
             // Create related shipping record with the new OrderID
-            //var shipping = new Shipping
-            //{
-            //    OrderID = order.OrderID,
-            //    // باقي الحقول تفضل فاضية
-            //};
+            var shipping = new Shipping
+            {
+                OrderID = order.OrderID,
+                // باقي الحقول تفضل فاضية
+            };
 
             //var payment = new Payment
             //{
@@ -171,7 +171,7 @@ namespace project.Repository
 
             //await amazon.Shippings.AddAsync(shipping);
 
-           
+
 
             // Clear the cart
             amazon.CartItems.RemoveRange(cart.CartItems);
