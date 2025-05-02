@@ -207,28 +207,36 @@ namespace project.Controllers
 
 
 
-
         [HttpPost("client-request/{orderId}/{clientMessage}")]
         public async Task<IActionResult> HandleClientOrderRequest(
-    [FromRoute] int orderId,
-    [FromRoute] string clientMessage)
+            [FromRoute] int orderId,
+            [FromRoute] string clientMessage)
         {
             try
             {
                 var decodedMessage = Uri.UnescapeDataString(clientMessage);
 
                 var order = await _amazon.Orders
-                   .Include(o => o.Payments)
+                    .Include(o => o.OrderItems)
+                    .Include(o => o.Payments)
+                    .Include(o => o.Shippings)
                     .FirstOrDefaultAsync(o => o.OrderID == orderId);
-                if (order.Payments == null && order.Shippings == null ) 
-                    return NotFound(new { success = false, message = "Order not found." });
+
                 if (order == null)
                     return NotFound(new { success = false, message = "Order not found." });
+                if (order.Payments == null || !order.Payments.Any())
+                {
+                    await deliveryRepository.CancelOrderPaied(orderId, decodedMessage);
+
+                    return Ok(new
+                    {
+                        success = true,
+                        message = "Order without payment has been canceled successfully",
+                        data = new { orderId }
+                    });
+                }
 
                 var payment = order.Payments.FirstOrDefault();
-
-                if (payment == null)
-                    return BadRequest(new { success = false, message = "Payment not found." });
 
                 if (payment.PaymentMethod?.Equals("CashOnDelivery", StringComparison.OrdinalIgnoreCase) == true)
                 {
@@ -240,7 +248,8 @@ namespace project.Controllers
                         data = new { orderId }
                     });
                 }
-                         await deliveryRepository.HandleClientOrderRequestAsync(orderId, decodedMessage);
+
+                await deliveryRepository.HandleClientOrderRequestAsync(orderId, decodedMessage);
                 return Ok(new
                 {
                     success = true,
@@ -257,7 +266,6 @@ namespace project.Controllers
                 });
             }
         }
-
 
 
 
