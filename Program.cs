@@ -81,6 +81,7 @@ namespace project
       };
   });
 
+            
 
             builder.Services.AddAuthorization();
             builder.Services.AddSingleton<IConfiguration>(builder.Configuration);
@@ -130,8 +131,9 @@ namespace project
             builder.Services.AddScoped<WishlistRepository>();
             builder.Services.AddScoped<OrderRepository>();
             //builder.AddScoped<UserRepository>();
-           
 
+            builder.Services.AddScoped<IRefundService, RefundService>();
+            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 
             var app = builder.Build();

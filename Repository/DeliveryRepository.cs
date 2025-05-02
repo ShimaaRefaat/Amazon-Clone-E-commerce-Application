@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using project.DTOS.DeliveryDTO;
+using project.Interfaces;
 using project.Models;
 
 namespace project.Repository
@@ -11,12 +12,16 @@ namespace project.Repository
   {
     private readonly AmazonCloneDBContext _amazon;
         private readonly IMapper _mapper;
-    public DeliveryRepository(AmazonCloneDBContext amazon)
+        private readonly IRefundService _refundService;
+
+        public DeliveryRepository(AmazonCloneDBContext amazon, IRefundService refundService)
     {
-      _amazon = amazon;
-    }
-   
-    public async Task<DeliveryTrackDTO> AddDeliveryTrackAsync(DeliveryTrackDTO deliveryOrderTrackDto)
+            _amazon = amazon;
+            _refundService = refundService;
+
+        }
+
+        public async Task<DeliveryTrackDTO> AddDeliveryTrackAsync(DeliveryTrackDTO deliveryOrderTrackDto)
     {
      
       var entity = new DeliveryOrderTrack
@@ -316,7 +321,7 @@ namespace project.Repository
 
       public async Task UpdateShippingStatus(int orderId , int id,string clientMsg)
         {
-            var order= await _amazon.Orders.Include(o => o.Shippings).FirstOrDefaultAsync(o => o.OrderID == orderId);
+            var order= await _amazon.Orders.Include(o => o.Shippings).Include(o => o.Payments).FirstOrDefaultAsync(o => o.OrderID == orderId);
             if(order != null)
             {
                 if (id == 0)
@@ -338,6 +343,14 @@ namespace project.Repository
                 else
                 {
                     //Incomplete Shipping
+                    var payment = order.Payments.FirstOrDefault();
+                    if (payment != null &&
+                        !payment.PaymentStatus.Equals("CashOnDelivery", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var refundResult = await _refundService.ProcessRefundAsync(orderId);
+                        // يمكن التعامل مع النتيجة هنا إذا لزم الأمر
+                    }
+
                     order.OrderStatus = "Shipped";
                     var shippings = order.Shippings;
                     foreach(var shipping in shippings)
@@ -351,6 +364,7 @@ namespace project.Repository
                         deliveryData.ClientMessege = clientMsg;
                     }
                     await _amazon.SaveChangesAsync();
+
                 }
             }
         }
@@ -388,7 +402,7 @@ namespace project.Repository
             var tracks = await _amazon.DeliveryOrderTrack
                 .Where(dt => dt.OrderID == orderId)
                 .ToListAsync();
-
+            var refundResult = await _refundService.ProcessRefundAsync(orderId);
             // 4. حالة الطلب "pending" ➜ hard delete لكل شيء مع حذف المعاملات أولًا
             if (status == "pending")
             {

@@ -52,25 +52,25 @@ namespace project.Controllers
             return Ok("Delivery deleted successfully.");
         }
 
-        [HttpPut("complete-delivery/{orderTrackId}")]
-        public async Task<IActionResult> CompleteDelivery(int orderTrackId)
-        {
-            var result = await deliveryRepository.CompleteDeliveryAsync(orderTrackId);
-            if (!result)
-                return NotFound("Delivery track not found or order missing.");
+        //[HttpPut("complete-delivery/{orderTrackId}")]
+        //public async Task<IActionResult> CompleteDelivery(int orderTrackId)
+        //{
+        //    var result = await deliveryRepository.CompleteDeliveryAsync(orderTrackId);
+        //    if (!result)
+        //        return NotFound("Delivery track not found or order missing.");
 
-            return Ok("Delivery and related statuses updated to Complete.");
-        }
+        //    return Ok("Delivery and related statuses updated to Complete.");
+        //}
 
 
-        [HttpPut("cancel-delivery/{orderTrackId}")]
-        public async Task<IActionResult> CancelDelivery(int orderTrackId)
-        {
-            var result = await deliveryRepository.CancelDeliveryAsync(orderTrackId);
-            if (!result)
-                return NotFound("Delivery track not found or order missing.");
-            return Ok("Order, shipping, and payment statuses updated to canceled/refund.");
-        }
+        //[HttpPut("cancel-delivery/{orderTrackId}")]
+        //public async Task<IActionResult> CancelDelivery(int orderTrackId)
+        //{
+        //    var result = await deliveryRepository.CancelDeliveryAsync(orderTrackId);
+        //    if (!result)
+        //        return NotFound("Delivery track not found or order missing.");
+        //    return Ok("Order, shipping, and payment statuses updated to canceled/refund.");
+        //}
 
         [HttpGet("GetDeliveryNull")]
 
@@ -135,18 +135,18 @@ namespace project.Controllers
 
 
 
-        [HttpPost("client-request/{orderId}")]
-        public async Task<IActionResult> ClientRequest(int orderId, [FromBody] string clientMessage)
-        {
-            var resultMessage = await deliveryRepository.HandleClientOrderRequestAsync(orderId, clientMessage);
-            if (resultMessage == "Order not found.")
-                return NotFound(resultMessage);
+        //[HttpPost("client-request/{orderId}")]
+        //public async Task<IActionResult> ClientRequest(int orderId, [FromBody] string clientMessage)
+        //{
+        //    var resultMessage = await deliveryRepository.HandleClientOrderRequestAsync(orderId, clientMessage);
+        //    if (resultMessage == "Order not found.")
+        //        return NotFound(resultMessage);
 
-            if (resultMessage.StartsWith("This action is only"))
-                return BadRequest(resultMessage);
+        //    if (resultMessage.StartsWith("This action is only"))
+        //        return BadRequest(resultMessage);
 
-            return Ok(resultMessage);
-            }
+        //    return Ok(resultMessage);
+        //    }
             
             
             
@@ -164,75 +164,98 @@ namespace project.Controllers
 
 
 
-        [HttpPost("cash-request/{orderId}")]
-        public async Task<IActionResult> ClientCashOrderRequest(int orderId, [FromBody] string clientMessage)
+        //[HttpPost("cash-request/{orderId}")]
+        //public async Task<IActionResult> ClientCashOrderRequest(int orderId, [FromBody] string clientMessage)
+        //{
+        //    try
+        //    {
+        //        await deliveryRepository.CancelationOrderCash(orderId, clientMessage);
+        //        return Ok("Your cancellation request for cash order has been processed.");
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return StatusCode(500, new { message = "An error occurred while processing your request.", details = ex.Message });
+        //    }
+        //}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        [HttpPost("client-request/{orderId}/{clientMessage}")]
+        public async Task<IActionResult> HandleClientOrderRequest(
+    [FromRoute] int orderId,
+    [FromRoute] string clientMessage)
         {
             try
             {
-                await deliveryRepository.CancelationOrderCash(orderId, clientMessage);
-                return Ok("Your cancellation request for cash order has been processed.");
+                var decodedMessage = Uri.UnescapeDataString(clientMessage);
+
+                var order = await _amazon.Orders
+                   .Include(o => o.Payments)
+                    .FirstOrDefaultAsync(o => o.OrderID == orderId);
+
+                if (order == null)
+                    return NotFound(new { success = false, message = "Order not found." });
+
+                var payment = order.Payments.FirstOrDefault();
+
+                if (payment == null)
+                    return BadRequest(new { success = false, message = "Payment not found." });
+
+                if (payment.PaymentMethod?.Equals("CashOnDelivery", StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    await deliveryRepository.CancelationOrderCash(orderId, decodedMessage);
+                    return Ok(new
+                    {
+                        success = true,
+                        message = "Cash order handled successfully",
+                        data = new { orderId }
+                    });
+                }
+
+                var result = await deliveryRepository.HandleClientOrderRequestAsync(orderId, decodedMessage);
+                return Ok(new
+                {
+                    success = true,
+                    message = "Refund request processed successfully",
+                    data = result
+                });
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { message = "An error occurred while processing your request.", details = ex.Message });
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = ex.Message
+                });
             }
-        }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        [HttpPost("client-request")]
-        public async Task<IActionResult> HandleClientOrderRequest(int orderId, string clientMessage)
-        {
-            var order = await _amazon.Orders
-               .Include(o => o.Payments)
-                .FirstOrDefaultAsync(o => o.OrderID == orderId);
-
-            if (order == null)
-                return NotFound("Order not found.");
-
-            var payment = order.Payments.FirstOrDefault();
-
-            if (payment == null)
-                return BadRequest("Payment not found.");
-
-            // تحديد إذا الدفع عند الاستلام
-            if (payment.PaymentMethod?.Equals("CashOnDelivery", StringComparison.OrdinalIgnoreCase) == true)
-            {
-                await deliveryRepository. CancelationOrderCash(orderId, clientMessage);
-                return Ok("Cash order handled.");
-            }
-
-            // غير كاش → استدعاء دالة الأونلاين
-            var result = await deliveryRepository.HandleClientOrderRequestAsync(orderId, clientMessage);
-            return Ok(result);
         }
 
 

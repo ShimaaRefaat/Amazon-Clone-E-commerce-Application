@@ -66,7 +66,9 @@ public partial class AmazonCloneDBContext : IdentityDbContext<ApplicationUser>
 
 
 
+
                            => optionsBuilder.UseSqlServer("Data Source=.;Initial Catalog=AmazonDB3;Integrated Security=True;Encrypt=True;Trust Server Certificate=True");
+
 
 
 
