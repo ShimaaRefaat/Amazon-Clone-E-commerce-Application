@@ -41,6 +41,11 @@ namespace project.Repository
             await amazon.SaveChangesAsync();
         }
 
+
+
+
+
+
         public async Task UpdateOrderStatusAsync(int orderId, string status)
         {
             var order = await amazon.Orders.FindAsync(orderId);
@@ -50,29 +55,19 @@ namespace project.Repository
                 UpdateAsync(order); // Assuming this updates the tracking state
                 await amazon.SaveChangesAsync();
 
-                // ✅ لو الطلب اتحول لـ Success أضف Track جديد
-                if (status == "Success")
-                {
-                    // توليد ID يدوي للـ Track
-                    int newTrackId = 1;
-                    if (await amazon.DeliveryOrderTrack.AnyAsync())
-                    {
-                        newTrackId = await amazon.DeliveryOrderTrack.MaxAsync(x => x.OrderTrackId) + 1;
-                    }
-
-                    var deliveryTrack = new DeliveryOrderTrack
-                    {
-                        OrderTrackId = newTrackId,
-                        OrderID = orderId,
-                        RequestType = 0
-
-                    };
-
-                    await amazon.DeliveryOrderTrack.AddAsync(deliveryTrack);
+              
                     await amazon.SaveChangesAsync();
-                }
+                
             }
         }
+
+
+
+
+
+
+
+
 
 
         public async Task DeleteOrderAsync(int orderId)
@@ -155,13 +150,28 @@ namespace project.Repository
             await amazon.SaveChangesAsync();
 
             // Create related shipping record with the new OrderID
-            var shipping = new Shipping
-            {
-                OrderID = order.OrderID,
-                // باقي الحقول تفضل فاضية
-            };
+            //var shipping = new Shipping
+            //{
+            //    OrderID = order.OrderID,
+            //    // باقي الحقول تفضل فاضية
+            //};
 
-            await amazon.Shippings.AddAsync(shipping);
+            //var payment = new Payment
+            //{
+            //    OrderID = order.OrderID,
+
+            //    PaymentMethod = "CashOnDelivery",
+
+            //    ApplicationUserId = customerId,
+            //    // باقي الحقول تفضل فاضية
+            ////};
+
+
+            //await amazon.Payments.AddAsync(payment);
+
+            //await amazon.Shippings.AddAsync(shipping);
+
+           
 
             // Clear the cart
             amazon.CartItems.RemoveRange(cart.CartItems);

@@ -220,7 +220,8 @@ namespace project.Controllers
                 var order = await _amazon.Orders
                    .Include(o => o.Payments)
                     .FirstOrDefaultAsync(o => o.OrderID == orderId);
-
+                if (order.Payments == null && order.Shippings == null ) 
+                    return NotFound(new { success = false, message = "Order not found." });
                 if (order == null)
                     return NotFound(new { success = false, message = "Order not found." });
 
@@ -231,7 +232,7 @@ namespace project.Controllers
 
                 if (payment.PaymentMethod?.Equals("CashOnDelivery", StringComparison.OrdinalIgnoreCase) == true)
                 {
-                    await deliveryRepository.CancelationOrderCash(orderId, decodedMessage);
+                    await deliveryRepository.CancelOrderPaied(orderId, decodedMessage);
                     return Ok(new
                     {
                         success = true,
@@ -239,13 +240,12 @@ namespace project.Controllers
                         data = new { orderId }
                     });
                 }
-
-                var result = await deliveryRepository.HandleClientOrderRequestAsync(orderId, decodedMessage);
+                         await deliveryRepository.HandleClientOrderRequestAsync(orderId, decodedMessage);
                 return Ok(new
                 {
                     success = true,
                     message = "Refund request processed successfully",
-                    data = result
+                    data = new { orderId }
                 });
             }
             catch (Exception ex)

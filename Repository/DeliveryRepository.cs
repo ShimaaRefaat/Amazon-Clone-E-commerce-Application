@@ -1,4 +1,5 @@
 using AutoMapper;
+using MailKit.Search;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -77,84 +78,84 @@ namespace project.Repository
 
 
 
-        public async Task<bool> CompleteDeliveryAsync(int orderTrackId)
-        {
-            // Fetch the specified delivery track  
-            var deliveryTrack = await _amazon.DeliveryOrderTrack
-                .Include(dt => dt.Order) // Ensure the order is included  
-                    .ThenInclude(o => o.Shippings)
-                .Include(dt => dt.Order)
-                    .ThenInclude(o => o.Payments)
-                .FirstOrDefaultAsync(x => x.OrderTrackId == orderTrackId);
+        //public async Task<bool> CompleteDeliveryAsync(int orderTrackId)
+        //{
+        //    // Fetch the specified delivery track  
+        //    var deliveryTrack = await _amazon.DeliveryOrderTrack
+        //        .Include(dt => dt.Order) // Ensure the order is included  
+        //            .ThenInclude(o => o.Shippings)
+        //        .Include(dt => dt.Order)
+        //            .ThenInclude(o => o.Payments)
+        //        .FirstOrDefaultAsync(x => x.OrderTrackId == orderTrackId);
 
-            if (deliveryTrack == null || deliveryTrack.Order == null)
-                return false;
+        //    if (deliveryTrack == null || deliveryTrack.Order == null)
+        //        return false;
 
-            // Update shipping status  
-            if (deliveryTrack.Order.Shippings != null)
-            {
-                foreach (var shipping in deliveryTrack.Order.Shippings)
-                {
-                    shipping.ShippingStatus = "Complete";
-                }
-            }
+        //    // Update shipping status  
+        //    if (deliveryTrack.Order.Shippings != null)
+        //    {
+        //        foreach (var shipping in deliveryTrack.Order.Shippings)
+        //        {
+        //            shipping.ShippingStatus = "Complete";
+        //        }
+        //    }
 
-            // If the payment method is "Cash on Delivery"  
-            if (deliveryTrack.Order.Payments != null)
-            {
-                foreach (var payment in deliveryTrack.Order.Payments)
-                {
-                    if (payment.PaymentMethod == "CashOnDelivery")
-                    {
-                        payment.PaymentStatus = "Complete";
-                    }
-                }
-            }
+        //    // If the payment method is "Cash on Delivery"  
+        //    if (deliveryTrack.Order.Payments != null)
+        //    {
+        //        foreach (var payment in deliveryTrack.Order.Payments)
+        //        {
+        //            if (payment.PaymentMethod == "CashOnDelivery")
+        //            {
+        //                payment.PaymentStatus = "Complete";
+        //            }
+        //        }
+        //    }
 
-            return await _amazon.SaveChangesAsync() > 0;
-        }
-
-
+        //    return await _amazon.SaveChangesAsync() > 0;
+        //}
 
 
 
-        public async Task<bool> CancelDeliveryAsync(int orderTrackId)
-        {
-            var deliveryTrack = await _amazon.DeliveryOrderTrack
-                .Include(dt => dt.Order)
-                    .ThenInclude(o => o.Shippings)
-                .Include(dt => dt.Order)
-                    .ThenInclude(o => o.Payments)
-                .FirstOrDefaultAsync(x => x.OrderTrackId == orderTrackId);
 
-            if (deliveryTrack == null || deliveryTrack.Order == null)
-                return false;
 
-            // 1. Cancel the order
-            deliveryTrack.Order.OrderStatus = "Canceled";
+        //public async Task<bool> CancelDeliveryAsync(int orderTrackId)
+        //{
+        //    var deliveryTrack = await _amazon.DeliveryOrderTrack
+        //        .Include(dt => dt.Order)
+        //            .ThenInclude(o => o.Shippings)
+        //        .Include(dt => dt.Order)
+        //            .ThenInclude(o => o.Payments)
+        //        .FirstOrDefaultAsync(x => x.OrderTrackId == orderTrackId);
 
-            // 2. Cancel shipping
-            if (deliveryTrack.Order.Shippings != null)
-            {
-                foreach (var shipping in deliveryTrack.Order.Shippings)
-                {
-                    shipping.ShippingStatus = "Canceled";
-                }
-            }
+        //    if (deliveryTrack == null || deliveryTrack.Order == null)
+        //        return false;
 
-            // 3. Cancel or refund payment
-            if (deliveryTrack.Order.Payments != null)
-            {
-                foreach (var payment in deliveryTrack.Order.Payments)
-                {
-                    payment.PaymentStatus = payment.PaymentMethod == "CashOnDelivery"
-                        ? "Canceled"
-                        : "Refund";
-                }
-            }
+        //    // 1. Cancel the order
+        //    deliveryTrack.Order.OrderStatus = "Canceled";
 
-            return await _amazon.SaveChangesAsync() > 0;
-        }
+        //    // 2. Cancel shipping
+        //    if (deliveryTrack.Order.Shippings != null)
+        //    {
+        //        foreach (var shipping in deliveryTrack.Order.Shippings)
+        //        {
+        //            shipping.ShippingStatus = "Canceled";
+        //        }
+        //    }
+
+        //    // 3. Cancel or refund payment
+        //    if (deliveryTrack.Order.Payments != null)
+        //    {
+        //        foreach (var payment in deliveryTrack.Order.Payments)
+        //        {
+        //            payment.PaymentStatus = payment.PaymentMethod == "CashOnDelivery"
+        //                ? "Canceled"
+        //                : "Refund";
+        //        }
+        //    }
+
+        //    return await _amazon.SaveChangesAsync() > 0;
+        //}
 
         public async Task<List<DeliveryTrackDTO>> GetAllDeliveryTracksAsync()
         {
@@ -246,51 +247,56 @@ namespace project.Repository
 
 
 
+        public async Task<DeliveryTrackDTO?> CreateDeliveryTrackByOrderIdAsync(int orderId)
+        {
+            var order = await _amazon.Orders.FindAsync(orderId);
+            if (order == null)
+                return null;
 
-   public async Task<DeliveryTrackDTO?> CreateDeliveryTrackByOrderIdAsync(int orderId)
-   {
-       var order = await _amazon.Orders.FindAsync(orderId);
-       if (order == null)
-           return null;
+            // ✅ تأكد إن الأوردر ملوش Track بالفعل
+            bool alreadyTracked = await _amazon.DeliveryOrderTrack.AnyAsync(x => x.OrderID == orderId);
+            if (alreadyTracked)
+                return null;
 
-       // ✅ تأكد إن الأوردر ملوش Track بالفعل
-       bool alreadyTracked = await _amazon.DeliveryOrderTrack.AnyAsync(x => x.OrderID == orderId);
-       if (alreadyTracked)
-           return null;
+            var payment = await _amazon.Payments.FirstOrDefaultAsync(p => p.OrderID == orderId);
+            if (payment != null && payment.PaymentMethod == "CashOnDelivery")
+            {
+                payment.PaymentStatus = "Pending";
+                _amazon.Payments.Update(payment);
+            }
 
-       int newTrackId = 1;
-       if (await _amazon.DeliveryOrderTrack.AnyAsync())
-       {
-           newTrackId = await _amazon.DeliveryOrderTrack.MaxAsync(x => x.OrderTrackId) + 1;
-       }
+            int newTrackId = 1;
+            if (await _amazon.DeliveryOrderTrack.AnyAsync())
+            {
+                newTrackId = await _amazon.DeliveryOrderTrack.MaxAsync(x => x.OrderTrackId) + 1;
+            }
 
-       var deliveryTrack = new DeliveryOrderTrack
-       {
-           OrderTrackId = newTrackId,
-           OrderID = orderId,
-         
-           RequestType = 0
-       };
+            var deliveryTrack = new DeliveryOrderTrack
+            {
+                OrderTrackId = newTrackId,
+                OrderID = orderId,
+                RequestType = 0
+            };
 
-       await _amazon.DeliveryOrderTrack.AddAsync(deliveryTrack);
-       await _amazon.SaveChangesAsync();
+            await _amazon.DeliveryOrderTrack.AddAsync(deliveryTrack);
+            await _amazon.SaveChangesAsync();
 
-       return new DeliveryTrackDTO
-       {
-           OrderID = deliveryTrack.OrderID,
-           DeliveryId = deliveryTrack.DeliveryId,
-           ClientMessege = deliveryTrack.ClientMessege,
-           RequestType = deliveryTrack.RequestType,
-            OrderDate = deliveryTrack.Order.OrderDate,
-           ClientName = deliveryTrack.Order.ApplicationUser.Name,
-           TotalPrice = deliveryTrack.Order.TotalAmount,
-       };
-   }
-
-
+            return new DeliveryTrackDTO
+            {
+                OrderID = deliveryTrack.OrderID,
+                DeliveryId = deliveryTrack.DeliveryId,
+                ClientMessege = deliveryTrack.ClientMessege,
+                RequestType = deliveryTrack.RequestType,
+                OrderDate = deliveryTrack.Order.OrderDate,
+                ClientName = deliveryTrack.Order.ApplicationUser.Name,
+                TotalPrice = deliveryTrack.Order.TotalAmount,
+            };
+        }
 
 
-        
+
+
+
 
 
         public async Task<bool> AssignDeliveryToOrderAsync(int orderId, string deliveryId)
@@ -319,10 +325,26 @@ namespace project.Repository
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
       public async Task UpdateShippingStatus(int orderId , int id,string clientMsg)
         {
-            var order= await _amazon.Orders.Include(o => o.Shippings).Include(o => o.Payments).FirstOrDefaultAsync(o => o.OrderID == orderId);
-            if(order != null)
+            var order = await _amazon.Orders
+      .Include(o => o.Shippings)
+      .Include(o => o.Payments)
+      .FirstOrDefaultAsync(o => o.OrderID == orderId);
+            var track = await _amazon.DeliveryOrderTrack.FirstOrDefaultAsync(t=>t.OrderID == orderId);
+            if (order != null)
             {
                 if (id == 0)
                 {
@@ -332,7 +354,26 @@ namespace project.Repository
                     foreach (var shipping in shippings)
                     {
                         shipping.ShippingStatus = "Completed";
+
                     }
+                    foreach (var payment in order.Payments)
+                    {
+                        payment.PaymentStatus = "Completed";
+                    }
+
+                    if(track.RequestType == 1)
+                    {
+                        if(order.Payments.Any())
+                            _amazon.Payments.RemoveRange(order.Payments);
+                        if (order.Shippings.Any())
+                            _amazon.Shippings.RemoveRange(order.Shippings);
+                        if (order.Transactions.Any())
+                            _amazon.Transactions.RemoveRange(order.Transactions);
+                        if (order.OrderItems.Any())
+                            _amazon.OrderItems.RemoveRange(order.OrderItems);
+                        _amazon.Orders.Remove(order);
+                    }
+
                     var deliveryData = await _amazon.DeliveryOrderTrack.FirstOrDefaultAsync(x => x.OrderID == orderId);
                     if (deliveryData != null)
                     {
@@ -376,198 +417,358 @@ namespace project.Repository
 
 
 
-        public async Task<string> HandleClientOrderRequestAsync(int orderId, string clientMessage)
+        //public async Task<string> HandleClientOrderRequestAsync(int orderId, string clientMessage)
+        //{
+        //    // 1. جلب الطلب مع الشحنات والمدفوعات والمعاملات
+        //    var order = await _amazon.Orders
+        //        .Include(o => o.Shippings)
+        //        .Include(o => o.Payments)
+        //        .Include(o => o.Transactions)
+        //        .FirstOrDefaultAsync(o => o.OrderID == orderId);
+
+        //    if (order == null)
+        //        return "Order not found.";
+
+        //    // 2. التحقق باستخدام حالة الدفع (PaymentStatus)
+        //    var payment = order.Payments.FirstOrDefault();
+        //    if (payment == null ||
+        //        payment.PaymentStatus.Equals("CashOnDelivery", StringComparison.OrdinalIgnoreCase))
+        //    {
+        //        return "This action is only for online paid orders.";
+        //    }
+
+        //    var status = order.OrderStatus?.ToLower();
+
+        //    // 3. جلب كافة سجلات التتبع المرتبطة
+        //    var tracks = await _amazon.DeliveryOrderTrack
+        //        .Where(dt => dt.OrderID == orderId)
+        //        .ToListAsync();
+        //    var refundResult = await _refundService.ProcessRefundAsync(orderId);
+        //    // 4. حالة الطلب "pending" ➜ hard delete لكل شيء مع حذف المعاملات أولًا
+        //    if (status == "pending")
+        //    {
+
+        //        if (status == "pending")
+        //        {
+        //            // حذف OrderItems
+        //            if (order.OrderItems.Any())
+        //                _amazon.OrderItems.RemoveRange(order.OrderItems);
+
+        //            // حذف Shippings
+        //            if (order.Shippings.Any())
+        //                _amazon.Shippings.RemoveRange(order.Shippings);
+
+        //            // حذف Transactions
+        //            if (order.Transactions.Any())
+        //                _amazon.Transactions.RemoveRange(order.Transactions);
+
+        //            // حذف Payment بعد ضبط حالة Refund
+        //            payment.PaymentStatus = "Refund";
+        //            _amazon.Payments.Remove(payment);
+
+        //            // حذف DeliveryOrderTrack
+        //            if (tracks.Any())
+        //                _amazon.DeliveryOrderTrack.RemoveRange(tracks);
+
+        //            // حذف الأوردر نفسه
+        //            _amazon.Orders.Remove(order);
+
+        //            await _amazon.SaveChangesAsync();
+        //            return "Order and all related data deleted (refund issued).";
+        //        }
+        //    }
+
+        //    // 5. حالة الطلب "shipped" ➜ تعديل سجل التتبع الأول
+        //    if (status == "shipped")
+        //    {
+        //        var track = tracks.FirstOrDefault();
+        //        if (track != null)
+        //        {
+        //            track.RequestType = 1;
+        //            track.ClientMessege = clientMessage;
+        //            await _amazon.SaveChangesAsync();
+        //            return "Cancellation requested on shipped order.";
+        //        }
+        //        return "No delivery track found to modify.";
+        //    }
+
+        //    // 6. حالة الطلب "completed" ➜ طلب استرجاع (مرة واحدة فقط)
+        //    if (status == "Completed")
+        //    {
+        //        // إذا هناك سجل إرجاع سابق، نتجنّب الإدراج مجددًا
+        //        if (tracks.Any(t => t.RequestType == 1))
+        //            return "Return request already exists for this order.";
+
+        //        // خلاف ذلك، نضيف سجل إرجاع جديد
+        //        int newId = 1;
+        //        if (tracks.Any())
+        //            newId = tracks.Max(t => t.OrderTrackId) + 1;
+
+        //        var returnTrack = new DeliveryOrderTrack
+        //        {
+        //            OrderTrackId = newId,
+        //            OrderID = orderId,
+        //            RequestType = 1,
+        //            ClientMessege = clientMessage,
+        //            DeliveryId = null
+        //        };
+
+
+        //        await _amazon.DeliveryOrderTrack.AddAsync(returnTrack);
+        //        await _amazon.SaveChangesAsync();
+        //        return "Return request created for completed order.";
+        //    }
+
+        //    return "Order status not eligible for client request.";
+        //}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        public async Task CancelOrderPaied(int OrderId,string clientMessage)
         {
-            // 1. جلب الطلب مع الشحنات والمدفوعات والمعاملات
             var order = await _amazon.Orders
-                .Include(o => o.Shippings)
-                .Include(o => o.Payments)
-                .Include(o => o.Transactions)
-                .FirstOrDefaultAsync(o => o.OrderID == orderId);
+                .Include(p=>p.Payments)
+                .Include(s=>s.Shippings)
+                .Include(t=>t.Transactions)
+                .FirstOrDefaultAsync(o => o.OrderID == OrderId);
+            var track = await _amazon.DeliveryOrderTrack.FirstOrDefaultAsync(t => t.OrderID == OrderId);
 
-            if (order == null)
-                return "Order not found.";
-
-            // 2. التحقق باستخدام حالة الدفع (PaymentStatus)
-            var payment = order.Payments.FirstOrDefault();
-            if (payment == null ||
-                payment.PaymentStatus.Equals("CashOnDelivery", StringComparison.OrdinalIgnoreCase))
+            var refundResult = await _refundService.ProcessRefundAsync(OrderId);
+            if (order != null)
             {
-                return "This action is only for online paid orders.";
-            }
-
-            var status = order.OrderStatus?.ToLower();
-
-            // 3. جلب كافة سجلات التتبع المرتبطة
-            var tracks = await _amazon.DeliveryOrderTrack
-                .Where(dt => dt.OrderID == orderId)
-                .ToListAsync();
-            var refundResult = await _refundService.ProcessRefundAsync(orderId);
-            // 4. حالة الطلب "pending" ➜ hard delete لكل شيء مع حذف المعاملات أولًا
-            if (status == "pending")
-            {
-
-                if (status == "pending")
+                switch (order.OrderStatus)
                 {
-                    // حذف OrderItems
-                    if (order.OrderItems.Any())
-                        _amazon.OrderItems.RemoveRange(order.OrderItems);
-
-                    // حذف Shippings
-                    if (order.Shippings.Any())
-                        _amazon.Shippings.RemoveRange(order.Shippings);
-
-                    // حذف Transactions
-                    if (order.Transactions.Any())
-                        _amazon.Transactions.RemoveRange(order.Transactions);
-
-                    // حذف Payment بعد ضبط حالة Refund
-                    payment.PaymentStatus = "Refund";
-                    _amazon.Payments.Remove(payment);
-
-                    // حذف DeliveryOrderTrack
-                    if (tracks.Any())
-                        _amazon.DeliveryOrderTrack.RemoveRange(tracks);
-
-                    // حذف الأوردر نفسه
-                    _amazon.Orders.Remove(order);
-
-                    await _amazon.SaveChangesAsync();
-                    return "Order and all related data deleted (refund issued).";
+                    case "Pending":
+                        //Refund
+                        if (order.OrderItems.Any())
+                            _amazon.OrderItems.RemoveRange(order.OrderItems);
+                        if (order.Shippings.Any())
+                            _amazon.Shippings.RemoveRange(order.Shippings);
+                        if (order.Transactions.Any())
+                            _amazon.Transactions.RemoveRange(order.Transactions);
+                        if (order.Payments.Any())
+                            _amazon.Payments.RemoveRange(order.Payments);
+                        if(track != null)
+                            _amazon.DeliveryOrderTrack.Remove(track);   
+                        await _amazon.SaveChangesAsync();
+                        break;
+                    case "Shipped":
+                        var deliveryOrder = await _amazon.DeliveryOrderTrack.FirstOrDefaultAsync(odt=>odt.OrderID == OrderId);  
+                        deliveryOrder.RequestType = 1;
+                        await _amazon.SaveChangesAsync();   
+                        break;
+                    case "Completed":
+                        DeliveryOrderTrack newTrack = new DeliveryOrderTrack()
+                        {
+                            OrderTrackId = _amazon.DeliveryOrderTrack.Any() ? _amazon.DeliveryOrderTrack.Max(d => d.OrderTrackId) + 1 : 1,
+                            OrderID = OrderId,
+                            RequestType = 1,
+                            ClientMessege = clientMessage,
+                            DeliveryId = null
+                        };
+                        await _amazon.DeliveryOrderTrack.AddAsync(newTrack);
+                        await _amazon.SaveChangesAsync();
+                        break;
+                    default:
+                        break;
                 }
             }
-
-            // 5. حالة الطلب "shipped" ➜ تعديل سجل التتبع الأول
-            if (status == "shipped")
-            {
-                var track = tracks.FirstOrDefault();
-                if (track != null)
-                {
-                    track.RequestType = 1;
-                    track.ClientMessege = clientMessage;
-                    await _amazon.SaveChangesAsync();
-                    return "Cancellation requested on shipped order.";
-                }
-                return "No delivery track found to modify.";
-            }
-
-            // 6. حالة الطلب "completed" ➜ طلب استرجاع (مرة واحدة فقط)
-            if (status == "completed")
-            {
-                // إذا هناك سجل إرجاع سابق، نتجنّب الإدراج مجددًا
-                if (tracks.Any(t => t.RequestType == 1))
-                    return "Return request already exists for this order.";
-
-                // خلاف ذلك، نضيف سجل إرجاع جديد
-                int newId = 1;
-                if (tracks.Any())
-                    newId = tracks.Max(t => t.OrderTrackId) + 1;
-
-                var returnTrack = new DeliveryOrderTrack
-                {
-                    OrderTrackId = newId,
-                    OrderID = orderId,
-                    RequestType = 1,
-                    ClientMessege = clientMessage,
-                    DeliveryId = null
-                };
-
-
-                await _amazon.DeliveryOrderTrack.AddAsync(returnTrack);
-                await _amazon.SaveChangesAsync();
-                return "Return request created for completed order.";
-            }
-
-            return "Order status not eligible for client request.";
         }
 
 
 
-        public async Task CancelationOrderCash(int orderId, string clientMessage)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        public async Task HandleClientOrderRequestAsync(int OrderId, string clientMessage)
         {
             var order = await _amazon.Orders
-                .Include(o => o.OrderItems)
-                .Include(o => o.Payments)
-                .Include(o => o.Shippings)
-                .Include(o => o.Transactions)
-                .FirstOrDefaultAsync(o => o.OrderID == orderId);
-
-            if (order == null)
-                return;
-
-            var payment = order.Payments.FirstOrDefault();
-            if (payment == null || payment.PaymentMethod != "CashOnDelivery")
-                return;
-
-            var status = order.OrderStatus?.ToLower();
-
-            // جلب التراكات المرتبطة
-            var tracks = await _amazon.DeliveryOrderTrack
-                .Where(x => x.OrderID == orderId)
-                .ToListAsync();
-
-            if (status == "pending")
+           .Include(p => p.Payments)
+           .Include(s => s.Shippings)
+           .Include(t => t.Transactions)
+           .FirstOrDefaultAsync(o => o.OrderID == OrderId);
+            var track = await _amazon.DeliveryOrderTrack.FirstOrDefaultAsync(t => t.OrderID == OrderId);
+            if (order != null)
             {
-                // حذف OrderItems
-                if (order.OrderItems.Any())
-                    _amazon.OrderItems.RemoveRange(order.OrderItems);
-
-                // حذف Shippings
-                if (order.Shippings.Any())
-                    _amazon.Shippings.RemoveRange(order.Shippings);
-
-                // حذف Transactions
-                if (order.Transactions.Any())
-                    _amazon.Transactions.RemoveRange(order.Transactions);
-
-                // حذف Payments
-                if (order.Payments.Any())
-                    _amazon.Payments.RemoveRange(order.Payments);
-
-                // حذف DeliveryTracks
-                if (tracks.Any())
-                    _amazon.DeliveryOrderTrack.RemoveRange(tracks);
-
-                // حذف الطلب نفسه
-                _amazon.Orders.Remove(order);
-
-                await _amazon.SaveChangesAsync();
-            }
-            else if (status == "shipped")
-            {
-                var deliveryTrack = tracks.FirstOrDefault();
-                if (deliveryTrack != null)
+                switch (order.OrderStatus)
                 {
-                    deliveryTrack.RequestType = 1;
-                    deliveryTrack.ClientMessege = clientMessage;
-                    await _amazon.SaveChangesAsync();
+                    case "Pending":
+                        //Refund
+                        if (order.OrderItems.Any())
+                            _amazon.OrderItems.RemoveRange(order.OrderItems);
+                        if (order.Shippings.Any())
+                            _amazon.Shippings.RemoveRange(order.Shippings);
+                        if (order.Transactions.Any())
+                            _amazon.Transactions.RemoveRange(order.Transactions);
+                        if (order.Payments.Any())
+                            _amazon.Payments.RemoveRange(order.Payments);
+                        if (track != null)
+                            _amazon.DeliveryOrderTrack.Remove(track);
+                        await _amazon.SaveChangesAsync();
+                        break;
+                    case "Shipped":
+                        var deliveryOrder = await _amazon.DeliveryOrderTrack.FirstOrDefaultAsync(odt => odt.OrderID == OrderId);
+                        deliveryOrder.RequestType = 1;
+                        await _amazon.SaveChangesAsync();
+                        break;
+                    case "Completed":
+                        DeliveryOrderTrack newTrack = new DeliveryOrderTrack()
+                        {
+                            OrderTrackId = _amazon.DeliveryOrderTrack.Any() ? _amazon.DeliveryOrderTrack.Max(d => d.OrderTrackId) + 1 : 1,
+                            OrderID = OrderId,
+                            RequestType = 1,
+                            ClientMessege = clientMessage,
+                            DeliveryId = null
+                        };
+                        await _amazon.DeliveryOrderTrack.AddAsync(newTrack);
+                        await _amazon.SaveChangesAsync();
+                        break;
+                    default:
+                        break;
                 }
             }
-            else if (status == "completed")
-            {
-                // لو فيه Track موجود بنفس الطلب، نتجنب التكرار
-                var exists = tracks.Any(x => x.RequestType == 1);
-                if (exists)
-                    return;
-
-                // نحسب الـ ID الجديد
-                int newId = 1;
-                if (tracks.Any())
-                    newId = tracks.Max(t => t.OrderTrackId) + 1;
-
-                var newTrack = new DeliveryOrderTrack
-                {
-                    OrderTrackId = newId,
-                    OrderID = orderId,
-                    RequestType = 1,
-                    DeliveryId = null,
-                    ClientMessege = clientMessage
-                };
-
-                await _amazon.DeliveryOrderTrack.AddAsync(newTrack);
-                await _amazon.SaveChangesAsync();
-            }
         }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        //public async Task CancelationOrderCash(int orderId, string clientMessage)
+        //{
+        //    var order = await _amazon.Orders
+        //        .Include(o => o.OrderItems)
+        //        .Include(o => o.Payments)
+        //        .Include(o => o.Shippings)
+        //        .Include(o => o.Transactions)
+        //        .FirstOrDefaultAsync(o => o.OrderID == orderId);
+
+        //    if (order == null)
+        //        return;
+
+        //    var payment = order.Payments.FirstOrDefault();
+        //    if (payment == null || payment.PaymentMethod != "CashOnDelivery")
+        //        return;
+
+        //    var status = order.OrderStatus?.ToLower();
+
+        //    // جلب التراكات المرتبطة
+        //    var tracks = await _amazon.DeliveryOrderTrack
+        //        .Where(x => x.OrderID == orderId)
+        //        .ToListAsync();
+
+        //    if (status == "pending")
+        //    {
+        //        // حذف OrderItems
+        //        if (order.OrderItems.Any())
+        //            _amazon.OrderItems.RemoveRange(order.OrderItems);
+
+        //        // حذف Shippings
+        //        if (order.Shippings.Any())
+        //            _amazon.Shippings.RemoveRange(order.Shippings);
+
+        //        // حذف Transactions
+        //        if (order.Transactions.Any())
+        //            _amazon.Transactions.RemoveRange(order.Transactions);
+
+        //        // حذف Payments
+        //        if (order.Payments.Any())
+        //            _amazon.Payments.RemoveRange(order.Payments);
+
+        //        // حذف DeliveryTracks
+        //        if (tracks.Any())
+        //            _amazon.DeliveryOrderTrack.RemoveRange(tracks);
+
+        //        // حذف الطلب نفسه
+        //        _amazon.Orders.Remove(order);
+
+        //        await _amazon.SaveChangesAsync();
+        //    }
+        //    else if (status == "shipped")
+        //    {
+        //        var deliveryTrack = tracks.FirstOrDefault();
+        //        if (deliveryTrack != null)
+        //        {
+        //            deliveryTrack.RequestType = 1;
+        //            deliveryTrack.ClientMessege = clientMessage;
+        //            await _amazon.SaveChangesAsync();
+        //        }
+        //    }
+        //    else if (status == "Completed")
+        //    {
+        //        // لو فيه Track موجود بنفس الطلب، نتجنب التكرار
+        //        var exists = tracks.Any(x => x.RequestType == 1);
+        //        if (exists)
+        //            return;
+
+        //        // نحسب الـ ID الجديد
+        //        int newId = 1;
+        //        if (tracks.Any())
+        //            newId = tracks.Max(t => t.OrderTrackId) + 1;
+
+        //        var newTrack = new DeliveryOrderTrack
+        //        {
+        //            OrderTrackId = newId,
+        //            OrderID = orderId,
+        //            RequestType = 1,
+        //            DeliveryId = null,
+        //            ClientMessege = clientMessage
+        //        };
+
+        //        await _amazon.DeliveryOrderTrack.AddAsync(newTrack);
+        //        await _amazon.SaveChangesAsync();
+        //    }
+        //}
 
 
 
