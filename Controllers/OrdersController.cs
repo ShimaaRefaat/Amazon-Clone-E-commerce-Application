@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using project.DTO.OrderDTO;
 using project.DTOS.ShippingDTO;
 using project.Models;
@@ -17,12 +18,15 @@ namespace project.Controllers
         private readonly UnitOfWork _unit;
         private readonly IMapper _mapper;
         private readonly OrderRepository _repository;
+        private readonly AmazonCloneDBContext _amazon;
 
-        public OrderController(UnitOfWork unit, IMapper mapper, OrderRepository repository)
+        public OrderController(UnitOfWork unit, IMapper mapper, OrderRepository repository , AmazonCloneDBContext amazon)
         {
             _unit = unit;
             _mapper = mapper;
             _repository = repository;
+            _amazon = amazon;
+
         }
 
         [HttpGet("{orderId}")]
@@ -154,6 +158,20 @@ namespace project.Controllers
 
 
 
+
+
+
+
+
+        [HttpGet("CheckPaymentsForOrder/{orderId}")]
+        public async Task<bool> CheckPaymentForOrder(int orderId)
+        {
+            var order = await _amazon.Orders
+                .Include(p => p.Payments)
+                .FirstOrDefaultAsync(o => o.OrderID == orderId);
+            if (order.Payments.Count == 0) return false;
+            return true;
+        }
     }
 
 
