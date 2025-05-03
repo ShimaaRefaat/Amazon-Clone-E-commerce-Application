@@ -92,8 +92,14 @@ namespace project.Controllers
         {
             try
             {
-                // Convert the cart to an order
-                await _repository.CreateOrderFromCartAsync(customerId);
+                // استقبل السعر من الهيدر
+                var finalTotalHeader = Request.Headers["Final-Total"];
+                if (!decimal.TryParse(finalTotalHeader, out decimal finalTotal))
+                {
+                    return BadRequest(new { message = "Invalid or missing Final-Total header." });
+                }
+
+                await _repository.CreateOrderFromCartAsync(customerId, finalTotal);
 
                 return Ok(new { message = "Order placed successfully" });
             }

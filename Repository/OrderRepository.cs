@@ -109,76 +109,76 @@ namespace project.Repository
             }
         }
 
-        public async Task CreateOrderFromCartAsync(string customerId)
-        {
-            // Get the customer's cart
-            var cart = await amazon.Carts
-                .Include(c => c.CartItems)
-                .ThenInclude(ci => ci.Product)
-                .FirstOrDefaultAsync(c => c.ApplicationUserId == customerId);
+        //public async Task CreateOrderFromCartAsync(string customerId)
+        //{
+        //    // Get the customer's cart
+        //    var cart = await amazon.Carts
+        //        .Include(c => c.CartItems)
+        //        .ThenInclude(ci => ci.Product)
+        //        .FirstOrDefaultAsync(c => c.ApplicationUserId == customerId);
 
-            if (cart == null)
-            {
-                throw new ArgumentException("Cart not found for the customer.", nameof(customerId));
-            }
+        //    if (cart == null)
+        //    {
+        //        throw new ArgumentException("Cart not found for the customer.", nameof(customerId));
+        //    }
 
-            foreach (var item in cart.CartItems)
-            {
-                var product = item.Product;
-                product.StockQuantity -= item.Quantity ?? 0;
-            }
+        //    foreach (var item in cart.CartItems)
+        //    {
+        //        var product = item.Product;
+        //        product.StockQuantity -= item.Quantity ?? 0;
+        //    }
 
-            // Create a new order
-            var order = new Order
-            {
-                ApplicationUserId = customerId,
-                OrderDate = DateTime.UtcNow,
-                OrderStatus = "Pending", // Default status
-                TotalAmount = cart.CartItems.Sum(ci => (ci.Quantity ?? 0) * (ci.Price ?? 0)),
-                OrderItems = cart.CartItems.Select(ci => new OrderItem
-                {
-                    ProductID = ci.ProductID,
-                    Quantity = ci.Quantity,
-                    SubTotal = (ci.Quantity ?? 0) * (ci.Price ?? 0),
-                }).ToList()
-            };
+        //    // Create a new order
+        //    var order = new Order
+        //    {
+        //        ApplicationUserId = customerId,
+        //        OrderDate = DateTime.UtcNow,
+        //        OrderStatus = "Pending", // Default status
+        //        TotalAmount = cart.CartItems.Sum(ci => (ci.Quantity ?? 0) * (ci.Price ?? 0)),
+        //        OrderItems = cart.CartItems.Select(ci => new OrderItem
+        //        {
+        //            ProductID = ci.ProductID,
+        //            Quantity = ci.Quantity,
+        //            SubTotal = (ci.Quantity ?? 0) * (ci.Price ?? 0),
+        //        }).ToList()
+        //    };
 
-            // Add the order to the database
-            await amazon.Orders.AddAsync(order);
+        //    // Add the order to the database
+        //    await amazon.Orders.AddAsync(order);
 
-            // Save to generate OrderID
-            await amazon.SaveChangesAsync();
+        //    // Save to generate OrderID
+        //    await amazon.SaveChangesAsync();
 
-            // Create related shipping record with the new OrderID
-            var shipping = new Shipping
-            {
-                OrderID = order.OrderID,
-                // باقي الحقول تفضل فاضية
-            };
+        //    // Create related shipping record with the new OrderID
+        //    var shipping = new Shipping
+        //    {
+        //        OrderID = order.OrderID,
+        //        // باقي الحقول تفضل فاضية
+        //    };
 
-            //var payment = new Payment
-            //{
-            //    OrderID = order.OrderID,
+        //    //var payment = new Payment
+        //    //{
+        //    //    OrderID = order.OrderID,
 
-            //    PaymentMethod = "CashOnDelivery",
+        //    //    PaymentMethod = "CashOnDelivery",
 
-            //    ApplicationUserId = customerId,
-            //    // باقي الحقول تفضل فاضية
-            ////};
-
-
-            //await amazon.Payments.AddAsync(payment);
-
-            //await amazon.Shippings.AddAsync(shipping);
+        //    //    ApplicationUserId = customerId,
+        //    //    // باقي الحقول تفضل فاضية
+        //    ////};
 
 
+        //    //await amazon.Payments.AddAsync(payment);
 
-            // Clear the cart
-            amazon.CartItems.RemoveRange(cart.CartItems);
+        //    //await amazon.Shippings.AddAsync(shipping);
 
-            // Save all changes
-            await amazon.SaveChangesAsync();
-        }
+
+
+        //    // Clear the cart
+        //    amazon.CartItems.RemoveRange(cart.CartItems);
+
+        //    // Save all changes
+        //    await amazon.SaveChangesAsync();
+        //}
 
 
 
@@ -298,7 +298,50 @@ namespace project.Repository
             return shipperList;
         }
 
-    
+        public async Task CreateOrderFromCartAsync(string customerId, decimal finalTotal)
+        {
+            var cart = await amazon.Carts
+                .Include(c => c.CartItems)
+                .ThenInclude(ci => ci.Product)
+                .FirstOrDefaultAsync(c => c.ApplicationUserId == customerId);
+
+            if (cart == null)
+            {
+                throw new ArgumentException("Cart not found for the customer.", nameof(customerId));
+            }
+
+            foreach (var item in cart.CartItems)
+            {
+                var product = item.Product;
+                product.StockQuantity -= item.Quantity ?? 0;
+            }
+
+            var order = new Order
+            {
+                ApplicationUserId = customerId,
+                OrderDate = DateTime.UtcNow,
+                OrderStatus = "Pending",
+                TotalAmount = finalTotal, // ✅ السعر اللي جالك من الهيدر
+                OrderItems = cart.CartItems.Select(ci => new OrderItem
+                {
+                    ProductID = ci.ProductID,
+                    Quantity = ci.Quantity,
+                    SubTotal = (ci.Quantity ?? 0) * (ci.Price ?? 0),
+                }).ToList()
+            };
+
+            await amazon.Orders.AddAsync(order);
+            await amazon.SaveChangesAsync();
+
+            var shipping = new Shipping
+            {
+                OrderID = order.OrderID,
+            };
+
+            amazon.CartItems.RemoveRange(cart.CartItems);
+            await amazon.SaveChangesAsync();
+        }
+
 
 
     }

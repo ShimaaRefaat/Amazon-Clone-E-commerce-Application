@@ -68,7 +68,7 @@ namespace project.Repository
             // جلب جميع الأوردرات للمستخدمين الذين قاموا بمراجعة المنتج
             var orders = await amazon.Orders
                 .Include(o => o.OrderItems)
-                .Where(o => o.OrderItems.Any(oi => oi.ProductID == productId && o.OrderStatus == "Success"))
+                .Where(o => o.OrderItems.Any(oi => oi.ProductID == productId && o.OrderStatus == "Completed"))
                 .ToListAsync();
 
             var reviewDtos = reviews.Select(r => new ReadReviewsDTO
